@@ -63,3 +63,13 @@ test('úsek s užší krajnicí posune svodidla a přechod je plynulý', () => {
   const a = noveAuto(undefined, t.bod(110));
   for (let k = 0; k < 60; k++) { krokAuta(a, { plyn: 1, brzda: 0, zatac: 1, drift: false, nitro: false }, t, 1 / 60); assert.ok(Math.abs(a.misto.bok) <= a.misto.sirka / 2 + a.misto.okraj + 0.01); }
 });
+
+test('po každém skoku se dopadne na silnici, i když auto letí rovně', () => {
+  for (const def of TRATE) for (const sk of def.skoky ?? []) {
+    const t = vytvorTrat(def), hrana = t.sBodu(sk.bod) + (sk.posun ?? 0), b = t.bod(hrana);
+    for (const let_ of [45, 60]) {
+      const m = t.najdi(b.x + Math.sin(b.smer) * let_, b.z + Math.cos(b.smer) * let_, Math.round((hrana + let_) / t.krok));
+      assert.ok(Math.abs(m.bok) < m.sirka / 2 - 1, `${def.id}, skok u bodu ${sk.bod}: po ${let_} m letu je auto ${m.bok.toFixed(1)} m od osy, silnice je široká ${m.sirka.toFixed(0)} m`);
+    }
+  }
+});
