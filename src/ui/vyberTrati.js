@@ -22,7 +22,7 @@ function obrys(def) {
 /** Jedna karta trati. @param popis {(trat:{delka:number}) => string} spodní řádek */
 export function karta(def, popis, znacka = '', atributy = '', prvek = 'button') {
   const o = obrys(def), P = PROSTREDI[def.prostredi] ?? PROSTREDI.louka;
-  return `<${prvek} class="karta" ${atributy} style="--nebe:${css(P.obloha[1])};--obzor:${css(P.obloha[2])};--zem:${css(P.zem[0])}">
+  return `<${prvek} class="karta" ${atributy} style="--nebe:${css(P.obloha[1])};--obzor:${css(P.obloha[2])};--zem:${css(P.karta ?? P.zem[0])}">
       ${o.svg}${znacka}<b>${t('trat_' + def.id)}</b><small>${popis(o)}</small></${prvek}>`;
 }
 
