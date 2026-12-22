@@ -1,20 +1,25 @@
 // Klávesnice, gamepad a dotyk převedené na jeden vstup {plyn, brzda, zatac, drift, nitro}.
-const KLAVESY = { ArrowUp: 'plyn', KeyW: 'plyn', ArrowDown: 'brzda', KeyS: 'brzda', ArrowLeft: 'vlevo', KeyA: 'vlevo', ArrowRight: 'vpravo', KeyD: 'vpravo', Space: 'drift', ShiftLeft: 'nitro', ShiftRight: 'nitro', KeyN: 'nitro' };
+import { VYCHOZI_KLAVESY, podleKodu, sjednot } from './jadro/klavesy.js';
+import { pri } from './nastaveni.js';
 
+// v nabídkách platí šipky vždycky, i když v závodě dělají něco jiného
+const SIPKY = { ArrowUp: 'plyn', ArrowDown: 'brzda', ArrowLeft: 'vlevo', ArrowRight: 'vpravo' }, PEVNE = { Escape: 'pauza', Enter: 'potvrd' };
 const SMERY = { plyn: [0, -1], brzda: [0, 1], vlevo: [-1, 0], vpravo: [1, 0] };
 
 export function vytvorOvladani(akce = {}) {
-  const drzi = new Set(), dotyk = new Set(), JEDNOU = { KeyC: 'kamera', Escape: 'pauza', KeyP: 'pauza', KeyR: 'znovu', KeyM: 'zvuk', Enter: 'potvrd' };
+  const drzi = new Set(), dotyk = new Set(), JEDNOU = new Set(['kamera', 'pauza', 'znovu', 'zvuk']);
+  let klavesy = {}; pri('klavesy', (m) => { klavesy = podleKodu(m ?? VYCHOZI_KLAVESY); drzi.clear(); });
   let padPredtim = [], padSmer = '', padZa = 0;
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
-    const smer = SMERY[KLAVESY[e.code]];
+    const kod = sjednot(e.code), co = klavesy[kod], smer = SMERY[SIPKY[kod] ?? co];
     if (smer && akce.vNabidce?.()) { e.preventDefault(); akce.posun?.(...smer); return; }
-    if (KLAVESY[e.code]) { drzi.add(KLAVESY[e.code]); if (akce.jede?.()) e.preventDefault(); }
-    if (!e.repeat && JEDNOU[e.code]) akce[JEDNOU[e.code]]?.(e);
-    if (e.code === 'KeyQ') drzi.add('zpet');
+    if (PEVNE[kod]) { if (!e.repeat) akce[PEVNE[kod]]?.(e); return; }
+    if (!co || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (JEDNOU.has(co)) { if (!e.repeat) akce[co]?.(e); return; }
+    drzi.add(co); if (akce.jede?.()) e.preventDefault();
   });
-  addEventListener('keyup', (e) => { drzi.delete(KLAVESY[e.code]); if (e.code === 'KeyQ') drzi.delete('zpet'); });
+  addEventListener('keyup', (e) => drzi.delete(klavesy[sjednot(e.code)]));
   addEventListener('blur', () => { drzi.clear(); dotyk.clear(); });
 
   /** Prst smí po tlačítkách klouzat: z šipky na šipku nebo z nitra na drift bez zvednutí. Mimo tlačítka platí poslední. */
