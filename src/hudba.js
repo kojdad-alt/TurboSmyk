@@ -6,6 +6,8 @@ import { hladce } from './jadro/matika.js';
 
 /** Jak daleko dopředu se noty plánují; musí přežít zadrhnutí při stavbě trati. */
 const DOPREDU = 0.45;
+/** Kterým nástrojem se hraje melodie a rytmický doprovod; skladba si vybírá v `nastroje`. Plochy = jen držený akord. */
+const NASTROJE = { vedeni: { pila: 'vedeni', pistala: 'pistala', drnkacka: 'drnkacka' }, doprovod: { kytara: 'kytara', brnkani: 'brnkani', plochy: null } };
 const VRSTVY = { bici: 1, cinely: 1, basa: 1, akordy: 0.2, arp: 0, melodie: 1, druhy: 0 };
 
 /** Omezovač na konci: kompresor srazí špičky a křivka zaručí, že výstup nikdy nepřekročí 1. */
@@ -42,6 +44,8 @@ export function vytvorHudbu() {
     g.gain.setValueAtTime(hl, t); g.gain.exponentialRampToValueAtTime(0.0008, t + delka); s.connect(f).connect(g).connect(cil); s.start(t, Math.random() * 0.9); s.stop(t + delka + 0.02);
     return f;
   }
+  /** Vibrato, které se u dlouhého tónu rozhoupe až po chvíli. */
+  function chveni(o, t, konec, centu = 14) { const l = ctx.createOscillator(), g = ctx.createGain(); l.frequency.value = 5.6; g.gain.setValueAtTime(0, t + 0.2); g.gain.linearRampToValueAtTime(centu, t + 0.5); l.connect(g); for (const x of o) g.connect(x.detune); l.start(t); l.stop(konec); }
   const N = {
     kopak(b, t, s = 1) {
       const g = ctx.createGain(), o = osc('sine', 150, t, t + 0.32, g); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.11);
@@ -66,7 +70,7 @@ export function vytvorHudbu() {
     },
     plocha(b, t, a, delka, klid) {
       const g = ctx.createGain(), f = ctx.createBiquadFilter(), k = t + delka; f.type = 'lowpass'; f.frequency.setValueAtTime(klid ? 500 : 900, t); f.frequency.linearRampToValueAtTime(klid ? 1150 : 1700, t + delka * 0.6); f.connect(g).connect(b.v.akordy);
-      const h = klid ? 0.085 : 0.06; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(h, t + (klid ? 0.5 : 0.05)); g.gain.setTargetAtTime(0.0001, k - 0.08, 0.14);
+      const h = klid ? 0.085 : b.s.nastroje?.doprovod === 'plochy' ? 0.1 : 0.06; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(h, t + (klid ? 0.5 : 0.05)); g.gain.setTargetAtTime(0.0001, k - 0.08, 0.14);
       for (const n of polozAkord(a, 55)) { osc('sawtooth', frekvence(n), t, k + 0.6, f, -7); osc('sawtooth', frekvence(n), t, k + 0.6, f, 7); }
     },
     brnk(b, t, n, delka, klid, strana) {
@@ -76,8 +80,28 @@ export function vytvorHudbu() {
     vedeni(b, t, n, delka, vrstva = 'melodie') {
       const g = ctx.createGain(), k = t + delka * 0.94, druhy = vrstva === 'druhy'; obalka(g, t, 0.012, druhy ? 0.11 : 0.165, 0.72, k);
       const o = [osc('sawtooth', frekvence(n), t, k + 0.25, g, -8), osc('sawtooth', frekvence(n), t, k + 0.25, g, 8), osc('square', frekvence(n) / 2, t, k + 0.25, g)];
-      if (delka > 0.5) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5.6; lg.gain.setValueAtTime(0, t + 0.2); lg.gain.linearRampToValueAtTime(14, t + 0.5); l.connect(lg); for (const x of o) lg.connect(x.detune); l.start(t); l.stop(k + 0.25); }
+      if (delka > 0.5) chveni(o, t, k + 0.25);
       g.connect(b.v[vrstva]);
+    },
+    /** Veselá píšťala: obdélník a trojúhelník o oktávu výš. */
+    pistala(b, t, n, delka, vrstva = 'melodie') {
+      const g = ctx.createGain(), k = t + delka * 0.86, v = ctx.createGain(); obalka(g, t, 0.008, vrstva === 'druhy' ? 0.095 : 0.155, 0.6, k); v.gain.value = 0.7; v.connect(g);
+      const o = [osc('square', frekvence(n), t, k + 0.25, g, -5), osc('square', frekvence(n), t, k + 0.25, g, 6), osc('triangle', frekvence(n) * 2, t, k + 0.25, v)]; if (delka > 0.45) chveni(o, t, k + 0.25, 11);
+      g.connect(b.v[vrstva]);
+    },
+    /** Drnkací kytara: tvrdý úder, jas rychle zmizí, dlouhý tón se chvěje v hlasitosti. */
+    drnkacka(b, t, n, delka, vrstva = 'melodie') {
+      const g = ctx.createGain(), f = ctx.createBiquadFilter(), tr = ctx.createGain(), k = t + Math.max(0.34, delka * 1.05), h = vrstva === 'druhy' ? 0.17 : 0.27; f.type = 'lowpass'; f.Q.value = 2.2; f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(1100, t + 0.28);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(h, t + 0.004); g.gain.exponentialRampToValueAtTime(h * 0.42, t + 0.16); g.gain.exponentialRampToValueAtTime(h * 0.2, k); g.gain.setTargetAtTime(0.0001, k, 0.04);
+      osc('sawtooth', frekvence(n), t, k + 0.25, f, -4); osc('sawtooth', frekvence(n), t, k + 0.25, f, 5); osc('triangle', frekvence(n) / 2, t, k + 0.25, f);
+      if (delka > 0.3) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 7.4; lg.gain.value = 0.3; l.connect(lg).connect(tr.gain); l.start(t); l.stop(k + 0.25); }
+      f.connect(g).connect(tr).connect(b.v[vrstva]);
+    },
+    /** Krátce brnknutý čistý akord na lehkou dobu. */
+    brnkani(b, t, a, delka) {
+      const g = ctx.createGain(), f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(3600, t); f.frequency.exponentialRampToValueAtTime(900, t + delka); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.17, t + 0.004); g.gain.exponentialRampToValueAtTime(0.001, t + delka);
+      for (const n of polozAkord(a, 60)) { osc('sawtooth', frekvence(n), t, t + delka + 0.02, f, 4); osc('square', frekvence(n), t, t + delka + 0.02, f, -4); }
+      f.connect(g).connect(b.v.akordy);
     },
     zvonek(b, t, n, delka) {
       const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.7, delka * 1.5));
@@ -88,8 +112,8 @@ export function vytvorHudbu() {
   };
 
   // ---------- jedno přehrávání skladby má vlastní mix, aby šlo starou skladbu stáhnout a novou hned spustit
-  function novyBeh(id) {
-    const s = SKLADBY[id], b = { id, s, takty: rozepis(s), stupnice: s.stupnice.map((x) => nota(x + '4') % 12), krok: 0, tempo: s.tempo, posun: 0, dalsi: ctx.currentTime + 0.06, v: {}, cile: {} };
+  function novyBeh(id, posun = 0) {
+    const s = SKLADBY[id], b = { id, s, takty: rozepis(s), stupnice: s.stupnice.map((x) => nota(x + '4') % 12), krok: 0, tempo: s.tempo, posun, dalsi: ctx.currentTime + 0.06, v: {}, cile: {} };
     b.ven = ctx.createGain(); b.ven.gain.value = s.hlasitost; b.ven.connect(dolni);
     b.pumpa = ctx.createGain(); b.pumpa.connect(b.ven);
     for (const [k, h] of Object.entries(VRSTVY)) { b.v[k] = ctx.createGain(); b.v[k].gain.value = b.cile[k] = s.klidna ? 1 : h; }
@@ -98,7 +122,7 @@ export function vytvorHudbu() {
     // zkreslení kytary
     b.drapak = ctx.createGain(); b.drapak.gain.value = 2.2; const zk = ctx.createWaveShaper(), kf = ctx.createBiquadFilter(), kg = ctx.createGain(), kr = new Float32Array(257); for (let i = 0; i < 257; i++) kr[i] = Math.tanh((i / 128 - 1) * 2.4); zk.curve = kr; kf.type = 'lowpass'; kf.frequency.value = 2300; kg.gain.value = 0.2; b.drapak.connect(zk).connect(kf).connect(kg).connect(b.v.akordy);
     // ozvěna na tečkovanou osminu
-    b.ozvena = ctx.createGain(); b.ozvena.gain.value = s.klidna ? 0.42 : 0.24; const z = ctx.createDelay(1), zf = ctx.createBiquadFilter(), zg = ctx.createGain(); b.zpozdeni = z; z.delayTime.value = 60 / s.tempo * 0.75; zf.type = 'lowpass'; zf.frequency.value = 2400; zg.gain.value = 0.36; b.ozvena.connect(z); z.connect(zf).connect(zg).connect(z); zf.connect(b.ven); b.zar.connect(b.ozvena);
+    b.ozvena = ctx.createGain(); b.ozvena.gain.value = s.ozvena ?? (s.klidna ? 0.42 : 0.24); const z = ctx.createDelay(1), zf = ctx.createBiquadFilter(), zg = ctx.createGain(); b.zpozdeni = z; z.delayTime.value = 60 / s.tempo * 0.75; zf.type = 'lowpass'; zf.frequency.value = 2400; zg.gain.value = 0.36; b.ozvena.connect(z); z.connect(zf).connect(zg).connect(z); zf.connect(b.ven); b.zar.connect(b.ozvena);
     return b;
   }
 
@@ -118,7 +142,8 @@ export function vytvorHudbu() {
     }
     // akordy
     if (klid) { if (k === 0) N.plocha(b, t, transp(A, p), TAKT * d, true); } else if (T.doprovod && zni('akordy')) {
-      for (const [kk, delka] of RYTMY.doprovod[T.doprovod]) if (kk === k) N.kytara(b, t, transp(A, p), delka * d);
+      const hraje = NASTROJE.doprovod[b.s.nastroje?.doprovod ?? 'kytara'];
+      if (hraje) for (const [kk, delka] of RYTMY.doprovod[T.doprovod]) if (kk === k) N[hraje](b, t, transp(A, p), delka * d);
       if (k === 0) N.plocha(b, t, transp(A, p), TAKT * d, false);
     }
     // rozložený akord
@@ -129,10 +154,10 @@ export function vytvorHudbu() {
     // melodie a druhý hlas
     for (const n of T.melodie) if (n.krok === k) {
       if (klid) N.zvonek(b, t, n.nota + p, n.delka * d);
-      else { N.vedeni(b, t, n.nota + p, n.delka * d); if (zni('druhy')) N.vedeni(b, t, podMelodii(n.nota, A) + p, n.delka * d, 'druhy'); }
+      else { const hraje = NASTROJE.vedeni[b.s.nastroje?.vedeni ?? 'pila']; N[hraje](b, t, n.nota + p, n.delka * d); if (zni('druhy')) N[hraje](b, t, podMelodii(n.nota, A) + p, n.delka * d, 'druhy'); }
     }
     // poslední kolo: na hranici taktu o tón výš a rychleji
-    if (b.chcePosledni && k === TAKT - 1) { b.chcePosledni = false; b.posun = 2; b.tempo = b.s.tempo * 1.07; b.zpozdeni.delayTime.setValueAtTime(45 / b.tempo, t); b.trisk = true; }
+    if (b.chcePosledni && k === TAKT - 1) { b.chcePosledni = false; b.posun += 2; b.tempo = b.s.tempo * 1.07; b.zpozdeni.delayTime.setValueAtTime(45 / b.tempo, t); b.trisk = true; }
     if (b.trisk && k === 0 && !zacatek) { b.trisk = false; N.trisk(b, t); }
   }
   /** Průchodný tón: nejbližší nižší tón stupnice pod základem dalšího akordu. */
@@ -149,17 +174,17 @@ export function vytvorHudbu() {
 
   function vrstvy(ihned = false) {
     if (!beh || beh.s.klidna) return;
-    const v = nal.rychlost, c = { cinely: 0.55 + 0.45 * hladce(0.2, 0.7, v), akordy: 0.25 + 0.75 * hladce(0.2, 0.62, v), arp: Math.max(hladce(0.6, 0.92, v) * 0.85, nal.posledni ? 0.6 : 0, nal.nitro ? 1 : 0), melodie: 0.86 + 0.14 * hladce(0.3, 0.8, v), druhy: nal.nitro ? 1 : nal.posledni ? 0.75 : 0, zar: nal.nitro ? 6800 : 2500 + 1500 * v };
+    const v = nal.rychlost, c = { cinely: 0.55 + 0.45 * hladce(0.2, 0.7, v), akordy: 0.25 + 0.75 * hladce(0.2, 0.62, v), arp: Math.max(hladce(beh.s.arpOd ?? 0.6, (beh.s.arpOd ?? 0.6) + 0.32, v) * 0.85, nal.posledni ? 0.6 : 0, nal.nitro ? 1 : 0), melodie: 0.86 + 0.14 * hladce(0.3, 0.8, v), druhy: nal.nitro ? 1 : nal.posledni ? 0.75 : 0, zar: nal.nitro ? 6800 : 2500 + 1500 * v };
     if (beh.id === 'start') Object.assign(c, { akordy: 0.5, arp: 0 });
     for (const [k, h] of Object.entries(c)) if (Math.abs((beh.cile[k] ?? 0) - h) > (k === 'zar' ? 120 : 0.02)) { beh.cile[k] = h; na(k === 'zar' ? beh.zar.frequency : beh.v[k].gain, h, ihned ? 0.01 : k === 'druhy' || k === 'zar' ? 0.08 : 0.35); }
   }
 
   /** Spustí skladbu; null = ticho. Stejná skladba se nepřeruší, pokud se neřekne `znovu`. */
-  function hraj(id, { znovu = false, dozni = 0.12 } = {}) {
+  function hraj(id, { znovu = false, dozni = 0.12, posun = 0 } = {}) {
     if (!ctx) { chce = id; return; }
     if ((beh?.id ?? null) === id && !znovu) return;
     if (beh) { const s = beh; na(s.ven.gain, 0, dozni); setTimeout(() => s.ven.disconnect(), dozni * 8000 + 900); }
-    beh = id ? novyBeh(id) : null; Object.assign(nal, { nitro: false, posledni: false }); vrstvy(true); planuj();
+    beh = id ? novyBeh(id, posun) : null; Object.assign(nal, { nitro: false, posledni: false }); vrstvy(true); planuj();
     if (beh && !hodiny) hodiny = setInterval(planuj, 90); else if (!beh) { clearInterval(hodiny); hodiny = 0; }
   }
 
@@ -178,7 +203,8 @@ export function vytvorHudbu() {
       if (stav === 'pauza') return;
       if (stav !== 'zavod' || vysledky) { hraj('menu'); return; }
       if (z.stav === 'cil') { hraj(null, { dozni: 0.3 }); return; }
-      hraj(z.stav === 'odpocet' ? 'start' : 'zavod');
+      const skladba = SKLADBY[z.trat.def.hudba] ? z.trat.def.hudba : 'zavod';
+      hraj(z.stav === 'odpocet' ? 'start' : skladba, { posun: z.stav === 'odpocet' ? SKLADBY[skladba].od ?? 0 : 0 });
       nalada(ja.auto.rychlost / ja.auto.typ.max, ja.auto.nitroJede || ja.auto.turbo > 0);
       if (!nal.posledni && z.kol > 1 && ja.nejDal === z.kol) posledniKolo();
     },
