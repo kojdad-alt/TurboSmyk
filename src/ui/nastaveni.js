@@ -4,6 +4,7 @@ import { t, jazyk, JAZYKY, zmenJazyk } from '../texty.js';
 import { nastaveni, zmen, chceKlid } from '../nastaveni.js';
 import { el } from './hud.js';
 import { radekKlaves } from './klavesy.js';
+import { umiCelou, jeCela, celaObrazovka } from './displej.js';
 
 const posuvnik = (klic, dalsi) => ({ typ: 'posuvnik', klic, ...dalsi });
 /** moznosti: [hodnota, klíč textu] */
@@ -21,6 +22,7 @@ export const STRANKY = {
     volba('kvalita', [['auto', 'kvalita_auto'], ['nizka', 'kvalita_nizka'], ['stredni', 'kvalita_stredni'], ['vysoka', 'kvalita_vysoka']], { poznamka: (h) => (nastaveni.kvalita === 'auto' ? `${t('kvalitaTed')}: ${t('kvalita_' + h.kvalita.uroven).toLowerCase()}` : t('kvalitaPopis_' + nastaveni.kvalita)) }),
     volba('otresy', [[0, 'otresy_0'], [0.5, 'otresy_pul'], [1, 'otresy_1']]),
     volba('klid', ANO_NE, { cti: chceKlid, poznamka: () => t('klidPopis') }),
+    volba('cela', ANO_NE, { kdyz: umiCelou, cti: jeCela, zapis: (h, v) => celaObrazovka(v) }),
   ],
   ovladani: [
     volba('vibrace', ANO_NE, { poznamka: () => t('vibracePopis'), po: (h) => h.vibrace.ukazka() }),

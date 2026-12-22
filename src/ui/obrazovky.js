@@ -2,12 +2,13 @@
 import { t, casText } from '../texty.js';
 import { el } from './hud.js';
 import { napovedaKlaves } from './klavesy.js';
+import { ROHY, umiCelou } from './displej.js';
 import { kartyTrati, ozivKarty } from './vyberTrati.js';
 const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 const KOLO = '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="4"/><path stroke-width="4" d="M12 1v5m0 12v5M1 12h5m12 0h5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5m-15.6 0 3.5-3.5m8.6-8.6 3.5-3.5"/></svg>';
 const cudl = (akce, text, dalsi = '') => `<button class="cudl ${dalsi}" data-akce="${akce}"><span>${text}</span></button>`;
 /** Tlačítko s ikonou, na malém displeji se popisek schová. */
-const ikonka = (akce, ikona, text) => `<button class="cudl ikonka" data-akce="${akce}" aria-label="${text}"><span>${ikona}<em>${text}</em></span></button>`;
+const ikonka = (akce, ikona, text, dalsi = '') => `<button class="cudl ikonka ${dalsi}" data-akce="${akce}" aria-label="${text}" title="${text}"><span>${ikona}<em>${text}</em></span></button>`;
 
 export function vytvorObrazovky(koren, akce, zvuk) {
   let ted = null;
@@ -26,9 +27,9 @@ export function vytvorObrazovky(koren, akce, zvuk) {
         <div class="volby">
           <div class="rezimy"><div class="radek">${R.seznam.map((r) => `<button class="cudl" data-akce="rezim" data-hodnota="${r}" aria-pressed="${r === n.rezim}"><span>${t('rezim_' + r)}</span></button>`).join('')}</div><p>${t('popis_' + n.rezim)}</p></div>
           <div class="panel">${R.panel ?? `<div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${R.znackaObtiznosti?.(o) ?? ''}${t(o)}</span></button>`).join('')}</div>`}</div>
-          <div class="radek vedle">${cudl('zavodit', R.tlacitko ?? t('jed_' + n.rezim), 'hlavni')}${cudl('garaz', t('garaz'), 'doGaraze')}${R.vedle ?? ''}${ikonka('nastaveni', KOLO, t('nastaveni'))}</div>
+          <div class="radek vedle">${cudl('zavodit', R.tlacitko ?? t('jed_' + n.rezim), 'hlavni')}${cudl('garaz', t('garaz'), 'doGaraze')}${R.vedle ?? ''}${ikonka('nastaveni', KOLO, t('nastaveni'))}${umiCelou() ? ikonka('cela', ROHY, t('nast_cela'), 'jenIkona') : ''}</div>
         </div>
-        <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶</span></button></div>
+        <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀&#xFE0E;</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶&#xFE0E;</span></button></div>
         ${R.karty ?? kartyTrati(n.trat, R.rekord, R.znacka)}
         <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : napovedaKlaves()}</p></footer></section>`);
       ozivKarty(ted, akce.trat);

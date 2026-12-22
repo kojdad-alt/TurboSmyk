@@ -44,7 +44,7 @@ html, body { height: 100%; overflow: hidden; background: var(--cerna); color: va
 .pauzaBtn { left: 50%; translate: -50% 0; top: calc(12px + var(--hore)); width: 46px; height: 46px; border: 0; background: rgba(12,14,20,.35); font-size: 17px !important; }
 
 /* dotyk: --tl je základní velikost tlačítka, na nízkém displeji se zmenší, ať zůstane vidět auto i mapa */
-.hud .dotyk { inset: 0; pointer-events: none; --tl: clamp(70px, 24vh, 104px); --okraj: clamp(12px, 5vh, 24px); }
+.hud .dotyk { inset: 0; pointer-events: none; --tl: clamp(56px, min(24vh, (100vw - 92px) / 4.3), 104px); --okraj: clamp(12px, 5vh, 24px); }
 .dotyk > button { position: absolute; padding: 0; border: 0; background: none; isolation: isolate; font-weight: 700; font-style: italic; font-size: 17px !important; display: grid; place-items: center; touch-action: none; text-shadow: 0 1px 3px rgba(10,12,18,.8); bottom: calc(var(--okraj) + var(--dole)); width: var(--sirka); height: var(--sirka); --sirka: var(--tl); --barva: 12,14,20; }
 .dotyk > button::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(-8deg); border: 3px solid rgba(255,255,255,.85); background: rgba(var(--barva),.42); box-shadow: 0 0 0 1px rgba(12,14,20,.35); }
 .dotyk > button::after { content: ""; position: absolute; inset: -10px; z-index: -2; }   /* větší plocha pro prst */
