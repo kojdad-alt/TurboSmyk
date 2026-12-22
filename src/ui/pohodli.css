@@ -32,7 +32,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #
 @media (max-height: 560px) { .obrazovka.nast { gap: 8px; } .obrazovka.nast .cudl.hlavni { font-size: 20px !important; } .nradky { gap: 0; min-height: 0; } .nradek { min-height: 47px; } }
 @media (max-width: 900px) { .obrazovka.nast { background: linear-gradient(90deg, rgba(20,22,29,.93) 0, rgba(20,22,29,.86) 60%, rgba(20,22,29,.5)); } }
 @media (max-width: 640px) { .obrazovka.nast { background: rgba(20,22,29,.9); } .nradek { grid-template-columns: 1fr; } .nradek.posuvnik { grid-template-columns: 1fr 52px; } .nradek.posuvnik .nazev { grid-column: 1 / -1; margin-bottom: -10px; } }
-.klavesnice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 30px; }
+.klavesnice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 30px; margin-top: 6px; }
 .klavesnice > .nazev { grid-column: 1 / -1; font-size: 18px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-bottom: 4px; }
 .klavesnice small { color: var(--seda); font-size: 14px; font-weight: 400; } .klavesnice small.ted { color: var(--zluta); font-weight: 600; }
 .klavesa { display: grid; grid-template-columns: 1fr 98px 74px; align-items: center; gap: 6px; font-size: 16px; }

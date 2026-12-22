@@ -4,7 +4,7 @@ export default {
   nast_zvuk: 'Sound', nast_hlasMotor: 'Engine', nast_hlasEfekty: 'Effects', nast_hlasHudba: 'Music',
   nast_kvalita: 'Quality', kvalita_auto: 'Auto', kvalita_nizka: 'Low', kvalita_stredni: 'Medium', kvalita_vysoka: 'High', kvalitaTed: 'The game picked',
   kvalitaPopis_nizka: 'No shadows, for slower machines', kvalitaPopis_stredni: 'Softer shadows, fewer trees', kvalitaPopis_vysoka: 'Sharp picture and a full forest',
-  stranka_ovladani: 'Controls', klavesnice: 'Keyboard', klavesyPopis: 'Pick a slot, then press the key you want there', stiskniKlavesu: 'Press a key… Esc cancels, Backspace clears', klavesaNejde: 'The browser needs that one, try another', vychoziKlavesy: 'Restore default keys', nic: 'none',
+  stranka_ovladani: 'Controls', nast_vibrace: 'Vibration', vibracePopis: 'Gamepad and phone, on hits and turbo', klavesnice: 'Keyboard', klavesyPopis: 'Pick a slot, then press the key you want there', stiskniKlavesu: 'Press a key… Esc cancels, Backspace clears', klavesaNejde: 'The browser needs that one, try another', vychoziKlavesy: 'Restore default keys', nic: 'none',
   klavesa_plyn: 'Throttle', klavesa_brzda: 'Brake', klavesa_vlevo: 'Left', klavesa_vpravo: 'Right', klavesa_drift: 'Drift', klavesa_nitro: 'Nitro', klavesa_zpet: 'Look back', klavesa_kamera: 'Camera', klavesa_znovu: 'Restart race', klavesa_pauza: 'Pause', klavesa_zvuk: 'Sound',
   mezernik: 'Space', sipky: 'Arrows', nebo: 'or', rizeni: 'drive',
   nast_otresy: 'Camera shake', otresy_0: 'None', otresy_pul: 'Light', otresy_1: 'Full', nast_klid: 'Less motion', klidPopis: 'No camera tilt, speed lines or kicks',

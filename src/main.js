@@ -27,6 +27,7 @@ import { nactiNastaveni, zmen } from './nastaveni.js';
 import { propojNastaveni } from './pohodli.js';
 import { vytvorKvalitu } from './kresleni/kvalita.js';
 import { vytvorNastaveni } from './ui/nastaveni.js';
+import { vytvorVibrace } from './vibrace.js';
 
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
 const uloz = (k, v) => { try { localStorage.setItem('smyk.' + k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -98,7 +99,7 @@ const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
 /** V menu se mění trať: přes obraz přejede pruh a auto se pak objeví na novém startu. */
 function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); }); }
 function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); }
-const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), nast = vytvorNastaveni(ui, { zvuk, kvalita });
+const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), vibrace = vytvorVibrace(ovl), nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace });
 propojNastaveni({ kamera, zvuk, kvalita });
 ovl.pripojDotyk(hud.dotyk); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
@@ -107,7 +108,7 @@ function udalosti() {
   for (const u of zavod.udalosti) {
     if (u.jezdec === ja && rezim.udalost?.(u)) continue;
     if (u.typ === 'odpocet') { hud.cislo(u.cislo); zvuk.odpocet(); }
-    if (u.typ === 'start') { hud.cislo(t('jed')); zvuk.zelena(); }
+    if (u.typ === 'start') { hud.cislo(t('jed')); zvuk.zelena(); vibrace.udalost(u); }
     if (u.typ === 'raketa') { hud.hlaska(t('raketa'), 'var(--zluta)'); kamera.kopnout(1); }
     if (u.typ === 'kolo' && u.jezdec === ja && !ja.cil) { if (u.posledni) { hud.hlaska(t('posledniKolo'), 'var(--zluta)'); zvuk.posledni(); } else { if (u.nejlepsi) hud.hlaska(t('noveNej'), 'var(--zluta)'); zvuk.kolo(); } }
     if (u.typ === 'cil' && u.jezdec === ja) { zvuk.cil(ja.poradi === 1); efekty.konfety(trat.bod(3)); }
@@ -121,6 +122,7 @@ function udalosti() {
       if (u.typ === 'dopad' && blizko) efekty.dopad(j.auto);
       if (u.typ === 'nitro' && blizko) efekty.sebrano(u.objekt);
       if (!muj) continue;
+      vibrace.udalost(u);
       if (u.typ === 'stupen') { zvuk.stupen(u.stupen); if (u.stupen === 3) hud.stupen(3); }
       if (u.typ === 'turbo') { zvuk.turbo(u.stupen); kamera.kopnout(0.45 + 0.25 * u.stupen); if (u.stupen === 2 && u.zdroj === 'drift') hud.stupen(2); }
       if (u.typ === 'nitro') { zvuk.nitro(); hud.nitro(); }

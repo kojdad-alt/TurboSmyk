@@ -4,7 +4,7 @@ export default {
   nast_zvuk: 'Zvuk', nast_hlasMotor: 'Motor', nast_hlasEfekty: 'Efekty', nast_hlasHudba: 'Hudba',
   nast_kvalita: 'Kvalita', kvalita_auto: 'Auto', kvalita_nizka: 'Nízká', kvalita_stredni: 'Střední', kvalita_vysoka: 'Vysoká', kvalitaTed: 'Hra si vybrala',
   kvalitaPopis_nizka: 'Bez stínů, pro slabší počítače', kvalitaPopis_stredni: 'Jemnější stíny, míň stromů', kvalitaPopis_vysoka: 'Ostrý obraz a plný les',
-  stranka_ovladani: 'Ovládání', klavesnice: 'Klávesnice', klavesyPopis: 'Vyber místo a stiskni klávesu, kterou tam chceš', stiskniKlavesu: 'Stiskni klávesu… Esc zruší, Backspace smaže', klavesaNejde: 'Tuhle potřebuje prohlížeč, zkus jinou', vychoziKlavesy: 'Vrátit výchozí klávesy', nic: 'nic',
+  stranka_ovladani: 'Ovládání', nast_vibrace: 'Vibrace', vibracePopis: 'Gamepad a mobil, při nárazu a turbu', klavesnice: 'Klávesnice', klavesyPopis: 'Vyber místo a stiskni klávesu, kterou tam chceš', stiskniKlavesu: 'Stiskni klávesu… Esc zruší, Backspace smaže', klavesaNejde: 'Tuhle potřebuje prohlížeč, zkus jinou', vychoziKlavesy: 'Vrátit výchozí klávesy', nic: 'nic',
   klavesa_plyn: 'Plyn', klavesa_brzda: 'Brzda', klavesa_vlevo: 'Vlevo', klavesa_vpravo: 'Vpravo', klavesa_drift: 'Drift', klavesa_nitro: 'Nitro', klavesa_zpet: 'Pohled dozadu', klavesa_kamera: 'Kamera', klavesa_znovu: 'Závod znovu', klavesa_pauza: 'Pauza', klavesa_zvuk: 'Zvuk',
   mezernik: 'Mezerník', sipky: 'Šipky', nebo: 'nebo', rizeni: 'řízení',
   nast_otresy: 'Otřesy kamery', otresy_0: 'Žádné', otresy_pul: 'Slabé', otresy_1: 'Plné', nast_klid: 'Méně pohybu', klidPopis: 'Vypne náklon, čáry a skoky kamery',

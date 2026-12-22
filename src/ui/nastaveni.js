@@ -22,7 +22,10 @@ export const STRANKY = {
     volba('otresy', [[0, 'otresy_0'], [0.5, 'otresy_pul'], [1, 'otresy_1']]),
     volba('klid', ANO_NE, { cti: chceKlid, poznamka: () => t('klidPopis') }),
   ],
-  ovladani: [radekKlaves],
+  ovladani: [
+    volba('vibrace', ANO_NE, { poznamka: () => t('vibracePopis'), po: (h) => h.vibrace.ukazka() }),
+    radekKlaves,
+  ],
 };
 let stranka = 'zvuk';
 
