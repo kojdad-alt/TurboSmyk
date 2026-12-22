@@ -43,6 +43,7 @@ for (let i = 0; i < 40 && await s.evaluate(() => window.__smyk.ja.nejDal < 2); i
 await s.evaluate(() => { window.__smyk.akce.pauza(); window.__smyk.krok(1 / 60); }); await foto('9-pauza'); await s.evaluate(() => window.__smyk.akce.pokracovat());
 for (let i = 0; i < 40 && await s.evaluate(() => window.__smyk.zavod.stav !== 'cil'); i++) await hraj(5);
 await hraj(4); await foto('10-vysledky');
+if (await s.$('.hlavni[data-akce="vRezimu"]')) { await s.click('.hlavni'); await new Promise((r) => setTimeout(r, 1100)); await foto('11-poradi'); }
 const info = await s.evaluate(() => { const H = window.__smyk; return { poradi: H.ja.poradi, cas: H.ja.cil, nejKolo: H.ja.nejKolo, kresleni: H.r.info.render.calls, trojuhelniku: H.r.info.render.triangles }; });
 console.log(JSON.stringify(info)); console.log(chyby.length ? chyby.join('\n') : 'konzole bez chyb');
 await b.close(); srv.close();

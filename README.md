@@ -22,6 +22,7 @@ Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím d�
 
 - **Závod:** pět soupeřů, tři obtížnosti.
 - **Na čas:** prázdná trať a tři letmá kola. Nejlepší kolo se zapíše a příště jede proti tobě jako průsvitný duch. Za rychlá kola je bronz, stříbro a zlato.
+- **Šampionát:** všechny tratě za sebou se stejnými soupeři, body za umístění a nakonec stupně vítězů. Ukládá se po každém závodě, takže jde kdykoli odejít a pokračovat.
 
 ## Auta
 

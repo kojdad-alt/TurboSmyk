@@ -3,11 +3,15 @@
 //   sam        hráč jede bez soupeřů            rozjezd    kolik metrů před čárou se startuje
 //   start      nový závod je na roštu           krokJadra  po každém kroku fyziky
 //   kresli     jednou za snímek                 udalost    true = hlášku už řeší režim, main ji nemá opakovat
-//   vysledky   HTML obrazovky po dojezdu        menu       co ukázat v menu: panel, rekord a značka na kartě trati
+//   vysledky   obrazovka po dojezdu {html, tlacitka}   menu   co ukázat v menu: panel, karty, rekord a značka na kartě
+//   souperi    vlastní soupeři místo náhodných     trat       vlastní trať místo té vybrané v menu
+//   oko        režim si vede kameru sám            akce       tlačítka s data-akce="vRezimu"; vrátí další obrazovku, nebo 'menu'
+//   jednou     po dojezdu už závod nejde zopakovat
 import { vytvorNaCas } from './rezimy/nacas.js';
+import { vytvorSampionat } from './rezimy/sampionat.js';
 
 export function vytvorRezimy(h) {
-  const R = { zavod: { id: 'zavod' }, cas: vytvorNaCas(h) };
+  const R = { zavod: { id: 'zavod' }, cas: vytvorNaCas(h), sampionat: vytvorSampionat(h) };
   const seznam = Object.keys(R), vyber = (id) => R[id] ?? R.zavod;
   return { vyber, menu: (id, trat) => ({ seznam, rekord: (tr) => h.nacti('rekord.' + tr, 0), ...vyber(id).menu?.(trat) }) };
 }

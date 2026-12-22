@@ -49,7 +49,7 @@ export function vytvorNaCas(h) {
     /** Hlášky o kolech si režim říká sám, proti uloženému rekordu, ne jen proti dnešní jízdě. */
     udalost: (u) => u.typ === 'kolo' || u.typ === 'cil',
     konec() { duch3d.skryj(); },
-    vysledky: () => vysledkyNaCas({ kola: ja.kola, nej: ja.nejKolo, pred, casy }),
+    vysledky: () => ({ html: vysledkyNaCas({ kola: ja.kola, nej: ja.nejKolo, pred, casy }) }),
     menu: (tr) => ({ panel: panelNaCas(casyMedaili(tr, MEDAILE), cas(tr.id)), rekord: cas, znacka: (id) => { const m = medaileZa(cas(id), MEDAILE[id]?.casy ?? []); return m ? medaile(m, 'naKarte') : ''; } }),
   };
 

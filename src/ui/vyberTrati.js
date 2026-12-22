@@ -19,13 +19,19 @@ function obrys(def) {
   return v;
 }
 
+/** Jedna karta trati. @param popis {(trat:{delka:number}) => string} spodní řádek */
+export function karta(def, popis, znacka = '', atributy = '', prvek = 'button') {
+  const o = obrys(def), P = PROSTREDI[def.prostredi] ?? PROSTREDI.louka;
+  return `<${prvek} class="karta" ${atributy} style="--nebe:${css(P.obloha[1])};--obzor:${css(P.obloha[2])};--zem:${css(P.zem[0])}">
+      ${o.svg}${znacka}<b>${t('trat_' + def.id)}</b><small>${popis(o)}</small></${prvek}>`;
+}
+
 /** @param rekord {(id:string) => number} nejlepší kolo na trati, 0 = ještě žádné @param znacka {(id:string) => string} obrázek do rohu karty */
 export function kartyTrati(vybrana, rekord, znacka = () => '') {
   const km = (d) => (d / 1000).toFixed(1).replace('.', t('desetinna')) + ' km';
   return `<div class="trate"><span>${t('trat')}</span><div class="pas" role="group" aria-label="${t('trat')}" data-skupina>${TRATE.map((def) => {
-    const o = obrys(def), P = PROSTREDI[def.prostredi] ?? PROSTREDI.louka, r = rekord(def.id);
-    return `<button class="karta" data-akce="trat" data-hodnota="${def.id}" aria-pressed="${def.id === vybrana}" style="--nebe:${css(P.obloha[1])};--obzor:${css(P.obloha[2])};--zem:${css(P.zem[0])}">
-      ${o.svg}${znacka(def.id)}<b>${t('trat_' + def.id)}</b><small><i>${km(o.delka)}</i><i>${r ? casText(r) : t('bezRekordu')}</i></small></button>`;
+    const r = rekord(def.id);
+    return karta(def, (o) => `<i>${km(o.delka)}</i><i>${r ? casText(r) : t('bezRekordu')}</i>`, znacka(def.id), `data-akce="trat" data-hodnota="${def.id}" aria-pressed="${def.id === vybrana}"`);
   }).join('')}</div></div>`;
 }
 
@@ -33,7 +39,7 @@ export function kartyTrati(vybrana, rekord, znacka = () => '') {
 export function ozivKarty(koren, zmen) {
   const pas = koren.querySelector('.pas');
   if (!pas) return;
-  const k = pas.querySelector('[aria-pressed="true"]');
+  const k = pas.querySelector('[aria-pressed="true"], [aria-current]');
   if (k) pas.scrollTo({ left: k.offsetLeft - (pas.clientWidth - k.offsetWidth) / 2, behavior: 'instant' });
   let ceka = 0;
   pas.addEventListener('focusin', (e) => {
