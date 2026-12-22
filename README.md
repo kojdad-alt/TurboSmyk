@@ -10,6 +10,7 @@ Arkádové 3D závody v prohlížeči. Driftuj v zatáčkách, nabíjej turbo a 
 | Drift | mezerník | A nebo RB |
 | Nitro | Shift | X nebo B |
 | Kamera, pauza | C, P | Y, Start |
+| Zvuk a hudba | M | |
 
 Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím déle vydržíš, tím větší turbo dostaneš po puštění.
 
@@ -26,5 +27,6 @@ Hra nemá žádné sestavování, stačí složku pustit přes libovolný webov�
 - `src/kresleni/`: svět, auta a efekty v three.js. Všechny modely vznikají v kódu.
 - `src/data/trate.js`: tratě jako seznam bodů. Nová trať je jen nový záznam.
 - `npm test`: testy jádra, `node nastroje/trat.mjs`: přehled zatáček, `node nastroje/medaile.mjs`: přepočítá časy na medaile (po změně trati nebo fyziky).
+- `src/hudba.js` a `src/data/skladby.js`: hudba hraná syntetizérem, noty jsou text. `node nastroje/hudba.mjs snimky` ji vykreslí do WAV a změří.
 
 Používá [three.js](https://threejs.org) (licence MIT, viz `vendor/LICENSE-three.txt`).
