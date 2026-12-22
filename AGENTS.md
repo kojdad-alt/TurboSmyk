@@ -22,7 +22,7 @@
 - Hra funguje bez internetu (`sw.js`). Seznam souborů ani číslo verze se neudržuje, uloží se to, co se při startu opravdu načetlo. Proto se všechno načítá hned na začátku, žádné `import()` za běhu.
 - Zvuky musí být měkké a v pozadí: žádné vlny `square` a `sawtooth` nahlas, tóny pod 1 kHz, časté zvuky tiše a s brzdou proti opakování. Po změně spusť `node nastroje/zvuky.mjs`: „ostrost“ do 10 %, stálé zvuky pod −30 dB(A), jednorázové pod −20.
 - Uložená data mají předponu `smyk.` a stará uložená data se nesmí rozbít.
-- Za jízdy nealokovat v každém snímku velké objekty. Do 200 kreslicích volání a 250 tisíc trojúhelníků.
+- Za jízdy nealokovat v každém snímku velké objekty. Do 200 kreslicích volání a 250 tisíc trojúhelníků, hlídá to `node nastroje/snimky.mjs --vykon`.
 
 ## Než pošleš PR
 

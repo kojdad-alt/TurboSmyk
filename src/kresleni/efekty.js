@@ -5,26 +5,28 @@ export const BARVY_STUPNU = [0xffffff, 0x46a6ff, 0xff9a26, 0xc75cff];
 
 class Castice {
   constructor(scena, n, geo, mat) {
-    this.n = n; this.i = 0; this.podil = 1; this.o = new T.Object3D(); this.zive = Array.from({ length: n }, () => ({ zije: 0, plno: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, v0: 1, v1: 1, g: 0, r: 0 }));
+    this.n = n; this.i = 0; this.podil = 1; this.o = new T.Object3D(); this.zive = Array.from({ length: n }, () => ({ zije: 0, plno: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, v0: 1, v1: 1, g: 0, r: 0, barva: 0xffffff })); this.barvy = new Int32Array(n).fill(0xffffff);
     this.m = new T.InstancedMesh(geo, mat, n); this.m.frustumCulled = false; this.c = new T.Color();
-    this.o.scale.setScalar(0); this.o.updateMatrix();
-    for (let i = 0; i < n; i++) { this.m.setMatrixAt(i, this.o.matrix); this.m.setColorAt(i, this.c.set(0xffffff)); }
-    scena.add(this.m);
+    for (let i = 0; i < n; i++) this.m.setColorAt(i, this.c.set(0xffffff));
+    this.m.count = 0; scena.add(this.m);
   }
   pust(x, y, z, vx, vy, vz, zije, v0, v1, g, barva) {
     if (this.podil < 1 && Math.random() > this.podil) return;
-    const p = this.zive[this.i]; Object.assign(p, { x, y, z, vx, vy, vz, zije, plno: zije, v0, v1, g, r: Math.random() * 6 });
-    this.m.setColorAt(this.i, this.c.set(barva)); this.m.instanceColor.needsUpdate = true;
+    const p = this.zive[this.i]; Object.assign(p, { x, y, z, vx, vy, vz, zije, plno: zije, v0, v1, g, barva, r: Math.random() * 6 });
     this.i = (this.i + 1) % this.n;
   }
+  /** Živé částice se skládají na začátek zásobníku, zbytek se vůbec nekreslí (celý zásobník kouře je 20 tisíc trojúhelníků). */
   krok(dt) {
-    for (let i = 0; i < this.n; i++) {
-      const p = this.zive[i]; if (p.zije <= 0) continue;
-      p.zije -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - 1.6 * dt; p.vz *= 1 - 1.6 * dt;
-      const t = Math.max(0, p.zije / p.plno), v = p.zije <= 0 ? 0 : (p.v1 + (p.v0 - p.v1) * t) * Math.min(1, t * 2.4);
-      this.o.position.set(p.x, p.y, p.z); this.o.rotation.set(p.r, p.r + p.zije * 2, 0); this.o.scale.setScalar(v); this.o.updateMatrix(); this.m.setMatrixAt(i, this.o.matrix);
+    let n = 0;
+    for (const p of this.zive) {
+      if (p.zije <= 0 || (p.zije -= dt) <= 0) continue;
+      p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - 1.6 * dt; p.vz *= 1 - 1.6 * dt;
+      const t = p.zije / p.plno, v = (p.v1 + (p.v0 - p.v1) * t) * Math.min(1, t * 2.4);
+      this.o.position.set(p.x, p.y, p.z); this.o.rotation.set(p.r, p.r + p.zije * 2, 0); this.o.scale.setScalar(v); this.o.updateMatrix(); this.m.setMatrixAt(n, this.o.matrix);
+      if (this.barvy[n] !== p.barva) { this.barvy[n] = p.barva; this.m.setColorAt(n, this.c.set(p.barva)); this.m.instanceColor.needsUpdate = true; }
+      n++;
     }
-    this.m.instanceMatrix.needsUpdate = true;
+    this.m.count = n; this.m.visible = n > 0; if (n) this.m.instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -33,7 +35,7 @@ class Stopy {
     this.n = n; this.i = 0; this.posledni = new Map();
     const g = new T.BufferGeometry(), idx = []; this.p = new Float32Array(n * 12); this.a = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
-    g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('sila', new T.BufferAttribute(this.a, 1).setUsage(T.DynamicDrawUsage)); g.setIndex(idx);
+    g.setAttribute('position', new T.BufferAttribute(this.p, 3).setUsage(T.DynamicDrawUsage)); g.setAttribute('sila', new T.BufferAttribute(this.a, 1).setUsage(T.DynamicDrawUsage)); g.setIndex(idx); g.setDrawRange(0, 0);
     const m = new T.MeshBasicMaterial({ color: 0x14161b, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
     m.onBeforeCompile = (s) => {
       s.vertexShader = 'attribute float sila; varying float vS;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vS = sila;');
@@ -49,7 +51,7 @@ class Stopy {
     if (!pr) { this.posledni.set(klic, { L, P, sila }); return; }
     if ((pr.L[0] - L[0]) ** 2 + (pr.L[2] - L[2]) ** 2 < 0.35) return;
     const i = this.i; this.p.set([...pr.L, ...L, ...P, ...pr.P], i * 12); this.a.set([pr.sila, sila, sila, pr.sila], i * 4);
-    this.i = (i + 1) % this.n; const g = this.m.geometry; g.attributes.position.needsUpdate = g.attributes.sila.needsUpdate = true;
+    this.i = (i + 1) % this.n; const g = this.m.geometry; if (g.drawRange.count < (i + 1) * 6) g.setDrawRange(0, (i + 1) * 6); g.attributes.position.needsUpdate = g.attributes.sila.needsUpdate = true;
     this.posledni.set(klic, { L, P, sila });
   }
 }
@@ -59,7 +61,7 @@ export function vytvorEfekty(scena, slabe = false) {
   const jiskry = new Castice(scena, slabe ? 60 : 180, new T.BoxGeometry(0.07, 0.07, 0.2), new T.MeshBasicMaterial({ toneMapped: false }));
   const stopy = new Stopy(scena, slabe ? 700 : 2200);
   const sprej = new Castice(scena, slabe ? 140 : 460, new T.IcosahedronGeometry(0.5, 0), new T.MeshBasicMaterial({ transparent: true, opacity: 0.12, depthWrite: false }));
-  let vodaDo = 0, casovac = 0, prach = 0xb99b6b;
+  let casovac = 0, prach = 0xb99b6b;
   const R = () => Math.random() - 0.5;
   return {
     /** Jaká část částic se kreslí (0–1), řídí to kvalita. */
@@ -88,13 +90,12 @@ export function vytvorEfekty(scena, slabe = false) {
     /** Voda od kol na mokré silnici. Za hráčovým autem je níž a mizí dřív, aby nezakryla výhled. */
     voda(a, moje) {
       if (a.veVzduchu > 0.05 || a.rychlost < 12) return;
-      vodaDo = casovac + 90;
       const s = Math.sin(a.smer), c = Math.cos(a.smer), r = a.rychlost, sila = Math.min(1, (r - 12) / 40);
       for (const k of [-0.85, 0.85]) if (Math.random() < 0.3 + sila * 0.7) {
         const t = 0.2 + Math.random() * 0.55;
         sprej.pust(a.x + c * k - s * 1.7 + R() * 0.3, a.y + 0.2, a.z - s * k - c * 1.7 + R() * 0.3, s * r * t + c * k * 1.6 + R() * 2, (moje ? 0.7 : 1.6) + Math.random() * (moje ? 0.9 : 2.2) * sila, c * r * t - s * k * 1.6 + R() * 2, moje ? 0.3 : 0.5 + Math.random() * 0.35, 0.35, moje ? 0.75 : 1.55, 2.2, 0xe6edf4);
       }
     },
-    krok(dt) { casovac++; kour.krok(dt); jiskry.krok(dt); sprej.m.visible = casovac < vodaDo; if (sprej.m.visible) sprej.krok(dt); },
+    krok(dt) { casovac++; kour.krok(dt); jiskry.krok(dt); sprej.krok(dt); },
   };
 }
