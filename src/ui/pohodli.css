@@ -71,7 +71,7 @@ body.dotykovy .rada { bottom: auto; top: calc(8% + max(110px, 30vmin) + 8px); ma
 body.klid .otoc g { animation: none; transform: rotate(90deg); }
 
 /* méně pohybu: třídu přidává pohodli.js podle volby hráče nebo systému */
-body.klid #cary, body.klid .prechod { display: none; }
+body.klid #cary, body.klid .prechod i { display: none; }
 body.klid .cislo.ukaz { animation: klidne .9s linear forwards; }
 body.klid .hlaska.ukaz { animation: klidne 1.25s linear forwards; }
 body.klid .predjeti.ukaz { animation: klidne 1.9s linear forwards; }
