@@ -69,13 +69,15 @@ export function krokObjekty(objekty, auta, trat, dt) {
  * Za čím má soupeř zajet: vrátí objekt, na který se dá bez trhnutí volantem dosáhnout, nebo null.
  * @param um 0..1 slabší řidič si všimne jen něčeho
  */
-export function lakadlo(objekty, a, trat, um = 1, osobnost = 0) {
+export function lakadlo(objekty, a, trat, um = 1, osobnost = 0, auta = []) {
   const m = a.misto; if (!m || !objekty) return null;
   const dal = 16 + a.rychlost * 0.75; let nej = null, cena = Infinity;
   for (let i = 0; i < objekty.length; i++) {
     const o = objekty[i], d = vpred(trat, m.s, o.s), b = Math.abs(o.bok - m.bok);
     if (d < 3 || d > dal || b > 1.2 + d * 0.2 || o.chybi > d / Math.max(20, a.rychlost) || (o.typ === 'nitro' && a.nitro > 0.85)) continue;
     if (Math.abs(Math.sin(i * 12.9 + osobnost * 7.7)) > 0.3 + 0.8 * um) continue;
+    // někdo je k tomu blíž nebo mi stojí v cestě
+    if (auta.some((x) => { if (x === a || !x.misto) return false; const p = vpred(trat, m.s, x.misto.s); return p > -4 && p < d && Math.abs(x.misto.bok - o.bok) < Math.min(3.2, b + 1); })) continue;
     const c = b * 4 + d * 0.25 - (o.typ === 'sipky' ? 6 : 0);
     if (c < cena) { cena = c; nej = o; }
   }

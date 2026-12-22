@@ -23,7 +23,7 @@ export function noveAuto(typ = ZAKLAD, misto = { x: 0, y: 0, z: 0, smer: 0 }) {
   return {
     typ, x: misto.x, y: misto.y ?? 0, z: misto.z, vy: 0, smer: misto.smer, pohyb: misto.smer, rychlost: 0,
     drift: 0, naboj: 0, stupen: 0, turbo: 0, turboSila: 0, nitro: 0.35, nitroJede: false, veVzduchu: 0, mimo: false,
-    smyk: 0, prilTed: typ.prilnavost, rotace: 0, naraz: 0, misto: null, zataceniTed: 0, udalosti: [],
+    smyk: 0, prilTed: typ.prilnavost, rotace: 0, vak: 0, vakTah: 0, naraz: 0, misto: null, zataceniTed: 0, udalosti: [],
   };
 }
 
@@ -92,8 +92,9 @@ export function krokAuta(a, vstup, trat, dt) {
   if (a.nitroJede) a.nitro = Math.max(0, a.nitro - dt * 0.36);
   a.turbo = Math.max(0, a.turbo - dt);
   if (a.turbo === 0) a.turboSila = 0;
-  const pohon = a.turbo > 0 || a.nitroJede;
-  let max = T.max * (a.nitroJede ? 1.3 : 1) * (a.turbo > 0 ? 1.12 + 0.05 * a.turboSila : 1);
+  a.vakTah = Math.max(0, a.vakTah - dt);
+  const pohon = a.turbo > 0 || a.nitroJede || a.vakTah > 0;
+  let max = T.max * (a.nitroJede ? 1.3 : 1) * (a.turbo > 0 ? 1.12 + 0.05 * a.turboSila : 1) * (a.vakTah > 0 ? 1.13 : 1 + 0.03 * a.vak);
   max = Math.min(max, T.max * 1.42);
   // kousek kola v trávě jen přibrzdí, naplno zpomaluje až jízda hluboko mimo
   const hloubka = hladce(0.4, 3.4, Math.abs(m0.bok) - m0.sirka / 2);

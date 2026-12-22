@@ -1,5 +1,5 @@
 :root {
-  --cerna: #14161d; --bila: #fff; --cervena: #ff3b30; --zluta: #ffc400; --modra: #46a6ff; --oranzova: #ff9a26; --fialova: #c75cff; --seda: #aab2c0;
+  --cerna: #14161d; --bila: #fff; --cervena: #ff3b30; --zluta: #ffc400; --modra: #46a6ff; --oranzova: #ff9a26; --fialova: #c75cff; --vzduch: #d9f6ff; --seda: #aab2c0;
   --pismo: "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
   --hore: env(safe-area-inset-top, 0px); --dole: env(safe-area-inset-bottom, 0px); --vlevo: env(safe-area-inset-left, 0px); --vpravo: env(safe-area-inset-right, 0px);
 }

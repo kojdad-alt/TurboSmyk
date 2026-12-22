@@ -2,6 +2,7 @@
 import { noveAuto, krokAuta, srazka, zapalTurbo, ZAKLAD } from './auto.js';
 import { novySouper, ridSoupere } from './souper.js';
 import { vytvorObjekty, krokObjekty } from './objekty.js';
+import { krokVaku } from './vak.js';
 import { omez } from './matika.js';
 
 export const DT = 1 / 60;
@@ -61,6 +62,7 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
   }
   for (let a = 0; a < z.jezdci.length; a++) for (let b = a + 1; b < z.jezdci.length; b++) srazka(z.jezdci[a].auto, z.jezdci[b].auto);
   krokObjekty(z.objekty, okoli.auta, z.trat, dt);
+  krokVaku(okoli.auta, dt);
 
   for (const j of z.jezdci) {
     const m = (j.auto.misto = z.trat.najdi(j.auto.x, j.auto.z, j.auto.misto.i));

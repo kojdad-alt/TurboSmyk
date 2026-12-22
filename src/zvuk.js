@@ -54,10 +54,12 @@ export function vytvorZvuk() {
       for (const { o, nas } of motor.osc) na(o.frequency, ot * nas, 0.04);
       na(motor.f.frequency, 320 + plyn * 900 + r * 14); na(motor.g.gain, 0.075 + plyn * 0.06);
       na(motor.guma.sg.gain, a.veVzduchu < 0.05 && r > 9 && !a.mimo ? omez(Math.abs(a.smyk) - 0.12, 0, 0.5) * 0.42 : 0); na(motor.guma.sf.frequency, 780 + r * 7 + Math.abs(a.smyk) * 250);
-      na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.16 + (a.mimo && r > 5 ? 0.12 : 0)); na(motor.nitro.sg.gain, a.nitroJede ? 0.13 : a.turbo > 0 ? 0.07 : 0);
+      na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.16 + (a.mimo && r > 5 ? 0.12 : 0) + (a.vak ?? 0) * 0.22 + (a.vakTah > 0 ? 0.16 : 0)); na(motor.vitr.sf.frequency, 700 + (a.vak ?? 0) * 1500 + (a.vakTah > 0 ? 1300 : 0)); na(motor.nitro.sg.gain, a.nitroJede ? 0.13 : a.turbo > 0 ? 0.07 : 0);
     },
     ticho() { if (ctx) for (const g of [motor.g, motor.guma.sg, motor.vitr.sg, motor.nitro.sg]) na(g.gain, 0, 0.1); },
     nitro: () => { [740, 988, 1319].forEach((f, i) => ton(f, 0.13, { typ: 'triangle', hl: 0.2, za: i * 0.055 })); rana(0.22, 5200, 0.12); },
+    /** Vtažení vakem: vzduch zhoustne a pustí. */
+    vak: () => { rana(0.65, 6200, 0.34); ton(150, 0.45, { typ: 'sine', hl: 0.22, do: 520 }); },
     odpocet: () => ton(440, 0.22, { hl: 0.22 }), zelena: () => ton(880, 0.6, { hl: 0.25 }),
     stupen: (s) => { ton([0, 620, 820, 1080][s], 0.14, { typ: 'triangle', hl: 0.28, do: [0, 760, 1040, 1500][s] }); },
     turbo: (s) => { rana(0.5, 3200, 0.3); ton(180 + s * 60, 0.4, { typ: 'sawtooth', hl: 0.13, do: 620 + s * 160 }); },
