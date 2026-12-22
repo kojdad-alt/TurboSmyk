@@ -30,5 +30,6 @@ export default {
   auto_britva: 'Břitva', popisAuta_britva: 'Nejrychlejší klín na rovince. Trávu nesnáší.', auto_bochnik: 'Bochník', popisAuta_bochnik: 'Veze čerstvé pečivo. Turbo nabíjí jako nikdo.',
   predchozi: 'Předchozí', dalsi: 'Další',
   vak: 'VZDUCHOVÝ VAK!',
+  smykBody: 'Smyk', smykPochvala1: 'Hezký smyk', smykPochvala2: 'PARÁDNÍ SMYK', smykPochvala3: 'SMYK SNŮ!', smykRozbity: 'Násobič pryč', smykNovy: 'Nový rekord ve smyku!', smykNejRetez: 'nejlepší řetěz',
   trat: 'Trať', bezRekordu: 'bez rekordu', desetinna: ',',
 };
