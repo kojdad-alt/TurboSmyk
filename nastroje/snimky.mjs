@@ -10,7 +10,7 @@ const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
 const srv = http.createServer((q, o) => { const f = path.join(koren, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(koren) || !fs.existsSync(f)) { o.writeHead(404).end(); return; } o.writeHead(200, { 'content-type': TYP[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(o); }).listen(0);
 const cesta = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((c) => fs.existsSync(c));
 const b = await puppeteer.launch({ executablePath: cesta, headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', `--window-size=${w},${h}`] });
-const s = await b.newPage(); await s.setViewport({ width: +w, height: +h, deviceScaleFactor: 1, hasTouch: +w < +h || +h < 500 });
+const s = await b.newPage(); await s.setViewport({ width: +w, height: +h, deviceScaleFactor: 1, hasTouch: +w < +h || +h < 500, isMobile: +w < +h || +h < 500 });
 const chyby = []; s.on('pageerror', (e) => chyby.push('CHYBA ' + e.message + '\n' + (e.stack ?? '').split('\n').slice(0, 4).join('\n'))); s.on('console', (m) => { if (['error', 'warn'].includes(m.type())) chyby.push(m.type() + ' ' + m.text()); }); s.on('response', (o) => { if (o.status() >= 400) chyby.push(o.status() + ' ' + o.url()); }); s.on('requestfailed', (q) => chyby.push('nenačteno ' + q.url()));
 if (volby.nastaveni) await s.evaluateOnNewDocument((n) => localStorage.setItem('smyk.nastaveni', n), volby.nastaveni);
 await s.goto(`http://localhost:${srv.address().port}/?test&jazyk=cs&${volby.dotaz ?? ''}`, { waitUntil: 'load' });
