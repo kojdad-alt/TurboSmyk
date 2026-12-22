@@ -20,7 +20,9 @@ export function vytvorZavod(h) {
         misto: x.poradi, jmeno: x.jezdec.jmeno, body: x.poradi === 1 ? casText(x.cas) : `+${(x.cas - prvni).toFixed(3)} s`,
         model: h.postavModel({ ...x.jezdec, typ: x.jezdec.typ.id, cislo: x.jezdec.hrac ? 1 : (x.jezdec.cislo ?? x.jezdec.i) + 2 }),
       })));
-      return { trida: 'cilZavodu', html: vysledkyZavodu(v, rekord), tlacitka: [['znovu', t('znovu')], ['menu', t('menu')]] };
+      // kdo vyhrál, má první po ruce další trať, ostatní odvetu
+      const znovu = ['znovu', t('znovu')], dal = ['dalsiTrat', t('dalsiTrat')];
+      return { trida: 'cilZavodu', html: vysledkyZavodu(v, rekord), tlacitka: [...(v[0].jezdec.hrac ? [dal, znovu] : [znovu, dal]), ['menu', t('menu')]] };
     },
     /** Kamera na stupně; vrátí místo, kam má svítit slunce se stínem. */
     oko(k, cas) {
