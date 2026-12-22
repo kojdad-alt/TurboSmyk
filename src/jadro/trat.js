@@ -1,6 +1,6 @@
 // Geometrie trati: uzavřená Catmull-Rom křivka z řídicích bodů, navzorkovaná rovnoměrně po ~KROK metrech.
 // Souřadnice: x a z = půdorys, y = výška. Směr h míří na (sin h, cos h), kladné „bok“ = vlevo od osy.
-import { omez, michej } from './matika.js';
+import { omez, michej, hladce } from './matika.js';
 
 export const KROK = 2;
 
@@ -8,8 +8,9 @@ const cr = (a, b, c, d, t) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 
 /**
- * @param {{id:string, body:number[][], sirka?:number, okraj?:number, useky?:{od:number, do:number, typ:string}[]}} def
- *   bod = [x, z, výška=0, šířka=def.sirka]; úsek = zvláštní kus trati („most“, „tunel“…) od bodu do bodu, může být i zlomek
+ * @param {{id:string, body:number[][], sirka?:number, okraj?:number, useky?:object[], skoky?:object[]}} def  bod = [x, z, výška=0, šířka=def.sirka]
+ *   useky: [{ od, do, typ, okraj? }]  zvláštní kus trati („most“, „tunel“, „kanon“) od bodu do bodu, může být i zlomek a mít užší krajnici
+ *   skoky: [{ bod, posun?, delka, vyska }]  skokanský můstek, jehož hrana je u daného řídicího bodu (posunutá o `posun` metrů)
  */
 export function vytvorTrat(def) {
   const S = def.sirka ?? 15;
@@ -44,6 +45,19 @@ export function vytvorTrat(def) {
     for (let i = 0; i < pocet; i++) { const m = i * krok; if (a <= b ? m >= a && m <= b : m >= a || m <= b) v[i].usek = u.typ; }
   }
   const M = (i) => ((i % pocet) + pocet) % pocet;
+  /** Vzdálenost řídicího bodu od startu po ose. */
+  const sBodu = (k) => s[Math.round((((k % n) + n) % n) * 60)];
+  for (const b of v) { b.okraj = okraj; b.zaklad = b.y; b.rampa = 0; }
+  for (const u of def.useky ?? []) if (u.okraj !== undefined) {
+    const od = Math.round(sBodu(u.od) / krok), kolik = M(Math.round(sBodu(u.do) / krok) - od), nabeh = 8;
+    // krajnice se zužuje plynule ještě před úsekem, ať auto nenarazí do rohu svodidla
+    for (let k = -nabeh; k <= kolik + nabeh; k++) { const p = v[M(od + k)], ven = Math.max(0, -k, k - kolik) / nabeh; p.okraj = Math.min(p.okraj, michej(u.okraj, okraj, hladce(0, 1, ven))); }
+  }
+  for (const u of def.skoky ?? []) {
+    const hrana = Math.round((sBodu(u.bod) + (u.posun ?? 0)) / krok), kolik = Math.round(u.delka / krok);
+    for (let k = 0; k <= kolik; k++) { const p = v[M(hrana - k)], t = 1 - k / kolik; p.y += u.vyska * t ** 1.6; p.rampa = t; }
+    v[M(hrana)].hrana = true;
+  }
   for (let i = 0; i < pocet; i++) {
     const a = v[M(i - 1)], b = v[M(i + 1)];
     const d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
@@ -51,7 +65,8 @@ export function vytvorTrat(def) {
     v[i].tz = (b.z - a.z) / d;
     v[i].nx = v[i].tz;
     v[i].nz = -v[i].tx;
-    v[i].sklon = (b.y - a.y) / d;
+    // na hraně můstku se sklon bere jen z jedné strany: auto musí odletět směrem, kterým můstek stoupá
+    v[i].sklon = v[i].hrana ? (v[i].y - a.y) / krok : a.hrana ? (b.y - v[i].y) / krok : (b.y - a.y) / d;
     v[i].s = i * krok;
   }
   for (let i = 0; i < pocet; i++) {
@@ -73,7 +88,7 @@ export function vytvorTrat(def) {
     const ox = michej(b.x, c.x, t), oz = michej(b.z, c.z, t);
     return {
       i: nej, s: (b.s + podel + delka) % delka, bok: ((x - ox) * nx + (z - oz) * nz) / d,
-      y: michej(b.y, c.y, t), sklon: michej(b.sklon, c.sklon, t), sirka: michej(b.sirka, c.sirka, t),
+      y: michej(b.y, c.y, t), sklon: michej(b.sklon, c.sklon, t), sirka: michej(b.sirka, c.sirka, t), okraj: michej(b.okraj, c.okraj, t),
       krivost: michej(b.krivost, c.krivost, t), nx: nx / d, nz: nz / d, tx: -nz / d, tz: nx / d,
     };
   }
@@ -86,5 +101,5 @@ export function vytvorTrat(def) {
       smer: Math.atan2(michej(a.tx, b.tx, t), michej(a.tz, b.tz, t)), krivost: michej(a.krivost, b.krivost, t), sirka: michej(a.sirka, b.sirka, t) };
   }
 
-  return { id: def.id, def, vzorky: v, pocet, krok, delka, okraj, najdi, bod };
+  return { id: def.id, def, vzorky: v, pocet, krok, delka, okraj, najdi, bod, sBodu };
 }

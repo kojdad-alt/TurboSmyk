@@ -1,4 +1,5 @@
 export default {
+  trat_poust: 'Red Canyon',
   jmenoJazyka: 'English', nastaveni: 'Settings', hotovo: 'Done', stranka_zvuk: 'Sound', stranka_obraz: 'Graphics', zapnuto: 'On', vypnuto: 'Off',
   nast_zvuk: 'Sound', nast_hlasMotor: 'Engine', nast_hlasEfekty: 'Effects', nast_hlasHudba: 'Music',
   nast_kvalita: 'Quality', kvalita_auto: 'Auto', kvalita_nizka: 'Low', kvalita_stredni: 'Medium', kvalita_vysoka: 'High', kvalitaTed: 'The game picked',

@@ -118,7 +118,7 @@ export function krokAuta(a, vstup, trat, dt) {
   const [vx, vz] = vektor(a);
   a.x += vx * dt; a.z += vz * dt;
   let m = trat.najdi(a.x, a.z, m0.i);
-  const lim = m.sirka / 2 + trat.okraj - POLOMER;
+  const lim = m.sirka / 2 + m.okraj - POLOMER;
   a.naraz = Math.max(0, a.naraz - dt * 3);
   if (Math.abs(m.bok) > lim) {
     const strana = Math.sign(m.bok), zpet = Math.abs(m.bok) - lim;

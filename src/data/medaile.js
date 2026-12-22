@@ -2,4 +2,5 @@
 export const MEDAILE = {
   "slunecna": { otisk: '7lvi9l', casy: [22.4, 19.2, 17.5] },
   "mesto": { otisk: '19n5006', casy: [34.1, 29.3, 26.7] },
+  "poust": { otisk: 'ufynku', casy: [39.3, 33.8, 30.7] },
 };

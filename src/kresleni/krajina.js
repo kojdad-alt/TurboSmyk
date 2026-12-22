@@ -2,24 +2,9 @@
 import * as T from '../../vendor/three.min.js';
 import { nahoda, hladce, michej, omez } from '../jadro/matika.js';
 import { PROSTREDI } from './barvy.js';
-import { VYZDOBA } from './prostredi/index.js';
-
-const hex = (h) => new T.Color(h);
-const mat = (o = {}) => new T.MeshStandardMaterial({ flatShading: true, roughness: 0.92, metalness: 0, ...o });
-
-/** Skládá trojúhelníky s barvou na vrchol; každá plocha má vlastní vrcholy, takže hrany zůstanou ostré. */
-class Plochy {
-  constructor() { this.p = []; this.c = []; }
-  troj(a, b, c, col) { this.p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) this.c.push(col.r, col.g, col.b); }
-  ctyr(a, b, c, d, col) { this.troj(a, b, c, col); this.troj(a, c, d, col); }
-  sit(m) {
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3));
-    g.computeVertexNormals();
-    return new T.Mesh(g, m);
-  }
-}
+import { VYZDOBA, TEREN } from './prostredi/index.js';
+import { Plochy, mat, hex, spoj } from './plochy.js';
+import { postavMosty } from './mosty.js';
 
 function obloha(P) {
   const c = document.createElement('canvas'); c.width = 2; c.height = 256;
@@ -43,22 +28,23 @@ function sum(r) {
   return (x, z) => v.reduce((s, [a, b, c, w]) => s + Math.sin(x * a + z * b + c) * w, 0) / 2.6;
 }
 
-function vyskaZeme(trat, P, r) {
+function vyskaZeme(trat, P, r, uprav) {
   const n = sum(r);
   // hrubá mřížka nejbližších vzorků, ať se nehledá přes celou trať pro každý bod
   const body = trat.vzorky.filter((_, i) => i % 4 === 0);
   return (x, z) => {
-    let d = Infinity, y = 0, s = 15, dz = Infinity;
-    // most zem nezvedá, výšku určuje nejbližší silnice, která na zemi opravdu leží
-    for (const b of body) { const q = (b.x - x) ** 2 + (b.z - z) ** 2; if (q < d) { d = q; s = b.sirka; } if (q < dz && b.usek !== 'most') { dz = q; y = b.y; } }
-    d = Math.sqrt(d) - s / 2 - trat.okraj;
-    const kopec = Math.max(-2, (n(x, z) * 0.5 + 0.42) * P.kopcovitost);
-    return { d, y: michej(y - 0.55, y * 0.4 + kopec, hladce(6, 90, d)) };
+    // d = vzdálenost od kterékoli silnice (kam nesmí stromy), dz = jen od té na zemi: pod mostem se terén nezvedá
+    let d = Infinity, dz = Infinity, y = 0, s = 15, sz = 15;
+    for (const b of body) { const q = (b.x - x) ** 2 + (b.z - z) ** 2; if (q < d) { d = q; s = b.sirka / 2 + b.okraj; } if (q < dz && b.usek !== 'most') { dz = q; y = b.zaklad; sz = b.sirka / 2 + b.okraj; } }
+    d = Math.sqrt(d) - s; dz = Math.sqrt(dz) - sz;
+    const kopec = Math.max(-2, (n(x, z) * 0.5 + 0.42) * P.kopcovitost), v = { d, dz, y: michej(y - 0.55, y * 0.4 + kopec, hladce(6, 90, dz)) };
+    if (uprav) v.y = uprav(x, z, v);
+    return v;
   };
 }
 
-function zem(trat, P, vyska, h) {
-  const K = 13, L = 250, pl = new Plochy(), nx = Math.ceil((h.x1 - h.x0 + 2 * L) / K), nz = Math.ceil((h.z1 - h.z0 + 2 * L) / K);
+function zem(trat, P, vyska, h, barvaZeme) {
+  const K = P.sit ?? 13, L = 250, pl = new Plochy(), nx = Math.ceil((h.x1 - h.x0 + 2 * L) / K), nz = Math.ceil((h.z1 - h.z0 + 2 * L) / K);
   const r = nahoda(11), m = [];
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
     const kraj = i === 0 || j === 0 || i === nx || j === nz ? 0 : 1;
@@ -69,6 +55,7 @@ function zem(trat, P, vyska, h) {
   const tr = (a, b, d) => {
     const vzd = (a.d + b.d + d.d) / 3, i = (r() * 3) | 0;
     c.copy(zeme[i]).lerp(kopce[i], hladce(18, 110, vzd));
+    barvaZeme?.(c, a, b, d, r);
     pl.troj([a.x, a.y, a.z], [b.x, b.y, b.z], [d.x, d.y, d.z], c);
   };
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
@@ -82,25 +69,36 @@ function zem(trat, P, vyska, h) {
 
 function silnice(trat, P) {
   const pl = new Plochy(), sv = new Plochy(), v = trat.vzorky, N = trat.pocet;
-  const [a1, a2] = P.asfalt.map(hex), [o1, o2] = P.obrubnik.map(hex), [s1, s2] = P.svodidlo.map(hex), kr = hex(P.krajnice), kr2 = kr.clone().multiplyScalar(0.93), cara = hex(P.cara);
+  const [a1, a2] = P.asfalt.map(hex), [o1, o2] = P.obrubnik.map(hex), [s1, s2] = P.svodidlo.map(hex), kr = hex(P.krajnice), kr2 = kr.clone().multiplyScalar(0.93), cara = hex(P.cara), [d1, d2] = (P.most?.deska ?? P.asfalt).map(hex), celo = hex(P.kopce[0]).multiplyScalar(0.6);
   const b = (w, bok, dy = 0) => [w.x + w.nx * bok, w.y + dy, w.z + w.nz * bok];
   for (let i = 0; i < N; i++) {
     const p = v[i], q = v[(i + 1) % N], sp = p.sirka / 2, sq = q.sirka / 2;
     const pas = (b1, b2, c1, c2, y1, y2, col) => pl.ctyr(b(p, b2, y2), b(q, c2, y2), b(q, c1, y1), b(p, b1, y1), col);
-    pas(sp, -sp, sq, -sq, 0.02, 0.02, Math.floor(i / 5) % 2 ? a1 : a2);
+    const most = p.usek === 'most', deska = most && !!P.most, op = p.okraj, oq = q.okraj;
+    pas(sp, -sp, sq, -sq, 0.02, 0.02, p.hrana ? celo : deska ? (i % 2 ? d1 : d2) : Math.floor(i / 5) % 2 ? a1 : a2);
     for (const st of [1, -1]) {
-      const kus = (x1, x2, y1, y2, col) => (st > 0 ? pas(sp + x2, sp + x1, sq + x2, sq + x1, y2, y1, col) : pas(-sp - x1, -sp - x2, -sq - x1, -sq - x2, y1, y2, col));
-      const krivy = Math.abs(p.krivost) > 0.011;
+      const kus = (x1, x2, y1, y2, col, z1 = x1, z2 = x2) => (st > 0 ? pas(sp + x2, sp + x1, sq + z2, sq + z1, y2, y1, col) : pas(-sp - x1, -sp - x2, -sq - z1, -sq - z2, y1, y2, col));
+      const krivy = Math.abs(p.krivost) > 0.011 && !deska;
       kus(-0.45, -0.15, 0.045, 0.045, cara);
       if (krivy) kus(0, 1.15, 0.05, 0.13, Math.floor(i / 2) % 2 ? o1 : o2);
-      kus(krivy ? 1.15 : 0, trat.okraj + 0.8, 0.02, -0.05, Math.floor(i / 6) % 2 ? kr : kr2);
-      if (p.usek !== 'most') kus(trat.okraj + 0.8, trat.okraj + 7, -0.05, -2.2, kr2);
+      const kx = krivy ? 1.15 : 0;
+      kus(kx, op + 0.8, 0.02, -0.05, p.hrana ? celo : deska ? (i % 2 ? d2 : d1) : Math.floor(i / 6) % 2 ? kr : kr2, kx, oq + 0.8);
+      if (!most) kus(op + 0.8, op + 7, -0.05, -2.2 - (p.y - p.zaklad), kr2, oq + 0.8, oq + 7);
+      if (deska) continue;   // na mostě je zábradlí (mosty.js), přes které je vidět dolů
       // svodidlo: přední stěna, vršek a zadní stěna
-      const w1 = sp + trat.okraj, w2 = sq + trat.okraj, col = Math.floor(i / 3) % 2 ? s1 : s2, H = 0.95;
+      const w1 = sp + op, w2 = sq + oq, col = Math.floor(i / 3) % 2 ? s1 : s2, H = 0.95;
       const A = b(p, st * w1, 0), B = b(q, st * w2, 0), C = b(q, st * w2, H), D = b(p, st * w1, H), C2 = b(q, st * (w2 + 0.45), H), D2 = b(p, st * (w1 + 0.45), H), A2 = b(p, st * (w1 + 0.45), -0.4), B2 = b(q, st * (w2 + 0.45), -0.4);
       if (st > 0) { sv.ctyr(A, D, C, B, col); sv.ctyr(D, D2, C2, C, col); sv.ctyr(D2, A2, B2, C2, col); } else { sv.ctyr(A, B, C, D, col); sv.ctyr(D, C, C2, D2, col); sv.ctyr(D2, C2, B2, A2, col); }
     }
     if (i % 8 < 4 && Math.abs(p.krivost) < 0.02) pas(0.14, -0.14, 0.14, -0.14, 0.05, 0.05, cara);
+  }
+  // šipky na můstcích, ať je skok vidět už z dálky
+  for (const u of trat.def.skoky ?? []) {
+    const hrana = trat.sBodu(u.bod) + (u.posun ?? 0), zl = hex(P.sipky ?? 0xffc400), A = (d, bok) => { const w = trat.bod(hrana - d, bok); return [w.x, w.y + 0.14, w.z]; };
+    for (let d = 2.5; d < u.delka - 4; d += 5.5) for (const st of [1, -1]) for (let k = 0; k < 4; k++) {
+      const o1 = st * k * 1.5, o2 = st * (k + 1) * 1.5, f = (o) => d + Math.abs(o) * 0.75;
+      const q = [A(f(o1), o1), A(f(o2), o2), A(f(o2) + 2, o2), A(f(o1) + 2, o1)]; if (st < 0) q.reverse(); pl.ctyr(...q, zl);
+    }
   }
   // startovní šachovnice
   const st = v[0], cer = hex(0x16181d), bil = hex(0xffffff), n = 14, kr1 = st.sirka / n;
@@ -114,20 +112,16 @@ function silnice(trat, P) {
 }
 
 const jeh = (r1, h, y, n = 7) => new T.ConeGeometry(r1, h, n).translate(0, y, 0);
-function spoj(casti) {
-  const p = [], n = [];
-  for (const g0 of casti) { const g = g0.index ? g0.toNonIndexed() : g0; p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
-  return g;
-}
+const valec = (r1, r2, h, x, y, z, rz = 0) => new T.CylinderGeometry(r1, r2, h, 6).rotateZ(rz).translate(x, y, z);
 const TVARY = {
   smrk: { listi: () => spoj([jeh(2.5, 3.6, 3.3), jeh(2, 3.2, 5.2), jeh(1.35, 2.8, 7)]), kmen: () => new T.CylinderGeometry(0.32, 0.42, 2, 6).translate(0, 0.9, 0) },
   listnac: { listi: () => spoj([new T.IcosahedronGeometry(2.3, 0).translate(0, 4.7, 0), new T.IcosahedronGeometry(1.6, 0).translate(1.3, 3.9, 0.5), new T.IcosahedronGeometry(1.5, 0).translate(-1.2, 4.1, -0.6)]), kmen: () => new T.CylinderGeometry(0.28, 0.45, 3.2, 6).translate(0, 1.5, 0) },
+  kaktus: { listi: () => spoj([valec(0.42, 0.52, 5, 0, 2.4, 0), new T.IcosahedronGeometry(0.44, 0).translate(0, 4.95, 0), valec(0.27, 0.27, 1.3, 0.75, 2.3, 0, Math.PI / 2), valec(0.26, 0.3, 1.9, 1.35, 3.1, 0), valec(0.25, 0.25, 1.1, -0.65, 1.6, 0, Math.PI / 2), valec(0.23, 0.27, 1.4, -1.15, 2.2, 0)]) },
+  ker: { listi: () => spoj([0, 1, 2, 3, 4, 5, 6].map((i) => jeh(0.2, 1.7, 0.75, 4).rotateX(0.75 + (i % 2) * 0.25).rotateY(i * 0.9))) },
 };
 
 function porost(trat, P, vyska, h, r) {
-  const sk = new T.Group(), pocet = 620, o = new T.Object3D(), c = new T.Color();
+  const sk = new T.Group(), pocet = P.porost ?? 620, o = new T.Object3D(), c = new T.Color();
   const mista = P.stromy.map(() => []), kameny = [];
   for (let i = 0; i < pocet * 4 && mista.flat().length < pocet; i++) {
     const x = michej(h.x0 - 190, h.x1 + 190, r()), z = michej(h.z0 - 190, h.z1 + 190, r()), v = vyska(x, z);
@@ -138,17 +132,16 @@ function porost(trat, P, vyska, h, r) {
   }
   mista.forEach((m, t) => {
     const tv = TVARY[P.stromy[t]];
-    const L = new T.InstancedMesh(tv.listi(), mat(), m.length), K = new T.InstancedMesh(tv.kmen(), mat({ color: P.kmen }), m.length);
+    const L = new T.InstancedMesh(tv.listi(), mat(), m.length), K = tv.kmen && new T.InstancedMesh(tv.kmen(), mat({ color: P.kmen }), m.length);
     m.forEach(([x, y, z], i) => {
       const s = 0.75 + r() * 0.85;
       o.position.set(x, y - 0.2, z); o.rotation.set(0, r() * 6.28, 0); o.scale.set(s, s * (0.9 + r() * 0.35), s); o.updateMatrix();
-      L.setMatrixAt(i, o.matrix); K.setMatrixAt(i, o.matrix);
+      L.setMatrixAt(i, o.matrix); K?.setMatrixAt(i, o.matrix);
       const barva = r() < 0.05 ? P.listi.at(-1) : P.listi[(r() * (P.listi.length - 1)) | 0];
       L.setColorAt(i, c.set(barva).multiplyScalar(0.88 + r() * 0.24));
     });
-    L.castShadow = K.castShadow = true; L.receiveShadow = true;
-    L.userData.ozdoba = K.userData.ozdoba = true;   // na nižší kvalitě se kreslí jen část (kvalita.js)
-    sk.add(L, K);
+    L.receiveShadow = true;
+    for (const c of [L, K]) if (c) { c.castShadow = c.userData.ozdoba = true; sk.add(c); }   // na nižší kvalitě se kreslí jen část (kvalita.js)
   });
   const S = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), mat({ color: P.kamen }), kameny.length);
   kameny.forEach(([x, y, z], i) => { const s = 0.5 + r() * 1.6; o.position.set(x, y + s * 0.2, z); o.rotation.set(r() * 3, r() * 3, r() * 3); o.scale.set(s, s * 0.7, s); o.updateMatrix(); S.setMatrixAt(i, o.matrix); });
@@ -158,7 +151,7 @@ function porost(trat, P, vyska, h, r) {
 }
 
 function mraky(P, h, r) {
-  const g = new T.IcosahedronGeometry(1, 0), m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 1, fog: false, emissive: 0xffffff, emissiveIntensity: 0.28 }), P.mraky * 5), o = new T.Object3D();
+  const g = new T.IcosahedronGeometry(1, 0), m = new T.InstancedMesh(g, new T.MeshStandardMaterial({ color: P.mrak ?? 0xffffff, flatShading: true, roughness: 1, fog: false, emissive: P.mrak ?? 0xffffff, emissiveIntensity: 0.28 }), P.mraky * 5), o = new T.Object3D();
   let i = 0;
   for (let k = 0; k < P.mraky; k++) {
     const x = michej(h.x0 - 400, h.x1 + 400, r()), z = michej(h.z0 - 400, h.z1 + 400, r()), y = 95 + r() * 70, s = 9 + r() * 12;
@@ -193,8 +186,8 @@ function brana(trat, svitici) {
 }
 
 /** Tribuny s diváky u startu; diváci skáčou (viz krok()). */
-function tribuny(trat, vyska, r) {
-  const g = new T.Group(), sed = mat({ color: 0xdfe3ea }), stre = mat({ color: 0x1e90ff }), lidi = [], o = new T.Object3D(), c = new T.Color();
+function tribuny(trat, P, r) {
+  const g = new T.Group(), sed = mat({ color: 0xdfe3ea }), stre = mat({ color: P.strecha ?? 0x1e90ff }), lidi = [], o = new T.Object3D(), c = new T.Color();
   for (const [s, st] of [[28, 1], [62, 1], [24, -1]]) {
     const m = trat.bod(s), bok = st * (m.sirka / 2 + trat.okraj + 8), p = trat.bod(s, bok), t = new T.Group();
     for (let k = 0; k < 5; k++) { const b = new T.Mesh(new T.BoxGeometry(26, 0.9 + k * 0.9, 1.7), sed); b.position.set(0, (0.9 + k * 0.9) / 2, k * 1.7); b.castShadow = b.receiveShadow = true; t.add(b); }
@@ -213,8 +206,9 @@ function tribuny(trat, vyska, r) {
 
 export function postavKrajinu(scena, trat) {
   const P = PROSTREDI[trat.def.prostredi] ?? PROSTREDI.louka, r = nahoda(trat.def.seminko ?? 42), h = hranice(trat), koren = new T.Group();
-  const vyska = vyskaZeme(trat, P, r), neb = obloha(P), tr = tribuny(trat, vyska, r), mr = mraky(P, h, r);
-  const ze = zem(trat, P, vyska, h), [sil, svo] = silnice(trat, P);
+  const teren = TEREN[trat.def.prostredi], vyska = vyskaZeme(trat, P, r, teren?.vyska?.(trat, P)), neb = obloha(P), tr = tribuny(trat, P, r), mr = mraky(P, h, r), mosty = postavMosty(trat, P, vyska);
+  const ze = zem(trat, P, vyska, h, teren?.barva?.(P)), [sil, svo] = silnice(trat, P);
+  if (mosty) koren.add(mosty);
   koren.add(neb, ze, sil, svo, mr, brana(trat, P.noc), tr);
   if (P.stromy.length) koren.add(porost(trat, P, vyska, h, r));
   const vyzdoba = VYZDOBA[trat.def.prostredi]?.({ trat, P, vyska, hranice: h, r, Plochy, zem: ze, silnice: sil });
