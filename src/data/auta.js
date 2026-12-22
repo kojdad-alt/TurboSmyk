@@ -12,3 +12,7 @@ export const AUTA = [
   { id: 'bochnik', max: 59.5, zrychleni: 25.5, brzdy: 44, zataceni: 1.77, prilnavost: 8, driftPrilnavost: 3.5, driftToceni: 1.18, nabijeni: 1.7, teren: 0.25, vaha: 2.1, hlas: 0.62 },
 ];
 export const auto = (id) => AUTA.find((a) => a.id === id) ?? AUTA[0];
+
+const MERENE = { rychlost: (a) => a.max, zrychleni: (a) => a.zrychleni, ovladani: (a) => a.zataceni / 1.75 * 0.6 + a.prilnavost * 0.04, drift: (a) => a.driftToceni * a.nabijeni, teren: (a) => a.teren };
+/** Vlastnosti pro garáž: 0,16 = nejhorší auto ve hře, 1 = nejlepší. Počítají se z dat, takže nikdy nelžou. */
+export const vlastnosti = (a) => Object.fromEntries(Object.entries(MERENE).map(([k, f]) => { const v = AUTA.map(f), min = Math.min(...v); return [k, 0.16 + 0.84 * (f(a) - min) / (Math.max(...v) - min || 1)]; }));

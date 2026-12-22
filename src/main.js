@@ -5,6 +5,7 @@ import { novyZavod, krokZavodu, vysledky, DT } from './jadro/zavod.js';
 import { uhel, michej } from './jadro/matika.js';
 import { TRATE } from './data/trate.js';
 import { AUTA, auto } from './data/auta.js';
+import { vytvorGaraz } from './garaz.js';
 import { SOUPERI } from './data/souperi.js';
 import { postavKrajinu } from './kresleni/krajina.js';
 import { postavAuto } from './kresleni/auto3d.js';
@@ -47,7 +48,7 @@ const rozmer = () => { r.setPixelRatio(kvalita.hustota); r.setSize(innerWidth, i
 addEventListener('resize', rozmer); rozmer();
 
 let stav = 'menu', trat, svet, objekty, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
-const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, { typ: j.typ, cislo: j.cislo }), slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)),
+const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, j.cislo === 1 ? { ...garaz.vzhled(), ...j } : j), slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)),
   nastaveni, zavodit: () => prechod(() => akce.zavodit()), konfety: (p) => efekty.konfety(p), podium() { stav = 'podium'; modely.forEach((m) => scena.remove(m.koren)); zvuk.ticho(); } });
 const idTrati = () => rezimy.vyber(nastaveni.rezim).trat?.() ?? nastaveni.trat;
 
@@ -63,11 +64,11 @@ function pripravTrat(id) {
 function rosta(jenHrac) {
   modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
   const barvy = BARVY_AUT.filter((_, i) => i !== nastaveni.barva), sem = (Math.random() * 1e6) | 0;
-  const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { jmeno: s.jmeno, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
-  const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto), barva: BARVY_AUT[nastaveni.barva] }];
+  const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { ...s, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
+  const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { ...garaz.vzhled(), jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto) }];
   zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd });
   ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat);
-  modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { typ: j.typ.id, cislo: j.hrac ? 1 : (j.cislo ?? i) + 2 }); scena.add(m.koren); return m; });
+  modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { ...j, typ: j.typ.id, cislo: j.hrac ? 1 : (j.cislo ?? i) + 2 }); scena.add(m.koren); return m; });
   kvalita.auta(modely);
   stare = zavod.jezdci.map((j) => ({ ...j.auto })); zbytek = 0; poCili = 0; ukazano = false; kamera.reset();
 }
@@ -81,11 +82,11 @@ const akce = {
   trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); vymenTrat(); },
   rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); if (idTrati() !== trat.id) vymenTrat(); },
   vRezimu(h) { const o = rezimy.vyber(nastaveni.rezim).akce?.(h); if (o === 'menu') ukazMenu(['vRezimu', h]); else if (o) obr.vlastni(o); },
-  znovu() { if (stav === 'menu' || nast.otevrene || (rezim.jednou && zavod.stav === 'cil')) return; akce.zavodit(); uvod.konec(); },
+  znovu() { if (stav === 'menu' || stav === 'garaz' || nast.otevrene || (rezim.jednou && zavod.stav === 'cil')) return; akce.zavodit(); uvod.konec(); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
-  barva(h) { prulet = -1; nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },
-  auto(h) { const i = AUTA.indexOf(auto(nastaveni.auto)); nastaveni.auto = AUTA[(i + +h + AUTA.length) % AUTA.length].id; uloz('nastaveni', nastaveni); naStart(); modely.at(-1).skok(); obr.auto(nastaveni.auto); },
+  auto(h) { garaz.dalsi(+h); naStart(); modely.at(-1).skok(); obr.auto(nastaveni.auto); },
+  garaz() { prechod(() => { stav = 'garaz'; garaz.otevri(); }); },
   obtiznost(h) { nastaveni.obtiznost = h; uloz('nastaveni', nastaveni); obr.oznac('obtiznost', h); },
   kamera() { if (stav !== 'zavod') return; kamera.pohled = (kamera.pohled + 1) % POHLEDY.length; nastaveni.pohled = kamera.pohled; uloz('nastaveni', nastaveni); kamera.reset(); },
   zvuk() { zvuk.prepni(); nast.obnov(); },
@@ -100,6 +101,8 @@ function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); p
 function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); }
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), nast = vytvorNastaveni(ui, { zvuk, kvalita });
 propojNastaveni({ kamera, zvuk, kvalita });
+const garaz = vytvorGaraz({ r, nastaveni, uloz, zvuk, obr }); Object.assign(akce, garaz.akce);
+const zpetDoMenu = akce.menu; akce.menu = () => (stav === 'garaz' ? prechod(() => { garaz.zavri(); zpetDoMenu(); }) : zpetDoMenu());
 ovl.pripojDotyk(hud.dotyk); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
 
@@ -135,6 +138,7 @@ let vstup = {};
 function krok(dt) {
   cas += dt;
   if (obr.otevrena) ovl.nabidka(dt);
+  if (stav === 'garaz') { zvuk.hudba.podleHry('menu', zavod, ja, ukazano); garaz.krok(dt); return; }
   if (stav === 'zavod' && !uvod.bezi) {
     vstup = ovl.cti(); zbytek = Math.min(zbytek + dt, 0.1);
     while (zbytek >= DT) { stare = zavod.jezdci.map((j) => ({ x: j.auto.x, y: j.auto.y, z: j.auto.z, smer: j.auto.smer, pohyb: j.auto.pohyb })); krokZavodu(zavod, vstup); rezim.krokJadra?.(); udalosti(); zbytek -= DT; }

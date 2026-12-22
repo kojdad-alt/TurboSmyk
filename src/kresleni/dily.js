@@ -2,7 +2,7 @@
 // Celé auto je tak jen pár kreslicích volání, ať má dílů, kolik chce.
 import * as T from '../../vendor/three.min.js';
 
-/** Názvy barev v receptech → do které sloučené sítě díl patří a jakou má barvu na vrcholech. */
+/** Názvy barev v receptech (nebo rovnou číslo barvy) → do které sloučené sítě díl patří a jakou má barvu na vrcholech. */
 export const LATKY = {
   lak: ['lak'], sklo: ['sklo'], svetlo: ['svetlo'], brzda: ['brzda'], pruh: ['pruh'],
   tmavy: ['detail', 0x1d2028], cerny: ['detail', 0x0d0f13], chrom: ['detail', 0xc3cad4], sedy: ['detail', 0x6d7582], bila: ['detail', 0xf2f4f7],
@@ -21,7 +21,7 @@ export class Stavebnice {
 
   /** Rovinný mnohoúhelník. Strana se pozná sama: ven je pryč od bodu `stred`, takže zápis nemusí hlídat pořadí. */
   plocha(latka, body, stred) {
-    const [sit, barva] = LATKY[latka] ?? LATKY.tmavy;
+    const [sit, barva] = typeof latka === 'number' ? ['detail', latka] : LATKY[latka] ?? LATKY.tmavy;
     let s = this.site.get(sit); if (!s) this.site.set(sit, (s = { p: [], n: [], c: [] }));
     const c = new T.Color(barva ?? 0xffffff);
     for (let i = 1; i < body.length - 1; i++) {

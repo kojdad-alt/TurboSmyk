@@ -7,7 +7,7 @@ const Z = { zrc: true };
 export const MODELY = {
   // malý hranatý hatchback s kulatýma očima
   cvrcek: {
-    kola: { r: 0.37, s: 0.3, x: 0.77, vpredu: 1.14, vzadu: -1.12, blatnik: 'tmavy' }, rafek: 'hvezda', pruhy: 'dvojite', houpani: 1.15,
+    kola: { r: 0.37, s: 0.3, x: 0.77, vpredu: 1.14, vzadu: -1.12, blatnik: 'tmavy' }, rafek: 'hvezda', pruhy: 'dvojite', barva: 0, houpani: 1.15,
     cisla: [['kapota', 1.18, 0.27], ['bok', -0.12, 0.23]], vyfuk: [[0.42, 0.3, -1.9]],
     dily: [
       ['trup', 'tmavy', [[-1.78, 0.2, 0.3, 0.42, 0.6, 0.76, 0.76], [1.76, 0.2, 0.3, 0.42, 0.56, 0.72, 0.72]]],
@@ -23,7 +23,7 @@ export const MODELY = {
   },
   // hranaté rallye kupé: křídlo, přídavná světla, lapače a sání na střeše
   srnec: {
-    kola: { r: 0.42, s: 0.32, x: 0.87, vpredu: 1.3, vzadu: -1.27, blatnik: 'lak', presah: 0.03 }, rafek: 'sit', pruhy: 'bok',
+    kola: { r: 0.42, s: 0.32, x: 0.87, vpredu: 1.3, vzadu: -1.27, blatnik: 'lak', presah: 0.03 }, rafek: 'sit', pruhy: 'bok', barva: 1,
     cisla: [['kapota', 1.02, 0.32], ['strecha', -0.36, 0.3], ['bok', 0, 0.23]], vyfuk: [[-0.52, 0.36, -2.18]],
     dily: [
       ['trup', 'tmavy', [[-1.98, 0.24, 0.34, 0.46, 0.7, 0.84, 0.84], [2.0, 0.24, 0.34, 0.46, 0.66, 0.8, 0.8]]],
@@ -42,7 +42,7 @@ export const MODELY = {
   },
   // trubková bugina: velká kola se špunty, motor venku a vlaječka na prutu
   blecha: {
-    kola: { r: 0.45, rz: 0.52, s: 0.34, sz: 0.44, x: 0.88, vpredu: 1.24, vzadu: -1.08, spunty: true }, rafek: 'ctyrka', pruhy: 'stredovy', houpani: 1.7,
+    kola: { r: 0.45, rz: 0.52, s: 0.34, sz: 0.44, x: 0.88, vpredu: 1.24, vzadu: -1.08, spunty: true }, rafek: 'ctyrka', pruhy: 'stredovy', barva: 2, houpani: 1.7,
     cisla: [['strecha', -0.3, 0.3, 1.575], ['bok', 0.1, 0.13]], vyfuk: [[0.24, 1.12, -1.78], [-0.24, 1.12, -1.78]],
     dily: [
       ['trup', 'lak', [[-1.2, 0.46, 0.66, 0.8, 0.3, 0.4, 0.34], [-0.6, 0.36, 0.62, 0.9, 0.42, 0.58, 0.52], [0.5, 0.36, 0.62, 0.9, 0.42, 0.58, 0.48], [1.3, 0.44, 0.64, 0.8, 0.3, 0.4, 0.28], [1.78, 0.52, 0.62, 0.7, 0.16, 0.22, 0.12]], { hlavni: true }],
@@ -65,7 +65,7 @@ export const MODELY = {
   },
   // dlouhá kapota, široký zadek, chrom a výfuky po stranách
   medojed: {
-    kola: { r: 0.42, rz: 0.46, s: 0.33, sz: 0.44, x: 0.86, vpredu: 1.44, vzadu: -1.32, blatnik: 'lak', presah: 0.02 }, rafek: 'plech', pruhy: 'dvojite', houpani: 1.4,
+    kola: { r: 0.42, rz: 0.46, s: 0.33, sz: 0.44, x: 0.86, vpredu: 1.44, vzadu: -1.32, blatnik: 'lak', presah: 0.02 }, rafek: 'plech', pruhy: 'dvojite', barva: 5, houpani: 1.4,
     cisla: [['bok', 0.0, 0.24]], vyfuk: [[0.55, 0.34, -2.4], [-0.55, 0.34, -2.4]],
     dily: [
       ['trup', 'tmavy', [[-2.18, 0.24, 0.34, 0.46, 0.72, 0.86, 0.86], [2.16, 0.24, 0.34, 0.46, 0.7, 0.84, 0.84]]],
@@ -82,7 +82,7 @@ export const MODELY = {
   },
   // nízký klín se zadním křídlem a lamelami přes motor
   britva: {
-    kola: { r: 0.37, rz: 0.44, s: 0.34, sz: 0.46, x: 0.87, vpredu: 1.34, vzadu: -1.26, blatnik: 'lak', presah: 0.02, oblouk: { tl: 0.09 } }, rafek: 'vrtule', pruhy: 'sikmy', houpani: 0.5,
+    kola: { r: 0.37, rz: 0.44, s: 0.34, sz: 0.46, x: 0.87, vpredu: 1.34, vzadu: -1.26, blatnik: 'lak', presah: 0.02, oblouk: { tl: 0.09 } }, rafek: 'vrtule', pruhy: 'sikmy', barva: 7, houpani: 0.5,
     cisla: [['kapota', 1.42, 0.26], ['bok', 0.16, 0.18]], vyfuk: [[0.17, 0.56, -2.3], [-0.17, 0.56, -2.3]],
     dily: [
       ['trup', 'tmavy', [[-2.1, 0.18, 0.28, 0.4, 0.74, 0.9, 0.9], [0.6, 0.16, 0.24, 0.32, 0.8, 0.96, 0.9], [2.2, 0.16, 0.22, 0.28, 0.72, 0.84, 0.78]]],
@@ -99,7 +99,7 @@ export const MODELY = {
   },
   // pekařská dodávka s bochníkem na střeše
   bochnik: {
-    kola: { r: 0.38, s: 0.3, x: 0.8, vpredu: 1.3, vzadu: -1.16, blatnik: 'tmavy' }, rafek: 'disk', pruhy: 'bok', houpani: 2.1,
+    kola: { r: 0.38, s: 0.3, x: 0.8, vpredu: 1.3, vzadu: -1.16, blatnik: 'tmavy' }, rafek: 'disk', pruhy: 'bok', barva: 6, houpani: 2.1,
     cisla: [['kabina', -0.72, 0.29, 1.42]], vyfuk: [[-0.5, 0.28, -2.1]],
     dily: [
       ['trup', 'tmavy', [[-1.94, 0.2, 0.3, 0.42, 0.66, 0.82, 0.82], [1.9, 0.2, 0.3, 0.42, 0.62, 0.78, 0.78]]],

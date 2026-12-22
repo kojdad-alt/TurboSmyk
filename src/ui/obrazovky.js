@@ -1,6 +1,5 @@
 // Menu, pauza a výsledky.
 import { t, casText } from '../texty.js';
-import { BARVY_AUT } from '../kresleni/barvy.js';
 import { el } from './hud.js';
 import { napovedaKlaves } from './klavesy.js';
 import { kartyTrati, ozivKarty } from './vyberTrati.js';
@@ -20,15 +19,14 @@ export function vytvorObrazovky(koren, akce, zvuk) {
     return ted;
   };
   return {
-    zavri: () => ukaz(null), get otevrena() { return !!ted; }, potvrd: () => ted?.querySelector('.hlavni')?.click(),
+    ukaz, zavri: () => ukaz(null), get otevrena() { return !!ted; }, potvrd: () => ted?.querySelector('.hlavni')?.click(),
     /** @param R vybraný režim z rezimy.menu() @param zaostri [akce, hodnota] tlačítka, které má po překreslení zůstat vybrané */
     menu(n, dotykovy, R, zaostri) {
       ukaz(`<section class="obrazovka menu"><header><h1>TURBO<br><span>SMYK</span></h1><p class="podtitul">${t('podtitul')}</p></header>
         <div class="volby">
           <div class="rezimy"><div class="radek">${R.seznam.map((r) => `<button class="cudl" data-akce="rezim" data-hodnota="${r}" aria-pressed="${r === n.rezim}"><span>${t('rezim_' + r)}</span></button>`).join('')}</div><p>${t('popis_' + n.rezim)}</p></div>
-          <div class="radek"><span>${t('barva')}</span>${BARVY_AUT.map((b, i) => `<button class="barva" data-akce="barva" data-hodnota="${i}" style="--b:${css(b)}" aria-pressed="${i === n.barva}" aria-label="${t('barva')} ${i + 1}"></button>`).join('')}</div>
           <div class="panel">${R.panel ?? `<div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${R.znackaObtiznosti?.(o) ?? ''}${t(o)}</span></button>`).join('')}</div>`}</div>
-          <div class="radek vedle">${cudl('zavodit', R.tlacitko ?? t('jed_' + n.rezim), 'hlavni')}${R.vedle ?? ''}${ikonka('nastaveni', KOLO, t('nastaveni'))}</div>
+          <div class="radek vedle">${cudl('zavodit', R.tlacitko ?? t('jed_' + n.rezim), 'hlavni')}${cudl('garaz', t('garaz'), 'doGaraze')}${R.vedle ?? ''}${ikonka('nastaveni', KOLO, t('nastaveni'))}</div>
         </div>
         <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶</span></button></div>
         ${R.karty ?? kartyTrati(n.trat, R.rekord, R.znacka)}
