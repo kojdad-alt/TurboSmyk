@@ -18,6 +18,10 @@ Přejezd šipek na trati dá krátké turbo, modrý kanystr dolije nitro a za ch
 
 Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím déle vydržíš, tím větší turbo dostaneš po puštění. Za smyk jsou i body: drifty krátce po sobě zvedají násobič, náraz do svodidla ho shodí. Rekord se pamatuje pro každou trať.
 
+## Na plochu a bez internetu
+
+Po prvním spuštění se hra uloží a příště jede i bez připojení. V Nastavení je tlačítko **Nainstalovat hru**, na iPhonu ji přidáš přes Sdílet a Přidat na plochu. S internetem se vždycky načte nejnovější verze.
+
 ## Režimy
 
 - **Závod:** pět soupeřů, tři obtížnosti.
