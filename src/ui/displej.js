@@ -2,9 +2,8 @@
 import { t } from '../texty.js';
 import { el } from './hud.js';
 
-const samostatne = () => ['fullscreen', 'standalone'].some((d) => matchMedia(`(display-mode: ${d})`).matches);
-/** iPhone celou obrazovku pro stránky neumí a nainstalovaná hra už ji má. */
-export const umiCelou = () => !!document.fullscreenEnabled && (!samostatne() || !!document.fullscreenElement);
+/** iPhone celou obrazovku pro stránky neumí a hra nainstalovaná v telefonu už ji má. */
+export const umiCelou = () => !!document.fullscreenEnabled && (!!document.fullscreenElement || !matchMedia('(display-mode: fullscreen)').matches);
 export const jeCela = () => !!document.fullscreenElement;
 export const ROHY = '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';
 

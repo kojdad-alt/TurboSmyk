@@ -43,6 +43,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #
 .klavesnice > .cudl { justify-self: start; font-size: 15px !important; padding: .4em 1em; margin-top: 4px; } .cudl:disabled { opacity: .4; cursor: default; }
 @media (max-width: 640px) { .klavesnice { grid-template-columns: 1fr; } }
 
+.nast footer { display: flex; align-items: center; gap: 14px; } .nast footer small { color: var(--seda); font-size: 14px; line-height: 1.3; }
+
 /* ---------- posuvník a náklon místo šipek ---------- */
 .volant { display: none; }
 .dotyk[data-rizeni="posuvnik"] .sip, .dotyk[data-rizeni="naklon"] .sip { display: none; }

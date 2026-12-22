@@ -49,12 +49,16 @@ export function vytvorNastaveni(koren, h) {
   const radky = () => STRANKY[stranka].filter((r) => !r.kdyz || r.kdyz(h));
   const poznamky = () => { const R = radky(); o?.querySelectorAll('[data-poznamka]').forEach((e) => { e.textContent = R[e.dataset.poznamka].poznamka(h); }); };
 
+  const instalace = () => {
+    const i = h.offline.instalace, pozn = [h.offline.hotovo && t('offlineHotovo'), i === 'rucne' && t('naPlochuRucne')].filter(Boolean).join(' ');
+    return `${i === 'tlacitko' ? `<button class="cudl" data-instaluj><span>${t('nainstalovat')}</span></button>` : ''}${pozn ? `<small>${pozn}</small>` : ''}`;
+  };
   function kresli(vyber) {
     const nove = el(`<section class="obrazovka nast" aria-label="${t('nastaveni')}">
       <header class="nhlava"><h2>${t('nastaveni')}</h2><div class="volbicky jazyky">${Object.keys(JAZYKY).map((j) => `<button class="cudl" lang="${j}" data-jazyk="${j}" aria-pressed="${j === jazyk}"><span>${JAZYKY[j].jmenoJazyka}</span></button>`).join('')}</div></header>
       <nav class="zalozky" role="tablist">${Object.keys(STRANKY).map((s) => `<button class="cudl" role="tab" data-stranka="${s}" aria-selected="${s === stranka}" aria-pressed="${s === stranka}"><span>${t('stranka_' + s)}</span></button>`).join('')}</nav>
       <div class="nradky">${radky().map((r, i) => radek(r, i, h)).join('')}</div>
-      <footer><button class="cudl hlavni" data-zpet><span>${t('hotovo')}</span></button></footer></section>`);
+      <footer><button class="cudl hlavni" data-zpet><span>${t('hotovo')}</span></button>${instalace()}</footer></section>`);
     const posunuto = o?.querySelector('.nradky').scrollTop ?? 0;
     if (o) o.replaceWith(nove); else koren.append(nove);
     o = nove; if (vyber) o.querySelector('.nradky').scrollTop = posunuto;
@@ -65,6 +69,7 @@ export function vytvorNastaveni(koren, h) {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     h.zvuk.start(); h.zvuk.klik();
     if ('zpet' in d) zavri();
+    else if ('instaluj' in d) h.offline.nainstaluj();
     else if (d.stranka) { stranka = d.stranka; kresli(); }
     else if (d.jazyk) { zmenJazyk(d.jazyk); kresli(`[data-jazyk="${d.jazyk}"]`); }
     else if (b.closest('[data-vlastni]')) radky()[b.closest('[data-vlastni]').dataset.vlastni].klik(b, kresli);

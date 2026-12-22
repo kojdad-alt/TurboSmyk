@@ -35,6 +35,7 @@ import { vytvorKvalitu } from './kresleni/kvalita.js';
 import { vytvorNastaveni } from './ui/nastaveni.js';
 import { vytvorVibrace } from './vibrace.js';
 import { vytvorVolant } from './ui/volant.js';
+import { offline, zapniOffline } from './offline.js';
 import { celaObrazovka, vytvorOtoceni } from './ui/displej.js';
 
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
@@ -111,7 +112,7 @@ const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
 function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); }); }
 function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); kasa.doMenu(ui); }
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), vibrace = vytvorVibrace(ovl), volant = vytvorVolant(hud.dotyk, { bezCidla: () => { hud.hlaska(t('bezNaklonu')); nast.obnov(); } });
-const nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace, volant, dotykovy: ovl.dotykovy });
+const nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace, volant, dotykovy: ovl.dotykovy, offline }); offline.priZmene(() => nast.obnov());
 propojNastaveni({ kamera, zvuk, kvalita });
 const otoceni = vytvorOtoceni(ui, { dotykovy: ovl.dotykovy, poNavratu: () => { if (stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); } });
 document.addEventListener('fullscreenchange', () => nast.obnov());
@@ -206,4 +207,4 @@ function smycka(ted) {
 }
 akce.menu();
 if (TEST) window.__smyk = { krok, akce, ovl, volant, uvod, nastaveni, get stav() { return stav; }, get zavod() { return zavod; }, get ja() { return ja; }, kamera, r, scena, kvalita, nast, get trat() { return trat; } };
-else requestAnimationFrame(smycka);
+else { requestAnimationFrame(smycka); zapniOffline(); }

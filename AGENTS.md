@@ -19,6 +19,7 @@
 - Volby hráče (hlasitost, kvalita, otřesy, méně pohybu) jsou v `src/nastaveni.js`: čti `nastaveni.x`, měň přes `zmen`, sleduj přes `pri`. Nová volba je záznam ve `VOLBY` a řádek ve `STRANKY` (`src/ui/nastaveni.js`).
 - Jazyk se přepíná za běhu. Text, který se sám nepřekresluje (třeba popisek v HUD), má `data-t="klíč"`. Pohybové efekty v CSS vypni pro `body.klid`.
 - Hromadné ozdoby (`InstancedMesh`) označ `userData.ozdoba = true`, nižší kvalita jich kreslí míň.
+- Hra funguje bez internetu (`sw.js`). Seznam souborů ani číslo verze se neudržuje, uloží se to, co se při startu opravdu načetlo. Proto se všechno načítá hned na začátku, žádné `import()` za běhu.
 - Uložená data mají předponu `smyk.` a stará uložená data se nesmí rozbít.
 - Za jízdy nealokovat v každém snímku velké objekty. Do 200 kreslicích volání a 250 tisíc trojúhelníků.
 
