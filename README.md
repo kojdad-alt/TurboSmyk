@@ -12,11 +12,9 @@ Arkádové 3D závody v prohlížeči. Driftuj v zatáčkách, nabíjej turbo a 
 | Kamera, pauza | C, P | Y, Start |
 | Zvuk a hudba | M | |
 
-<<<<<<< HEAD
-Přejezd šipek na trati dá krátké turbo, modrý kanystr dolije nitro a za chvíli se vrátí.
-=======
 Klávesy si můžeš změnit v Nastavení, záložka Ovládání.
->>>>>>> 56605b6 (Vlastní klávesy v nastavení)
+
+Přejezd šipek na trati dá krátké turbo, modrý kanystr dolije nitro a za chvíli se vrátí.
 
 Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím déle vydržíš, tím větší turbo dostaneš po puštění.
 
