@@ -4,6 +4,8 @@ import { vytvorHudbu, omezovac } from './hudba.js';
 
 export function vytvorZvuk() {
   const hudba = vytvorHudbu();
+  const sbernice = {}, hlasitosti = { motor: 1, efekty: 1 };
+  let ukazkaDo = 0;
   let ctx = null, hlas, motor, ztlumeno = localStorage.getItem('smyk.ticho') === '1';
   const sum = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
   let sumB;
@@ -14,22 +16,23 @@ export function vytvorZvuk() {
     ctx = new A(); hlas = ctx.createGain(); hlas.gain.value = ztlumeno ? 0 : 0.8;
     const komp = ctx.createDynamicsCompressor(); const konec = omezovac(ctx); hlas.connect(komp).connect(konec);
     hudba.ztlum(ztlumeno); hudba.pripoj(ctx, konec);
+    for (const k in hlasitosti) { sbernice[k] = ctx.createGain(); sbernice[k].gain.value = hlasitosti[k]; sbernice[k].connect(hlas); }
     sumB = sum();
     // motor: dvě pily a obdélník přes dolní propust; pneumatiky a vítr = filtrovaný šum
-    const g = ctx.createGain(), f = ctx.createBiquadFilter(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 1.2; f.connect(g).connect(hlas);
+    const g = ctx.createGain(), f = ctx.createBiquadFilter(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 1.2; f.connect(g).connect(sbernice.motor);
     const osc = [['sawtooth', 1, 0.5], ['square', 0.5, 0.35], ['sawtooth', 1.503, 0.22]].map(([typ, nas, hl]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = typ; og.gain.value = hl; o.connect(og).connect(f); o.start(); return { o, nas }; });
-    const sumak = (typ, fr, q) => { const s = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain(); s.buffer = sumB; s.loop = true; sf.type = typ; sf.frequency.value = fr; sf.Q.value = q; sg.gain.value = 0; s.connect(sf).connect(sg).connect(hlas); s.start(); return { sf, sg }; };
+    const sumak = (typ, fr, q) => { const s = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain(); s.buffer = sumB; s.loop = true; sf.type = typ; sf.frequency.value = fr; sf.Q.value = q; sg.gain.value = 0; s.connect(sf).connect(sg).connect(sbernice.motor); s.start(); return { sf, sg }; };
     motor = { g, f, osc, guma: sumak('bandpass', 950, 5), vitr: sumak('lowpass', 700, 0.5), nitro: sumak('bandpass', 1900, 0.8) };
   }
 
   const na = (p, v, t = 0.05) => p.setTargetAtTime(v, ctx.currentTime, t);
   function ton(fr, delka, { typ = 'square', hl = 0.2, do: doFr = fr, za = 0 } = {}) {
     if (!ctx) return; const t = ctx.currentTime + za, o = ctx.createOscillator(), g = ctx.createGain(); o.type = typ; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, doFr), t + delka);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hl, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + delka); o.connect(g).connect(hlas); o.start(t); o.stop(t + delka + 0.05);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hl, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + delka); o.connect(g).connect(sbernice.efekty); o.start(t); o.stop(t + delka + 0.05);
   }
   function rana(delka, fr, hl) {
     if (!ctx) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = sumB; f.type = 'lowpass'; f.frequency.setValueAtTime(fr, t); f.frequency.exponentialRampToValueAtTime(90, t + delka);
-    g.gain.setValueAtTime(hl, t); g.gain.exponentialRampToValueAtTime(0.001, t + delka); s.connect(f).connect(g).connect(hlas); s.start(t, Math.random()); s.stop(t + delka);
+    g.gain.setValueAtTime(hl, t); g.gain.exponentialRampToValueAtTime(0.001, t + delka); s.connect(f).connect(g).connect(sbernice.efekty); s.start(t, Math.random()); s.stop(t + delka);
   }
 
   // prohlížeč pustí zvuk až po prvním klepnutí nebo klávese; na pozadí má být ticho
@@ -38,6 +41,10 @@ export function vytvorZvuk() {
 
   return {
     start, hudba,
+    /** Hlasitost skupiny (motor, efekty, hudba) v procentech; 80 je výchozí poměr. */
+    hlasitost(co, proc) { const h = (proc / 80) ** 1.7; if (co === 'hudba') hudba.hlasitost(h); else { hlasitosti[co] = h; if (ctx) na(sbernice[co].gain, h); } },
+    /** Krátké přidání plynu, ať je při nastavování slyšet, jak bude motor hlasitý. */
+    ukazkaMotoru() { if (!ctx) return; const konec = ukazkaDo = performance.now() + 550; this.motor({ rychlost: 31, smyk: 0, veVzduchu: 0 }, 1); setTimeout(() => { if (ukazkaDo === konec) this.ticho(); }, 550); },
     get ztlumeno() { return ztlumeno; },
     prepni() { ztlumeno = !ztlumeno; localStorage.setItem('smyk.ticho', ztlumeno ? '1' : '0'); if (ctx) na(hlas.gain, ztlumeno ? 0 : 0.8); hudba.ztlum(ztlumeno); return ztlumeno; },
     /** Motor podle rychlosti: „převody“ dělají klesání otáček, i když auto žádnou převodovku nemá. */

@@ -11,12 +11,12 @@ const SIPKA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 5 12l1
 export function vytvorHud(koren) {
   const h = el(`<div class="hud" hidden>
     <div class="poradi"><b></b><span></span></div>
-    <button class="pauzaBtn" aria-label="${t('pauza')}">❚❚</button>
+    <button class="pauzaBtn" aria-label="${t('pauza')}" data-t-popis="pauza">❚❚</button>
     <div class="prave"><div class="velke cas"></div><div class="kolo"></div><small class="nej"></small></div>
     <canvas class="mapa" width="360" height="360"></canvas>
-    <div class="budik"><div class="rychlost"><span></span><small>${t('kmh')}</small></div><div class="lista naboj"><i></i></div><div class="lista nitro"><i></i></div></div>
-    <div class="hlaska" role="status"></div><div class="cislo" aria-hidden="true"></div><div class="protismer" hidden>${t('protismer')}</div>
-    <div class="dotyk" hidden><button class="sip l" data-dotyk="vlevo" aria-label="←">${SIPKA}</button><button class="sip p" data-dotyk="vpravo" aria-label="→">${SIPKA}</button><button class="b" data-dotyk="brzda">${t('brzda')}</button><button class="n" data-dotyk="nitro">${t('nitro')}</button><button class="d" data-dotyk="drift">${t('drift')}</button></div>
+    <div class="budik"><div class="rychlost"><span></span><small data-t="kmh">${t('kmh')}</small></div><div class="lista naboj"><i></i></div><div class="lista nitro"><i></i></div></div>
+    <div class="hlaska" role="status"></div><div class="cislo" aria-hidden="true"></div><div class="protismer" data-t="protismer" hidden>${t('protismer')}</div>
+    <div class="dotyk" hidden><button class="sip l" data-dotyk="vlevo" aria-label="←">${SIPKA}</button><button class="sip p" data-dotyk="vpravo" aria-label="→">${SIPKA}</button><button class="b" data-dotyk="brzda" data-t="brzda">${t('brzda')}</button><button class="n" data-dotyk="nitro" data-t="nitro">${t('nitro')}</button><button class="d" data-dotyk="drift" data-t="drift">${t('drift')}</button></div>
   </div>`);
   koren.append(h);
   const q = (s) => h.querySelector(s), por = q('.poradi'), porB = q('.poradi b'), porS = q('.poradi span'), cas = q('.cas'), kolo = q('.kolo'), nej = q('.nej'), rych = q('.rychlost span'), nitro = q('.nitro i'), nitroT = q('.dotyk .n'), nab = q('.naboj'), nabI = q('.naboj i'), pro = q('.protismer'), map = q('.mapa'), mx = map.getContext('2d');

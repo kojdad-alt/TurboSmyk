@@ -1,4 +1,9 @@
 export default {
+  jmenoJazyka: 'English', nastaveni: 'Settings', hotovo: 'Done', stranka_zvuk: 'Sound', stranka_obraz: 'Graphics', zapnuto: 'On', vypnuto: 'Off',
+  nast_zvuk: 'Sound', nast_hlasMotor: 'Engine', nast_hlasEfekty: 'Effects', nast_hlasHudba: 'Music',
+  nast_kvalita: 'Quality', kvalita_auto: 'Auto', kvalita_nizka: 'Low', kvalita_stredni: 'Medium', kvalita_vysoka: 'High', kvalitaTed: 'The game picked',
+  kvalitaPopis_nizka: 'No shadows, for slower machines', kvalitaPopis_stredni: 'Softer shadows, fewer trees', kvalitaPopis_vysoka: 'Sharp picture and a full forest',
+  nast_otresy: 'Camera shake', otresy_0: 'None', otresy_pul: 'Light', otresy_1: 'Full', nast_klid: 'Less motion', klidPopis: 'No camera tilt, speed lines or kicks',
   podtitul: 'Drift. Charge turbo. Leave them behind.', zavodit: 'Race', pokracovat: 'Resume', znovu: 'Restart', menu: 'Menu', pauza: 'Paused',
   kolo: 'Lap', cas: 'Time', nejKolo: 'Best lap', poradi: 'Position', posledniKolo: 'FINAL LAP!', noveNej: 'New fastest lap!', raketa: 'ROCKET START!', jed: 'GO!', protismer: 'WRONG WAY',
   stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VICTORY!', cil: 'FINISH', ty: 'You', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brake',

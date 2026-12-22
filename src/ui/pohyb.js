@@ -43,6 +43,7 @@ export function vytvorPohyb(koren) {
     },
     /** Zmáčkne vybraný prvek; když není vybraný žádný, hlavní tlačítko obrazovky. */
     stisk() { const o = obrazovka(), e = document.activeElement; (o?.contains(e) && e !== o ? e : o?.querySelector('.hlavni'))?.click(); },
+    hlavni() { obrazovka()?.querySelector('.hlavni')?.click(); },
     /** Tlačítko zpět (`data-zpet`); vrátí false, když ho obrazovka nemá. */
     zpet() { const b = obrazovka()?.querySelector('[data-zpet]'); b?.click(); return !!b; },
   };

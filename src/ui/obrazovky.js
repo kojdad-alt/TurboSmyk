@@ -4,7 +4,10 @@ import { BARVY_AUT } from '../kresleni/barvy.js';
 import { el } from './hud.js';
 import { kartyTrati, ozivKarty } from './vyberTrati.js';
 const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
+const KOLO = '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="4"/><path stroke-width="4" d="M12 1v5m0 12v5M1 12h5m12 0h5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5m-15.6 0 3.5-3.5m8.6-8.6 3.5-3.5"/></svg>';
 const cudl = (akce, text, dalsi = '') => `<button class="cudl ${dalsi}" data-akce="${akce}"><span>${text}</span></button>`;
+/** Tlačítko s ikonou, na malém displeji se popisek schová. */
+const ikonka = (akce, ikona, text) => `<button class="cudl ikonka" data-akce="${akce}" aria-label="${text}"><span>${ikona}<em>${text}</em></span></button>`;
 
 export function vytvorObrazovky(koren, akce, zvuk) {
   let ted = null;
@@ -24,7 +27,7 @@ export function vytvorObrazovky(koren, akce, zvuk) {
           <div class="rezimy"><div class="radek">${R.seznam.map((r) => `<button class="cudl" data-akce="rezim" data-hodnota="${r}" aria-pressed="${r === n.rezim}"><span>${t('rezim_' + r)}</span></button>`).join('')}</div><p>${t('popis_' + n.rezim)}</p></div>
           <div class="radek"><span>${t('barva')}</span>${BARVY_AUT.map((b, i) => `<button class="barva" data-akce="barva" data-hodnota="${i}" style="--b:${css(b)}" aria-pressed="${i === n.barva}" aria-label="${t('barva')} ${i + 1}"></button>`).join('')}</div>
           <div class="panel">${R.panel ?? `<div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${t(o)}</span></button>`).join('')}</div>`}</div>
-          ${cudl('zavodit', t('jed_' + n.rezim), 'hlavni')}
+          <div class="radek vedle">${cudl('zavodit', t('jed_' + n.rezim), 'hlavni')}${ikonka('nastaveni', KOLO, t('nastaveni'))}</div>
         </div>
         <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶</span></button></div>
         ${kartyTrati(n.trat, R.rekord, R.znacka)}
@@ -36,7 +39,7 @@ export function vytvorObrazovky(koren, akce, zvuk) {
     /** Překreslí jen vlastní nastavení režimu, třeba po výběru jiné trati. */
     panel(html) { const p = ted?.querySelector('.panel'); if (p && html) p.innerHTML = html; },
     oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); },
-    pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('zvuk', `${t('zvuk')}: ${zvuk.ztlumeno ? '✕' : '✓'}`)}</div></div></section>`); },
+    pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('nastaveni', t('nastaveni'))}</div></div></section>`); },
     /** Výsledky, které si skládá režim sám; tlačítka jsou společná. */
     vlastni(html, trida = '') { ukaz(`<section class="obrazovka stred vysl vysl-${trida}">${html}<div class="radek" style="justify-content:center">${cudl('znovu', t('znovu'), 'hlavni')}${cudl('menu', t('menu'))}</div></section>`); },
     vysledky(v, rekord) {

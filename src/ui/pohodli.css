@@ -1,0 +1,41 @@
+/* Nastavení, klidnější pohyb a další pohodlí. Vlastní soubor, aby style.css zůstal přehledný. */
+.ikona { width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: .45em; }
+.radek.vedle { gap: 12px; }
+.ikonka { align-self: stretch; } .ikonka em { font-style: normal; } .ikonka .ikona { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
+@media (max-width: 900px), (max-height: 560px) { .ikonka { padding: .3em .8em; } .ikonka em { display: none; } .ikonka .ikona { width: 1.55em; height: 1.55em; margin: 0; } }
+
+/* ---------- nastavení ---------- */
+.schovana, #ui:has(.nast) .hud { visibility: hidden; }
+.obrazovka.nast { background: linear-gradient(90deg, rgba(20,22,29,.93) 0, rgba(20,22,29,.86) 46%, rgba(20,22,29,.12) max(78%, 800px)); gap: 16px; justify-content: center; }
+.obrazovka.nast > * { width: min(680px, 100%); }
+.nhlava { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.nhlava h2 { font-size: clamp(32px, 7vmin, 60px); font-style: italic; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.volbicky { display: flex; flex-wrap: wrap; gap: 6px; }
+.volbicky .cudl { padding: .5em .95em; }
+.zalozky { display: flex; gap: 6px; border-bottom: 3px solid var(--cervena); }
+.zalozky .cudl { background: none; color: var(--seda); }
+#ui .zalozky .cudl[aria-pressed="true"] { background: var(--cervena); color: var(--bila); }
+/* řádky se posouvají samy, hlavička a Hotovo zůstanou na místě */
+.nradky { display: grid; gap: 10px; min-height: min(248px, 46vh); align-content: start; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.5) transparent; padding: 4px 10px; margin-left: -10px; width: min(700px, 100% + 20px) !important; }
+.obrazovka.nast > :not(.nradky) { flex: none; }
+.nradek { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 430px); align-items: center; gap: 6px 18px; min-height: 52px; }
+.nradek.posuvnik { grid-template-columns: minmax(150px, 1fr) minmax(0, 360px) 52px; }
+.nradek .nazev { font-size: 18px; font-weight: 600; }
+.nradek small { display: block; color: var(--seda); font-size: 14px; font-weight: 400; line-height: 1.25; }
+.nradek output { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+#ui input[type="range"] { pointer-events: auto; appearance: none; -webkit-appearance: none; width: 100%; height: 44px; background: none; cursor: pointer; touch-action: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 14px; transform: skewX(-18deg); border: 2px solid rgba(255,255,255,.85); background: linear-gradient(90deg, var(--zluta) var(--v), rgba(12,14,20,.55) var(--v)); }
+input[type="range"]::-moz-range-track { height: 10px; transform: skewX(-18deg); border: 2px solid rgba(255,255,255,.85); background: linear-gradient(90deg, var(--zluta) var(--v), rgba(12,14,20,.55) var(--v)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 30px; margin-top: -10px; background: #fff; border: 0; border-radius: 0; }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #fff; border: 0; border-radius: 0; transform: skewX(-18deg); }
+
+@media (max-height: 560px) { .obrazovka.nast { gap: 8px; } .obrazovka.nast .cudl.hlavni { font-size: 20px !important; } .nradky { gap: 0; min-height: 0; } .nradek { min-height: 47px; } }
+@media (max-width: 640px) { .obrazovka.nast { background: rgba(20,22,29,.9); } .nradek { grid-template-columns: 1fr; } .nradek.posuvnik { grid-template-columns: 1fr 52px; } .nradek.posuvnik .nazev { grid-column: 1 / -1; margin-bottom: -10px; } }
+/* méně pohybu: třídu přidává pohodli.js podle volby hráče nebo systému */
+body.klid #cary, body.klid .prechod { display: none; }
+body.klid .cislo.ukaz { animation: klidne .9s linear forwards; }
+body.klid .hlaska.ukaz { animation: klidne 1.25s linear forwards; }
+body.klid .predjeti.ukaz { animation: klidne 1.9s linear forwards; }
+body.klid .mezicas.ukaz { animation: klidne 3.2s linear forwards; }
+body.klid .poradi.zmena b { animation: none; }
+@keyframes klidne { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } }

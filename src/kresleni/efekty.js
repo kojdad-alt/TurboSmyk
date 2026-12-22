@@ -5,13 +5,14 @@ export const BARVY_STUPNU = [0xffffff, 0x46a6ff, 0xff9a26, 0xc75cff];
 
 class Castice {
   constructor(scena, n, geo, mat) {
-    this.n = n; this.i = 0; this.o = new T.Object3D(); this.zive = Array.from({ length: n }, () => ({ zije: 0, plno: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, v0: 1, v1: 1, g: 0, r: 0 }));
+    this.n = n; this.i = 0; this.podil = 1; this.o = new T.Object3D(); this.zive = Array.from({ length: n }, () => ({ zije: 0, plno: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, v0: 1, v1: 1, g: 0, r: 0 }));
     this.m = new T.InstancedMesh(geo, mat, n); this.m.frustumCulled = false; this.c = new T.Color();
     this.o.scale.setScalar(0); this.o.updateMatrix();
     for (let i = 0; i < n; i++) { this.m.setMatrixAt(i, this.o.matrix); this.m.setColorAt(i, this.c.set(0xffffff)); }
     scena.add(this.m);
   }
   pust(x, y, z, vx, vy, vz, zije, v0, v1, g, barva) {
+    if (this.podil < 1 && Math.random() > this.podil) return;
     const p = this.zive[this.i]; Object.assign(p, { x, y, z, vx, vy, vz, zije, plno: zije, v0, v1, g, r: Math.random() * 6 });
     this.m.setColorAt(this.i, this.c.set(barva)); this.m.instanceColor.needsUpdate = true;
     this.i = (this.i + 1) % this.n;
@@ -60,6 +61,8 @@ export function vytvorEfekty(scena, slabe = false) {
   let casovac = 0;
   const R = () => Math.random() - 0.5;
   return {
+    /** Jaká část částic se kreslí (0–1), řídí to kvalita. */
+    set podil(p) { kour.podil = jiskry.podil = p; },
     /** Volá se jednou za snímek pro každé auto. */
     auto(j, dt, blizko) {
       const a = j.auto, s = Math.sin(a.smer), c = Math.cos(a.smer), zem = a.veVzduchu < 0.05;

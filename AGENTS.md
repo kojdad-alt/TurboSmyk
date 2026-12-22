@@ -16,6 +16,9 @@
 - Texty pro hráče patří do `src/texty/cs.js` a `en.js` (vždy do obou), kód je bere přes `t('klíč')`.
 - Komentáře a názvy česky, jako ve zbytku kódu. Komentář vysvětluje proč, ne co.
 - Hra musí jít ovládat klávesnicí, gamepadem i dotykem a musí se vejít na mobil na šířku (844×390).
+- Volby hráče (hlasitost, kvalita, otřesy, méně pohybu) jsou v `src/nastaveni.js`: čti `nastaveni.x`, měň přes `zmen`, sleduj přes `pri`. Nová volba je záznam ve `VOLBY` a řádek ve `STRANKY` (`src/ui/nastaveni.js`).
+- Jazyk se přepíná za běhu. Text, který se sám nepřekresluje (třeba popisek v HUD), má `data-t="klíč"`. Pohybové efekty v CSS vypni pro `body.klid`.
+- Hromadné ozdoby (`InstancedMesh`) označ `userData.ozdoba = true`, nižší kvalita jich kreslí míň.
 - Uložená data mají předponu `smyk.` a stará uložená data se nesmí rozbít.
 - Za jízdy nealokovat v každém snímku velké objekty. Do 200 kreslicích volání a 250 tisíc trojúhelníků.
 
