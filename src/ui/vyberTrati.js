@@ -1,0 +1,46 @@
+// Výběr trati v menu: pás karet s nakresleným obrysem, délkou a rekordem. Nová trať v datech = nová karta.
+import { t, casText } from '../texty.js';
+import { TRATE } from '../data/trate.js';
+import { vytvorTrat } from '../jadro/trat.js';
+import { PROSTREDI } from '../kresleni/barvy.js';
+
+const css = (b) => (typeof b === 'string' ? b : '#' + (b >>> 0).toString(16).padStart(6, '0'));
+const W = 120, H = 72, OKRAJ = 9, hotove = new Map();
+
+/** Obrys trati do SVG a její délka. Otočení je stejné jako na minimapě za jízdy. */
+function obrys(def) {
+  if (hotove.has(def.id)) return hotove.get(def.id);
+  const tr = vytvorTrat(def), x = tr.vzorky.map((v) => v.x), z = tr.vzorky.map((v) => v.z), x0 = Math.min(...x), x1 = Math.max(...x), z0 = Math.min(...z), z1 = Math.max(...z);
+  const m = Math.min((W - 2 * OKRAJ) / (x1 - x0), (H - 2 * OKRAJ) / (z1 - z0));
+  const M = (a, b) => `${(W / 2 - (a - (x0 + x1) / 2) * m).toFixed(1)} ${(H / 2 - (b - (z0 + z1) / 2) * m).toFixed(1)}`;
+  const d = 'M' + tr.vzorky.filter((_, i) => i % 4 === 0).map((v) => M(v.x, v.z)).join('L') + 'Z', s = tr.vzorky[0], k = 5.5 / m;
+  const v = { delka: tr.delka, svg: `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="stin" d="${d}"/><path class="osa" d="${d}"/><path class="start" d="M${M(s.x + s.nx * k, s.z + s.nz * k)}L${M(s.x - s.nx * k, s.z - s.nz * k)}"/></svg>` };
+  hotove.set(def.id, v);
+  return v;
+}
+
+/** @param rekord {(id:string) => number} nejlepší kolo na trati, 0 = ještě žádné */
+export function kartyTrati(vybrana, rekord) {
+  const km = (d) => (d / 1000).toFixed(1).replace('.', t('desetinna')) + ' km';
+  return `<div class="trate"><span>${t('trat')}</span><div class="pas" role="group" aria-label="${t('trat')}" data-skupina>${TRATE.map((def) => {
+    const o = obrys(def), P = PROSTREDI[def.prostredi] ?? PROSTREDI.louka, r = rekord(def.id);
+    return `<button class="karta" data-akce="trat" data-hodnota="${def.id}" aria-pressed="${def.id === vybrana}" style="--nebe:${css(P.obloha[1])};--obzor:${css(P.obloha[2])};--zem:${css(P.zem[0])}">
+      ${o.svg}<b>${t('trat_' + def.id)}</b><small><i>${km(o.delka)}</i><i>${r ? casText(r) : t('bezRekordu')}</i></small></button>`;
+  }).join('')}</div></div>`;
+}
+
+/** Oživí pás: vybraná karta je vždy vidět, najetí šipkou nebo páčkou trať rovnou ukáže, kolečko myši posouvá do strany. */
+export function ozivKarty(koren, zmen) {
+  const pas = koren.querySelector('.pas');
+  if (!pas) return;
+  const k = pas.querySelector('[aria-pressed="true"]');
+  if (k) pas.scrollTo({ left: k.offsetLeft - (pas.clientWidth - k.offsetWidth) / 2, behavior: 'instant' });
+  let ceka = 0;
+  pas.addEventListener('focusin', (e) => {
+    const k = e.target.closest('.karta');
+    clearTimeout(ceka);
+    // chvilka čekání, ať se při rychlém přejíždění nestaví každá trať po cestě
+    ceka = setTimeout(() => { if (document.activeElement === k) zmen(k.dataset.hodnota); }, 260);
+  });
+  pas.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) pas.scrollBy({ left: e.deltaY, behavior: 'instant' }); }, { passive: true });
+}

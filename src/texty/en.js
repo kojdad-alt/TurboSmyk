@@ -6,4 +6,5 @@ export default {
   napoveda: 'Arrows or WASD = drive · Space = drift · Shift = nitro · C = camera · P = pause', napovedaDotyk: 'Throttle is automatic. Steer on the left, drift and nitro on the right.',
   tip: 'Hold the drift through a corner until the sparks change colour. Blue, orange, purple: the longer, the bigger the turbo.', zvuk: 'Sound', trat_slunecna: 'Sunny Loop', nacitam: 'Starting engines…',
   bezWebgl: 'Your browser does not support 3D graphics (WebGL). Try Chrome, Edge or Firefox.',
+  trat: 'Track', bezRekordu: 'no record', desetinna: '.',
 };

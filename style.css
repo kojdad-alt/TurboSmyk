@@ -81,10 +81,36 @@ body.klavesami .obrazovka :focus { outline: 3px solid var(--zluta); outline-offs
 .tab tr.ja { background: var(--cervena); background-clip: padding-box; font-weight: 700; }
 .tab i { display: inline-block; width: .8em; height: .8em; margin-right: .6em; background: var(--b); transform: skewX(-12deg); }
 
+/* ---------- výběr trati ---------- */
+.trate { position: absolute; left: max(46%, 470px); right: 0; bottom: calc(10px + var(--dole)); }
+.trate > span { display: block; margin-left: 14px; font-size: 14px; color: #fff; text-shadow: 0 1px 3px rgba(10,12,18,.8); }
+.pas { display: flex; gap: 14px; overflow-x: auto; padding: 8px calc(24px + var(--vpravo)) 12px 14px; touch-action: pan-x; overscroll-behavior: contain; scroll-behavior: smooth; scroll-padding: 0 110px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.5) transparent; }
+.karta { flex: none; width: clamp(138px, 22vmin, 176px); padding: 0; border: 0; cursor: pointer; text-align: left; position: relative; transform: skewX(-6deg); overflow: hidden; background: rgba(20,22,29,.82); box-shadow: 0 0 0 0 #fff; transition: transform .14s, box-shadow .14s, background .14s; }
+.karta svg { display: block; width: 100%; background: linear-gradient(180deg, var(--nebe) 0, var(--obzor) 34%, var(--zem) 35%); transform: skewX(6deg) scale(1.08); }
+.karta path { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke: #fff; stroke-width: 4; }
+.karta .stin { stroke: rgba(12,14,20,.72); stroke-width: 8.5; } .karta .start { stroke: var(--cervena); stroke-width: 3; }
+.karta b, .karta small { display: block; transform: skewX(6deg); padding: 0 12px; }
+.karta b { padding-top: 7px; font-size: 16px; line-height: 1.1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.karta small { display: flex; justify-content: space-between; gap: 6px; padding-top: 2px; padding-bottom: 8px; font-size: 13px; opacity: .85; font-variant-numeric: tabular-nums; }
+.karta i { font-style: normal; white-space: nowrap; }
+.karta:hover { transform: skewX(-6deg) translateY(-3px); }
+#ui .karta[aria-pressed="true"] { background: #fff; color: var(--cerna); box-shadow: 0 0 0 4px #fff; }
+.karta:focus { outline: none; }
+body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
+
+/* pruh přes obraz při výměně trati */
+.prechod { position: fixed; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+.prechod i { position: absolute; inset: 0 -30%; background: linear-gradient(90deg, var(--cervena) 0 9%, var(--cerna) 9% 91%, var(--zluta) 91%); transform: translateX(-140%) skewX(-18deg); }
+.prechod.zakryj, .prechod.odkryj { visibility: visible; }
+.prechod.zakryj i { transform: skewX(-18deg); transition: transform .22s cubic-bezier(.5,0,.8,.6); }
+.prechod.odkryj i { transform: translateX(140%) skewX(-18deg); transition: transform .3s cubic-bezier(.2,.5,.4,1); }
+
 @keyframes skok { 40% { transform: scale(1.35); } }
 @keyframes hlaska { 0% { opacity: 0; transform: translateX(-60px) scale(1.25) skewX(-14deg); } 22%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(60px); } }
 @keyframes cislo { 0% { opacity: 0; transform: scale(2.2); } 30%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.7); } }
 @keyframes blik { 50% { opacity: .25; } }
-@media (max-height: 560px) { .podtitul, .pata.tip { display: none; } .volby { gap: 10px; } .obrazovka { padding-top: 16px; padding-bottom: 14px; } }
+@media (max-height: 560px) { .podtitul, .pata .tip { display: none; } .volby { gap: 10px; } .obrazovka { padding-top: 16px; padding-bottom: 14px; } }
 @media (max-width: 640px) { .obrazovka.menu { background: linear-gradient(180deg, rgba(20,22,29,.75), transparent 40%, rgba(20,22,29,.88) 62%); } }
-@media (prefers-reduced-motion: reduce) { #cary { display: none; } .hlaska.ukaz, .cislo.ukaz { animation-duration: 1.2s; animation-timing-function: linear; } }
+@media (max-height: 560px) { .obrazovka.menu .pata { max-width: 44%; font-size: 13px; } .karta svg { height: 62px; } .karta b { font-size: 14px; padding: 5px 10px 0; } .karta small { font-size: 12px; padding: 1px 10px 5px; } .karta { width: 138px; } .pas { padding-top: 6px; padding-bottom: 8px; } }
+@media (max-aspect-ratio: 1/1) { .trate { position: static; margin: auto calc(-5vw - var(--vpravo)) 0 calc(-5vw - var(--vlevo)); } .trate { order: 1; } .volby { order: 2; } .pata { order: 3; } .pata .tip { display: none; } }
+@media (prefers-reduced-motion: reduce) { #cary, .prechod { display: none; } .hlaska.ukaz, .cislo.ukaz { animation-duration: 1.2s; animation-timing-function: linear; } }

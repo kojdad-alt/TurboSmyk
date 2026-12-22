@@ -14,6 +14,7 @@ import { vytvorZvuk } from './zvuk.js';
 import { vytvorHud } from './ui/hud.js';
 import { vytvorObrazovky } from './ui/obrazovky.js';
 import { vytvorPohyb } from './ui/pohyb.js';
+import { vytvorPrechod } from './ui/prechod.js';
 import { t } from './texty.js';
 
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
@@ -35,7 +36,7 @@ kamera.pohled = nastaveni.pohled % POHLEDY.length;
 const rozmer = () => { r.setPixelRatio(hustota); r.setSize(innerWidth, innerHeight, false); kamera.k.aspect = innerWidth / innerHeight; kamera.k.updateProjectionMatrix(); };
 addEventListener('resize', rozmer); rozmer();
 
-let stav = 'menu', trat, svet, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false;
+let stav = 'menu', trat, svet, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1;
 
 function pripravTrat(id) {
   if (trat?.id === id) return;
@@ -54,13 +55,17 @@ function rosta(jenHrac) {
   stare = zavod.jezdci.map((j) => ({ ...j.auto })); zbytek = 0; poCili = 0; ukazano = false; kamera.reset();
 }
 
+/** Auto na startu vybrané trati: pozadí menu. */
+function naStart() { pripravTrat(nastaveni.trat); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); prulet = -1; }
+
 const akce = {
   zavodit() { zvuk.start(); pripravTrat(nastaveni.trat); rosta(false); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); },
-  menu() { pripravTrat(nastaveni.trat); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); stav = 'menu'; hud.ukaz(false); zvuk.ticho(); obr.menu(nastaveni, nacti('rekord.' + nastaveni.trat, 0), ovl.dotykovy); },
+  menu() { naStart(); stav = 'menu'; hud.ukaz(false); zvuk.ticho(); obr.menu(nastaveni, (id) => nacti('rekord.' + id, 0), ovl.dotykovy); },
+  trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); prechod(() => { if (stav === 'menu') { naStart(); prulet = 40; } }); },
   znovu() { if (stav === 'menu') return; akce.zavodit(); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
-  barva(h) { nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },
+  barva(h) { prulet = -1; nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },
   obtiznost(h) { nastaveni.obtiznost = h; uloz('nastaveni', nastaveni); obr.oznac('obtiznost', h); },
   kamera() { if (stav !== 'zavod') return; kamera.pohled = (kamera.pohled + 1) % POHLEDY.length; nastaveni.pohled = kamera.pohled; uloz('nastaveni', nastaveni); kamera.reset(); },
   zvuk() { zvuk.prepni(); if (stav === 'pauza') obr.pauza(); },
@@ -68,7 +73,7 @@ const akce = {
   jede: () => stav === 'zavod' && !obr.otevrena,
   vNabidce: () => obr.otevrena, posun: (dx, dy) => pohyb.posun(dx, dy), stisk: () => pohyb.stisk(), start: () => obr.potvrd(),
 };
-const pohyb = vytvorPohyb(ui);
+const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce);
 ovl.pripojDotyk(hud.dotyk); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
@@ -111,7 +116,8 @@ function krok(dt) {
   const hraje = stav === 'zavod' || stav === 'menu', vja = videt.at(-1), ddt = stav === 'pauza' ? 0 : dt;
   if (hraje) zavod.jezdci.forEach((j, i) => { modely[i].krok(videt[i], j.hrac && !j.cil ? vstup.brzda > 0 : j.auto.rychlost < 30 && zavod.stav !== 'odpocet', ddt, cas); if (stav === 'zavod') efekty.auto(j, ddt, Math.hypot(j.auto.x - ja.auto.x, j.auto.z - ja.auto.z) < 80); });
   efekty.krok(ddt);
-  if (stav === 'menu') kamera.oblet(vja, cas * 0.28 + 2.4, innerWidth > innerHeight ? 7.6 : 9.5);
+  if (stav === 'menu' && prulet >= 0) { kamera.prulet(trat, prulet); const konec = trat.delka - 60, pred = prulet; prulet += ddt * 42; if (pred <= konec && prulet > konec) prechod(() => { prulet = -1; }); }
+  else if (stav === 'menu') kamera.oblet(vja, cas * 0.28 + 2.4, innerWidth > innerHeight ? 7.6 : 9.5);
   else if (zavod.stav === 'cil' && poCili > 1.2) kamera.oblet(vja, cas * 0.5, 8.4, 2.8);
   else kamera.krok(vja, ddt, cas, ovl.zpet());
   if (stav === 'menu') posunMenu();
@@ -122,7 +128,7 @@ function krok(dt) {
   r.render(scena, kamera.k);
 }
 /** V menu posune obraz tak, aby auto nebylo schované za textem. */
-function posunMenu() { const w = innerWidth, h = innerHeight; if (w > h) kamera.k.setViewOffset(w, h, -w * 0.2, 0, w, h); else kamera.k.setViewOffset(w, h, 0, h * 0.04, w, h); }
+function posunMenu() { const w = innerWidth, h = innerHeight; if (w > h) kamera.k.setViewOffset(w, h, -w * 0.2, h * 0.09, w, h); else kamera.k.setViewOffset(w, h, 0, h * 0.21, w, h); }
 const puvodniKrok = kamera.krok.bind(kamera); kamera.krok = (...a) => { kamera.k.clearViewOffset(); puvodniKrok(...a); };
 
 function dokonci() {

@@ -6,4 +6,5 @@ export default {
   napoveda: 'Šipky nebo WASD = řízení · Mezerník = drift · Shift = nitro · C = kamera · P = pauza', napovedaDotyk: 'Plyn drží sám. Zatáčej vlevo, vpravo máš drift a nitro.',
   tip: 'Drž drift v zatáčce, dokud jiskry nezmění barvu. Modrá, oranžová, fialová: čím déle, tím větší turbo.', zvuk: 'Zvuk', trat_slunecna: 'Slunečná smyčka', nacitam: 'Startuju motory…',
   bezWebgl: 'Tvůj prohlížeč neumí 3D grafiku (WebGL). Zkus Chrome, Edge nebo Firefox.',
+  trat: 'Trať', bezRekordu: 'bez rekordu', desetinna: ',',
 };

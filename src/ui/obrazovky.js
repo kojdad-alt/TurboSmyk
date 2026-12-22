@@ -2,6 +2,7 @@
 import { t, casText } from '../texty.js';
 import { BARVY_AUT } from '../kresleni/barvy.js';
 import { el } from './hud.js';
+import { kartyTrati, ozivKarty } from './vyberTrati.js';
 const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 const cudl = (akce, text, dalsi = '') => `<button class="cudl ${dalsi}" data-akce="${akce}"><span>${text}</span></button>`;
 
@@ -23,7 +24,9 @@ export function vytvorObrazovky(koren, akce, zvuk) {
           <div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${t(o)}</span></button>`).join('')}</div>
           ${cudl('zavodit', t('zavodit'), 'hlavni')}
         </div>
-        <footer class="pata"><p>${t('trat_' + n.trat)} · ${t('rekord')}: ${rekord ? casText(rekord) : t('zadny')}</p><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : t('napoveda')}</p></footer></section>`);
+        ${kartyTrati(n.trat, rekord)}
+        <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : t('napoveda')}</p></footer></section>`);
+      ozivKarty(ted, akce.trat);
     },
     oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); },
     pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('zvuk', `${t('zvuk')}: ${zvuk.ztlumeno ? '✕' : '✓'}`)}</div></div></section>`); },
