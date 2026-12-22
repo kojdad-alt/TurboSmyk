@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vytvorTrat } from '../src/jadro/trat.js';
-import { AUTA } from '../src/data/auta.js';
+import { AUTA, vlastnosti } from '../src/data/auta.js';
 import { MODELY } from '../src/data/modely.js';
 import { SOUPERI } from '../src/data/souperi.js';
 import { CVICNE, STYLY, ztraty } from '../nastroje/vyvazeni.mjs';
 import cs from '../src/texty/cs.js';
 import en from '../src/texty/en.js';
+
+test('vlastnosti v garáži jsou v mezích a v každé je někdo nejlepší', () => {
+  const v = AUTA.map(vlastnosti);
+  for (const k of Object.keys(v[0])) { const x = v.map((a) => a[k]); assert.ok(Math.max(...x) > 0.999 && Math.min(...x) > 0.1, k); }
+});
 
 test('každé auto má recept na vzhled, jméno a popis v obou jazycích', () => {
   for (const a of AUTA) {

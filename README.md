@@ -42,6 +42,7 @@ Hra nemá žádné sestavování, stačí složku pustit přes libovolný webov�
 - `src/jadro/`: fyzika, tratě, soupeři a pravidla závodu. Bez grafiky, běží i v Node.
 - `src/kresleni/`: svět, auta a efekty v three.js. Všechny modely vznikají v kódu.
 - `src/data/trate.js`: tratě jako seznam bodů. Nová trať je jen nový záznam.
+- `src/garaz.js`: garáž, vybrané auto a jeho vzhled.
 - `src/data/auta.js` a `modely.js`: jízdní vlastnosti a recept na vzhled každého auta. Po změně pusť `node nastroje/vyvazeni.mjs`.
 - `npm test`: testy jádra, `node nastroje/trat.mjs`: přehled zatáček, `node nastroje/medaile.mjs`: přepočítá časy na medaile (po změně trati nebo fyziky).
 - `src/hudba.js` a `src/data/skladby.js`: hudba hraná syntetizérem, noty jsou text. `node nastroje/hudba.mjs snimky` ji vykreslí do WAV a změří.

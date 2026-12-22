@@ -41,7 +41,7 @@ export function vytvorSampionat(h) {
     dalsi() { h.zavodit(); },
     podium() {
       const tab = poradi(), ja = tab.find((r) => r.hrac), trat = zavod.trat;
-      h.podium(); podium = postavPodium(h.scena, trat, tab.slice(0, 3).map((r) => ({ misto: r.poradi, jmeno: r.jmeno, body: `${r.body} ${t('bodu')}`, model: h.postavModel({ typ: r.jezdec.typ ?? h.nastaveni.auto, barva: r.barva, cislo: r.hrac ? 1 : r.i + 2 }) }))); konfety = 0;
+      h.podium(); podium = postavPodium(h.scena, trat, tab.slice(0, 3).map((r) => ({ misto: r.poradi, jmeno: r.jmeno, body: `${r.body} ${t('bodu')}`, model: h.postavModel({ ...r.jezdec, typ: r.jezdec.typ ?? h.nastaveni.auto, barva: r.barva, cislo: r.hrac ? 1 : r.i + 2 }) }))); konfety = 0;
       h.zvuk.cil(ja.poradi <= 3);
       return { trida: 'podium', html: konecSampionatu(ja, tab[0]), tlacitka: [['vRezimu', t('novySampionat'), 'dalsi'], ['menu', t('menu')]] };
     },

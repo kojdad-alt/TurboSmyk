@@ -74,6 +74,8 @@ const cisloM = (cislo) => zeSkladu('m:' + cislo, () => {
   return new T.MeshStandardMaterial({ map, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 });
 });
 
+/** Barva pruhů, která je na laku vždycky vidět. */
+export const kontrast = (b) => (jas(b) > 0.72 ? 0x1b2333 : 0xf7f9fc);
 const jas = (b) => { const c = new T.Color(b).convertLinearToSRGB(); return c.r * 0.35 + c.g * 0.5 + c.b * 0.15; };
 
 /** @param vzhled {{typ?:string, cislo?:number, pruhy?:string, kola?:string}} typ = id auta, ostatní přebije recept */
@@ -87,7 +89,7 @@ export function postavAuto(barva = 0xff3b30, { typ, cislo = 1, pruhy: druhPruhu,
   telo.add(new T.Mesh(cisla(id), cisloM(cislo)));
 
   // pruh má vždycky kontrast s lakem, ať si hráč vybere jakoukoli barvu
-  const prebarvi = (b) => { lak.color.set(b); pruhM.color.set(jas(b) > 0.72 ? 0x1b2333 : 0xf7f9fc); };
+  const prebarvi = (b) => { lak.color.set(b); pruhM.color.set(kontrast(b)); };
   prebarvi(barva);
   const pruh = new T.Mesh(undefined, pruhM); telo.add(pruh);
   const dejPruhy = (d) => { const g = pruhy(id, d ?? R.pruhy); pruh.visible = !!g; if (g) pruh.geometry = g; };

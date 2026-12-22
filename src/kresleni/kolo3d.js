@@ -3,7 +3,7 @@ import * as T from '../../vendor/three.min.js';
 
 const GUMA = 0x17191f, STENA = 0x23262e, TMA = 0x0c0e12;
 /** Druhy ráfků: `p` = počet paprsků, `s` = jejich šířka u středu a u kraje, `v` = plný disk, `b` = barva. */
-const RAFKY = {
+export const RAFKY = {
   hvezda: { p: 5, s: [0.2, 0.26], b: 0xd8dde6 }, sit: { p: 10, s: [0.07, 0.09], b: 0xe9c25a }, disk: { p: 6, s: [0.3, 0.54], b: 0xf4f6fa },
   plech: { p: 8, s: [0.26, 0.3], b: 0xeef1f5, stred: 0.34 }, ctyrka: { p: 4, s: [0.3, 0.24], b: 0x39414f, lem: 0xc9d0db }, vrtule: { p: 7, s: [0.12, 0.24], b: 0xff8a1f, sikmo: 0.32 },
 };

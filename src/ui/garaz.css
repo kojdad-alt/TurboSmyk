@@ -1,0 +1,25 @@
+/* Garáž: dílna s otočným stolem a panely kolem ní. */
+.doGaraze { font-size: clamp(18px, 2.9vmin, 23px) !important; font-weight: 700; font-style: italic; }
+.obrazovka.garaz { padding: 0; overflow: hidden; touch-action: none; cursor: grab; background: linear-gradient(90deg, rgba(20,22,29,.78) 0, rgba(20,22,29,.5) 25%, transparent 38%, transparent 66%, rgba(20,22,29,.45) 78%, rgba(20,22,29,.72) 100%); }
+.obrazovka.garaz:active { cursor: grabbing; }
+.garaz > * { position: absolute; }
+.gHlava { left: calc(4vw + var(--vlevo)); top: calc(20px + var(--hore)); display: flex; align-items: center; gap: 18px; }
+.gHlava h2 { font-size: clamp(20px, 3.6vmin, 30px); font-style: italic; font-weight: 700; }
+.gAuto { left: calc(4vw + var(--vlevo)); top: 50%; translate: 0 -62%; width: clamp(200px, 25vw, 330px); }
+.gAuto h3 { font-size: clamp(40px, 10vmin, 84px); font-style: italic; font-weight: 700; line-height: .9; letter-spacing: -.045em; }
+.gAuto p { margin: 10px 0 18px; font-size: clamp(14px, 2.4vmin, 18px); line-height: 1.3; min-height: 2.6em; color: #dfe5ee; }
+.gAuto dl { display: grid; grid-template-columns: auto 1fr; gap: clamp(5px, 1.4vmin, 11px) 14px; align-items: center; font-size: clamp(13px, 2.2vmin, 16px); }
+.gAuto dd { height: clamp(9px, 1.7vmin, 13px); background: rgba(255,255,255,.17); transform: skewX(-18deg); overflow: hidden; }
+.gAuto dd i { display: block; height: 100%; background: var(--zluta); transform-origin: 0 50%; transform: scaleX(var(--v, 0)); transition: transform .35s cubic-bezier(.2,1.2,.4,1); }
+.gVzhled { right: calc(4vw + var(--vpravo)); top: 50%; translate: 0 -62%; display: grid; gap: clamp(10px, 2.6vmin, 22px); }
+.gRada { display: grid; grid-template-columns: repeat(4, 44px); gap: 8px; } .gRada > span { grid-column: 1 / -1; font-size: 14px; color: #dfe5ee; } .gRada:not(.barvy) { grid-template-columns: repeat(3, 60px); }
+.gRada .barva { width: 44px; height: 40px; }
+.vzorek { height: 48px; padding: 0; border: 3px solid transparent; background: rgba(255,255,255,.13); cursor: pointer; transform: skewX(-12deg); display: grid; place-items: center; }
+.vzorek svg { height: 38px; transform: skewX(12deg); } .vzorek:hover { background: rgba(255,255,255,.28); }
+#ui .vzorek[aria-pressed="true"] { border-color: #fff; background: rgba(255,255,255,.3); } .vzorek:focus { outline: none; }
+.gDole { left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 0 calc(4vw + var(--vpravo)) calc(12px + var(--dole)) calc(4vw + var(--vlevo) - 14px); background: linear-gradient(0deg, rgba(20,22,29,.85), transparent); }
+.gDole .pas { flex: 1; min-width: 0; gap: 12px; padding-right: 14px; } .gDole .hlavni { flex: none; }
+.gKarta { width: clamp(104px, 11.5vw, 150px); } .gKarta canvas { display: block; width: 100%; transform: skewX(6deg) scale(1.08); } .gKarta b { padding-bottom: 7px; text-align: center; }
+
+@media (max-height: 560px) { .gHlava { top: 10px; } .gAuto, .gVzhled { top: 58px; translate: none; } .gAuto p { margin: 5px 0 8px; } .gVzhled { gap: 6px; } .gRada > span { display: none; } .gRada .barva { height: 36px; } .vzorek { height: 38px; } .vzorek svg { height: 30px; } .gDole { padding-bottom: 4px; } .gDole .pas { padding-top: 5px; } .gKarta { width: 88px; } .gKarta b { font-size: 13px; padding: 3px 4px 4px; } }
+@media (max-aspect-ratio: 1/1) { .obrazovka.garaz { background: linear-gradient(180deg, rgba(20,22,29,.92), rgba(20,22,29,.6) 24%, transparent 36%, transparent 56%, rgba(20,22,29,.86) 70%); } .gAuto { top: calc(70px + var(--hore)); translate: none; width: 92vw; } .gAuto p { margin: 4px 0 10px; min-height: 0; } .gAuto dl { width: 62vw; } .gVzhled { left: 5vw; right: 5vw; top: auto; bottom: calc(150px + var(--dole)); translate: none; } .gRada.barvy { grid-template-columns: repeat(8, minmax(0, 44px)); } .gRada:not(.barvy) { grid-template-columns: repeat(6, minmax(0, 60px)); } .gRada .barva { width: auto; } .gRada > span { display: none; } .gDole .hlavni { padding-inline: .8em; } }
