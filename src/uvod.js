@@ -27,7 +27,7 @@ function zabery(trat, zavod) {
 }
 
 export function vytvorUvod(koren, kamera) {
-  const e = el(`<div class="uvod" hidden><div class="uvodText"><h2></h2><p></p></div><small>${t('preskocit')}</small></div>`);
+  const e = el(`<div class="uvodZavodu" hidden><div class="uvodText"><h2></h2><p></p></div><small>${t('preskocit')}</small></div>`);
   koren.append(e);
   const stred = new T.Vector3(), misto = new T.Vector3();
   let trat = null, plan = [], cas = 0, bezi = false, pad = null;
@@ -49,7 +49,7 @@ export function vytvorUvod(koren, kamera) {
       trat = tr; plan = zabery(tr, zavod); cas = 0; bezi = true; pad = null;
       const kol = zavod.kol, n = zavod.jezdci.length;
       e.querySelector('h2').textContent = t('trat_' + tr.id);
-      e.querySelector('p').textContent = [`${kol} ${t(kol === 1 ? 'kol1' : kol < 5 ? 'kol2' : 'kol5')}`, n > 1 && `${n} ${t('jezdcu')}`].filter(Boolean).join(' · ');
+      e.querySelector('p').textContent = [zavod.popisek, `${kol} ${t(kol === 1 ? 'kol1' : kol < 5 ? 'kol2' : 'kol5')}`, n > 1 && `${n} ${t('jezdcu')}`].filter(Boolean).join(' · ');
       e.hidden = false; document.body.classList.add('vUvodu'); addEventListener('keydown', klavesa, true);
     },
     /** Posune záběr; vrací false, když úvod skončil. */

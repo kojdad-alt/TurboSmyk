@@ -55,7 +55,7 @@ export function vytvorSampionat(h) {
       if (!bezi()) { s = novySampionat({ trate: id, souperi: novi.map((j) => ({ ...j, typ: j.typ.id })), obtiznost: h.nastaveni.obtiznost, seminko: (Math.random() * 1e6) | 0 }); }
       return rost(s).map((j) => ({ ...j, typ: auto(j.typ), barva: barva(j) }));
     },
-    start(z) { zavod = z; ptaSe = false; uvod(zavodZ(kolikaty(), s.trate.length), jmenoTrati(z.trat.id)); },
+    start(z) { zavod = z; ptaSe = false; z.popisek = zavodZ(kolikaty(), s.trate.length); uvod(zavodZ(kolikaty(), s.trate.length), jmenoTrati(z.trat.id)); },
     vysledky: zapis,
     akce: (co) => AKCE[co]?.(),
     /** Na stupních vítězů vede kameru režim; vrátí místo, kam má svítit slunce se stínem. */
