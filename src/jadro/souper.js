@@ -20,7 +20,8 @@ export function ridSoupere(o, a, trat, cas, tahoun = 1) {
   const dovnitr = Math.sign(nej) * pul * (kde < v * 0.55 ? 0.75 : -0.45) * sila;
   const vlnka = Math.sin(cas * 0.5 + o.faze) * (1 - o.um) * 2.2;
   const cil = trat.bod(m.s + 7 + v * 0.42, omez(dovnitr + o.linka * (1 - sila * 0.6) + vlnka, -pul, pul));
-  const odchylka = uhel(Math.atan2(cil.x - a.x, cil.z - a.z) - a.pohyb * 0.55 - a.smer * 0.45);
+  // v driftu míří kapota schválně dovnitř, rozhoduje proto hlavně směr pohybu
+  const odchylka = uhel(Math.atan2(cil.x - a.x, cil.z - a.z) - a.pohyb - uhel(a.smer - a.pohyb) * (a.drift ? 0.12 : 0.45));
   let zatac = omez(-odchylka * 2.6, -1, 1);
 
   const toceni = (1.18 + 0.34 * o.um) * tahoun;

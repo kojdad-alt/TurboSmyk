@@ -18,7 +18,7 @@ export function vytvorKameru(pomer) {
     strcit(sila) { trese = Math.min(1, trese + sila); },
     kopnout(sila) { kick = Math.min(1, kick + sila); },
     krok(a, dt, cas, ohlednout = false) {
-      const P = POHLEDY[this.pohled], za = P.dal > 0, chci = uhel(a.pohyb + uhel(a.smer - a.pohyb) * (za ? 0.32 : 1));
+      const P = POHLEDY[this.pohled], za = P.dal > 0, chci = uhel(a.pohyb + uhel(a.smer - a.pohyb) * (za ? 0.45 : 1));
       if (smer === null) { smer = chci; vyska = a.y; }
       smer = uhel(smer + uhel(chci - smer) * tlum(za ? 6.5 : 22, dt));
       vyska += (a.y - vyska) * tlum(a.veVzduchu > 0.1 ? 4 : 12, dt);
