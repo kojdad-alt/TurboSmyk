@@ -1,6 +1,7 @@
 // Řidič soupeře: vede auto po stopě, hlídá rychlost do zatáčky, v prudkých driftuje a na rovinkách pouští nitro.
 import { omez, uhel, nahoda, hladce, michej } from './matika.js';
 import { DRIFT, zataceniPri } from './auto.js';
+import { lakadlo } from './objekty.js';
 
 /** @param um 0..1: jak dobrý řidič je (rychlost v zatáčkách, přesnost, práce s driftem a nitrem) */
 export function novySouper(um = 0.7, seminko = 1) {
@@ -23,13 +24,13 @@ function objed(a, m, bok, auta, trat, pul) {
   return bok;
 }
 
-/** @param okoli {{auta?:object[]}} ostatní auta, kterým se má vyhnout */
+/** @param okoli {{auta?:object[], objekty?:object[]}} ostatní auta, kterým se má vyhnout, a šipky s kanystry, které má sbírat */
 export function ridSoupere(o, a, trat, cas, tahoun = 1, okoli = null) {
   const m = a.misto ?? trat.najdi(a.x, a.z), T = a.typ, v = Math.max(8, a.rychlost);
   // co je přede mnou: nejprudší místo a rychlost, na kterou se dá do každého místa včas ubrzdit
   // slabší řidič ubírá dřív a na rovince nejde úplně naplno; auto, které se hůř stáčí, musí do zatáčky pomaleji
   const ostre = T.driftToceni ?? 1, toceni = (0.84 + 0.82 * o.um) * tahoun * (0.6 * ostre + 0.4 * T.zataceni / 1.75);
-  let nej = 0, kde = 0, smi = o.um > 0.9 ? 999 : T.max * (0.81 + 0.2 * o.um) * tahoun, brzy = 0;
+  let nej = 0, kde = 0, smi = o.um > 0.9 ? 999 : T.max * (0.81 + 0.2 * o.um) * tahoun * (a.nitroJede || a.turbo > 0 ? 1.25 : 1), brzy = 0;
   const K = (d) => trat.vzorky[(Math.round((m.s + d) / trat.krok) + trat.pocet) % trat.pocet].krivost;
   for (let d = 2; d < 16 + v * 1.4; d += 4) {
     // průměr přes kus trati: krátkou zatáčku auto uřízne, takže není tak ostrá, jak vypadá
@@ -43,6 +44,8 @@ export function ridSoupere(o, a, trat, cas, tahoun = 1, okoli = null) {
   const dovnitr = Math.sign(nej) * pul * michej(-0.5, 0.72, hladce(v * 0.95, v * 0.4, kde)) * sila;
   const vlnka = Math.sin(cas * 0.5 + o.faze) * (1 - o.um) * 2.2;
   let bok = omez(dovnitr + o.linka * (1 - sila * 0.6) + vlnka, -pul, pul);
+  const lak = okoli?.objekty && !a.drift ? lakadlo(okoli.objekty, a, trat, o.um, o.faze) : null;
+  if (lak) bok = lak.bok;
   if (okoli?.auta) bok = omez(objed(a, m, bok, okoli.auta, trat, pul), -pul - 0.8, pul + 0.8);
   const vyhled = 7 + v * 0.4, cil = trat.bod(m.s + vyhled, bok);
   // o kolik musí dráha za vteřinu zatočit, aby auto cílem projelo (kladně vpravo)
@@ -55,7 +58,7 @@ export function ridSoupere(o, a, trat, cas, tahoun = 1, okoli = null) {
   else if (chci * a.drift < 0.22 || (Math.abs(brzy) * v < 0.42 && a.stupen > 0)) drift = false;
   const zatac = omez(a.drift && drift ? a.drift * (chci * a.drift / ostre - DRIFT.zaklad) / DRIFT.volant : drift ? kam : chci / grip, -1, 1);
 
-  const plyn = a.rychlost < smi || (a.turbo > 0 && smi > T.max * 0.8) ? 1 : 0, brzda = a.rychlost > smi + 7 ? 0.8 : 0;
+  const plyn = a.rychlost < smi ? 1 : 0, brzda = a.rychlost > smi + 7 ? 0.8 : 0;
   const nitro = o.um > 0.35 && a.nitro > 0.3 * (1.3 - o.um) && Math.abs(nej) < 0.008 && !a.mimo && a.rychlost > 25;
 
   // zaseknutí u zdi: chvíli couvat a zatočit zpátky k ose

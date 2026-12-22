@@ -32,6 +32,9 @@ html, body { height: 100%; overflow: hidden; background: var(--cerna); color: va
 .lista.naboj { height: 9px; border: 0; background: rgba(12,14,20,.4); opacity: 0; transition: opacity .15s; }
 .lista.naboj.vidi { opacity: 1; }
 .lista.naboj i { background: var(--barva, #fff); }
+/* sebraný kanystr: ukazatel nitra poskočí */
+.lista.nitro.ukaz { animation: plni .45s; } .dotyk .n.ukaz { animation: skok .35s; }
+@keyframes plni { 30% { transform: skewX(-18deg) scale(1.06, 1.7); border-color: #fff; box-shadow: 0 0 22px #35c3ff; } }
 .mapa { left: calc(22px + var(--vlevo)); bottom: calc(18px + var(--dole)); width: clamp(110px, 21vmin, 180px); height: auto; filter: drop-shadow(0 2px 3px rgba(10,12,18,.6)); }
 .hlaska { left: 0; right: 0; top: 22%; text-align: center; font-size: clamp(30px, 7.4vmin, 70px); font-weight: 700; font-style: italic; letter-spacing: -.02em; opacity: 0; color: var(--barva, #fff); }
 .hlaska.ukaz { animation: hlaska 1.25s cubic-bezier(.2,1.4,.4,1) forwards; }

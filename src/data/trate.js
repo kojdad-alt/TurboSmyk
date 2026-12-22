@@ -1,5 +1,6 @@
 // Tratě. Bod = [x, z, výška, šířka]. Trať je uzavřená, start je v prvním bodě a jede se směrem k druhému.
 // useky: zvláštní kusy trati od bodu do bodu (pořadí v seznamu, jde i zlomek): most = pod silnicí je volno, tunel = strop a stěny.
+// objekty = šipky a kanystry (viz jadro/objekty.js), s = metry od startu, kladný bok = vlevo. Bez nich se rozmístí samy.
 export const TRATE = [
   {
     id: 'slunecna', prostredi: 'louka', kol: 3, sirka: 16, okraj: 8,
@@ -7,6 +8,11 @@ export const TRATE = [
       [0, 0, 0, 18], [0, 66, 0, 18], [2, 134, 0], [40, 196, 1], [104, 208, 3], [158, 176, 5],
       [178, 118, 6], [218, 76, 6], [276, 74, 5], [318, 36, 3], [306, -22, 1], [252, -48, 2],
       [196, -38, 4], [148, -66, 5], [132, -122, 4], [78, -166, 2], [20, -146, 0], [0, -92, 0, 18], [0, -44, 0, 18],
+    ],
+    objekty: [
+      { typ: 'nitro', s: 96, bok: [-5, 0, 5] }, { typ: 'sipky', s: 160, bok: -4 }, { typ: 'sipky', s: 252, bok: -3.6 }, { typ: 'nitro', s: 312, bok: [-4.5, 0, 4.5] },
+      { typ: 'nitro', s: 421, bok: [-3, 3] }, { typ: 'nitro', s: 537, bok: [-3, 3] }, { typ: 'nitro', s: 680, bok: [-4.5, 0, 4.5] },
+      { typ: 'nitro', s: 842, bok: [-3, 3] }, { typ: 'sipky', s: 892, bok: -3.6 }, { typ: 'sipky', s: 1088, bok: -4 },
     ],
   },
   {

@@ -21,7 +21,7 @@ const foto = (n) => (JEN && !JEN.includes(n.split('-')[1]) ? null : s.screenshot
 /** Odehraje n sekund; hráče řídí stejný řidič jako soupeře. */
 const hraj = (sek, vstup) => s.evaluate(async (sek, vstup) => {
   const H = window.__smyk, { novySouper, ridSoupere } = await import('/src/jadro/souper.js'); H.rid ??= novySouper(0.9, 3);
-  H.ovl.cti = () => vstup ?? (H.zavod.stav === 'odpocet' ? { plyn: H.zavod.odpocet < 1.1 ? 1 : 0, brzda: 0, zatac: 0, drift: false, nitro: false } : ridSoupere(H.rid, H.ja.auto, H.trat, H.zavod.cas));
+  H.ovl.cti = () => vstup ?? (H.zavod.stav === 'odpocet' ? { plyn: H.zavod.odpocet < 1.1 ? 1 : 0, brzda: 0, zatac: 0, drift: false, nitro: false } : ridSoupere(H.rid, H.ja.auto, H.trat, H.zavod.cas, 1, { objekty: H.zavod.objekty }));
   const kresli = H.r.render, n = Math.max(1, Math.round(sek * 60)); H.r.render = () => {}; for (let i = 0; i < n - 1; i++) H.krok(1 / 60); H.r.render = kresli; H.krok(1 / 60);
 }, sek, vstup);
 /** Hraje po kouskách, dokud se ve hře neobjeví prvek, a počká na konec jeho náběhu. */

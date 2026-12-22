@@ -1,6 +1,7 @@
 // Průběh závodu: rošt, odpočet, kola, pořadí, cíl. Pevný krok 1/60 s, aby závod dopadl stejně na každém počítači.
 import { noveAuto, krokAuta, srazka, zapalTurbo, ZAKLAD } from './auto.js';
 import { novySouper, ridSoupere } from './souper.js';
+import { vytvorObjekty, krokObjekty } from './objekty.js';
 import { omez } from './matika.js';
 
 export const DT = 1 / 60;
@@ -20,7 +21,7 @@ export function novyZavod(o) {
     return { ...j, i, auto, kolo: 1, ujeto: auto.misto.s - trat.delka, nejDal: 0, casKola: 0, nejKolo: Infinity, kola: [], cil: 0, poradi: i + 1,
       protismer: 0, ridic: j.hrac ? null : novySouper(j.um ?? 0.7, seminko * 97 + i) };
   });
-  return { trat, kol: o.kol ?? 3, jezdci, stav: 'odpocet', odpocet: 3.6, cas: 0, udalosti: [], plynVOdpoctu: 0 };
+  return { trat, kol: o.kol ?? 3, jezdci, objekty: vytvorObjekty(trat), stav: 'odpocet', odpocet: 3.6, cas: 0, udalosti: [], plynVOdpoctu: 0 };
 }
 
 const hrac = (z) => z.jezdci.find((j) => j.hrac);
@@ -38,12 +39,12 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
       z.stav = 'jede';
       z.udalosti.push({ typ: 'start' });
       const h = hrac(z);
-      if (h && z.plynVOdpoctu > 0.02 && z.plynVOdpoctu < 0.62) { zapalTurbo(h.auto, 1.1, 2); z.udalosti.push({ typ: 'raketa' }); }
+      if (h && z.plynVOdpoctu > 0.02 && z.plynVOdpoctu < 0.62) { zapalTurbo(h.auto, 1.1, 2, 'raketa'); z.udalosti.push({ typ: 'raketa' }); }
     }
     return z;
   }
   z.cas += dt;
-  const h = hrac(z), okoli = { auta: z.jezdci.map((j) => j.auto) };
+  const h = hrac(z), okoli = { auta: z.jezdci.map((j) => j.auto), objekty: z.objekty };
   for (const j of z.jezdci) {
     j.auto.udalosti.length = 0;
     let v;
@@ -59,6 +60,7 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
     krokAuta(j.auto, v, z.trat, dt);
   }
   for (let a = 0; a < z.jezdci.length; a++) for (let b = a + 1; b < z.jezdci.length; b++) srazka(z.jezdci[a].auto, z.jezdci[b].auto);
+  krokObjekty(z.objekty, okoli.auta, z.trat, dt);
 
   for (const j of z.jezdci) {
     const m = (j.auto.misto = z.trat.najdi(j.auto.x, j.auto.z, j.auto.misto.i));

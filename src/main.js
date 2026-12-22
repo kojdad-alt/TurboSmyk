@@ -8,6 +8,7 @@ import { AUTA, auto } from './data/auta.js';
 import { SOUPERI } from './data/souperi.js';
 import { postavKrajinu } from './kresleni/krajina.js';
 import { postavAuto } from './kresleni/auto3d.js';
+import { postavObjekty } from './kresleni/objekty3d.js';
 import { vytvorEfekty, BARVY_STUPNU } from './kresleni/efekty.js';
 import { vytvorKameru, POHLEDY } from './kresleni/kamera.js';
 import { BARVY_AUT } from './kresleni/barvy.js';
@@ -29,7 +30,7 @@ const ui = document.getElementById('ui'), platno = document.getElementById('plat
 const uloz = (k, v) => { try { localStorage.setItem('smyk.' + k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
 const nacti = (k, v) => { try { return JSON.parse(localStorage.getItem('smyk.' + k)) ?? v; } catch { return v; } };
 const nastaveni = nactiNastaveni({ auto: AUTA[0].id, barva: 0, obtiznost: 'stredni', trat: TRATE[0].id, pohled: 0, rezim: 'zavod' });
-const UM = { lehka: [0.5, 0.4, 0.32, 0.22, 0.12], stredni: [0.78, 0.68, 0.58, 0.46, 0.34], tezka: [1, 0.94, 0.88, 0.8, 0.7] };
+const UM = { lehka: [0.4, 0.3, 0.22, 0.14, 0.06], stredni: [0.72, 0.6, 0.48, 0.36, 0.24], tezka: [1, 0.93, 0.86, 0.78, 0.68] };
 
 let r;
 try { r = new T.WebGLRenderer({ canvas: platno, antialias: nastaveni.kvalita !== 'nizka', powerPreference: 'high-performance' }); } catch { ui.innerHTML = `<section class="obrazovka stred"><p>${t('bezWebgl')}</p></section>`; throw new Error('WebGL není'); }
@@ -43,7 +44,7 @@ const kvalita = vytvorKvalitu({ efekty, slabe, volba: nastaveni.kvalita, minule:
 const rozmer = () => { r.setPixelRatio(kvalita.hustota); r.setSize(innerWidth, innerHeight, false); kamera.k.aspect = innerWidth / innerHeight; kamera.k.updateProjectionMatrix(); };
 addEventListener('resize', rozmer); rozmer();
 
-let stav = 'menu', trat, svet, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
+let stav = 'menu', trat, svet, objekty, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
 const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, { typ: j.typ }).koren, slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)) });
 
 const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
@@ -52,7 +53,7 @@ function pripravTrat(id) {
   if (trat?.id === id) return;
   svet?.zahod();
   trat = vytvorTrat(TRATE.find((x) => x.id === id) ?? TRATE[0]);
-  svet = postavKrajinu(scena, trat); kvalita.svet(svet); hud.trat(trat);
+  svet = postavKrajinu(scena, trat); objekty = postavObjekty(svet.koren, trat); kvalita.svet(svet); hud.trat(trat);
 }
 function rosta(jenHrac) {
   modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
@@ -110,9 +111,11 @@ function udalosti() {
       if (u.typ === 'turbo' && blizko) efekty.vybuch(j.auto, BARVY_STUPNU[u.stupen] ?? 0xffffff);
       if ((u.typ === 'naraz' || u.typ === 'tuk') && blizko) efekty.naraz(j.auto, u.sila);
       if (u.typ === 'dopad' && blizko) efekty.dopad(j.auto);
+      if (u.typ === 'nitro' && blizko) efekty.sebrano(u.objekt);
       if (!muj) continue;
       if (u.typ === 'stupen') { zvuk.stupen(u.stupen); if (u.stupen === 3) hud.stupen(3); }
-      if (u.typ === 'turbo') { zvuk.turbo(u.stupen); kamera.kopnout(0.45 + 0.25 * u.stupen); if (u.stupen === 2) hud.stupen(2); }
+      if (u.typ === 'turbo') { zvuk.turbo(u.stupen); kamera.kopnout(0.45 + 0.25 * u.stupen); if (u.stupen === 2 && u.zdroj === 'drift') hud.stupen(2); }
+      if (u.typ === 'nitro') { zvuk.nitro(); hud.nitro(); }
       if (u.typ === 'naraz' || u.typ === 'tuk') { zvuk.naraz(u.sila); kamera.strcit(Math.min(0.8, u.sila / 26)); }
       if (u.typ === 'dopad') { zvuk.dopad(); kamera.strcit(0.4); }
     }
@@ -139,7 +142,7 @@ function krok(dt) {
   else kamera.krok(vja, ddt, cas, ovl.zpet());
   if (stav === 'menu') posunMenu();
   modely.at(-1).koren.visible = !(stav === 'zavod' && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
-  rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, vja, kamera.k, videt);
+  rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, vja, kamera.k, videt); objekty.krok(zavod.objekty, cas, ddt);
   if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);

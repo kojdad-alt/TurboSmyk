@@ -40,6 +40,8 @@ export function vytvorHud(koren) {
     },
     hlaska(text, barva = '#fff') { const e = q('.hlaska'); e.textContent = text; e.style.setProperty('--barva', barva); znova(e); },
     stupen(s) { this.hlaska(t('stupen' + s), STUPEN_BARVA[s]); },
+    /** Bliknutí ukazatele nitra po sebrání kanystru. */
+    nitro() { const e = q('.lista.nitro'); znova(e); znova(nitroT); },
     cislo(text) { const e = q('.cislo'); e.textContent = text; znova(e); },
     krok(z, j) {
       const a = j.auto;
