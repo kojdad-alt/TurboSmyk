@@ -171,12 +171,12 @@ function krok(dt) {
   if (stav === 'menu') posunMenu();
   modely.at(-1).koren.visible = !(stav === 'zavod' && !uvod.bezi && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, oko ? [] : videt); objekty.krok(zavod.objekty, cas, ddt);
-  if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
+  if (stav === 'zavod' && !ukazano) { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
   if (stav === 'zavod') smyk.krok(zavod, ja, dt);
   vak.krok(vja, ddt, stav === 'zavod' && !ja.cil, kamera.klid);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
-  cary.style.setProperty('--rych', stav === 'zavod' ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
+  cary.style.setProperty('--rych', stav === 'zavod' && !ukazano ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
   r.render(scena, kamera.k);
 }
 /** V menu posune obraz tak, aby auto nebylo schované za textem. */
