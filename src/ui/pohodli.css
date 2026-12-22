@@ -1,8 +1,8 @@
 /* Nastavení, klidnější pohyb a další pohodlí. Vlastní soubor, aby style.css zůstal přehledný. */
 .ikona { width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: .45em; }
-.roh { position: absolute; top: calc(14px + var(--hore)); right: calc(5vw + var(--vpravo)); display: flex; gap: 8px; }
-.roh .cudl { background: rgba(20,22,29,.62); }
-.roh .cudl:hover { background: rgba(20,22,29,.85); }
+.radek.vedle { gap: 12px; }
+.ikonka { align-self: stretch; } .ikonka em { font-style: normal; } .ikonka .ikona { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
+@media (max-width: 900px), (max-height: 560px) { .ikonka { padding: .3em .8em; } .ikonka em { display: none; } .ikonka .ikona { width: 1.55em; height: 1.55em; margin: 0; } }
 
 /* ---------- nastavení ---------- */
 .schovana, #ui:has(.nast) .hud { visibility: hidden; }
@@ -15,7 +15,9 @@
 .zalozky { display: flex; gap: 6px; border-bottom: 3px solid var(--cervena); }
 .zalozky .cudl { background: none; color: var(--seda); }
 #ui .zalozky .cudl[aria-pressed="true"] { background: var(--cervena); color: var(--bila); }
-.nradky { display: grid; gap: 10px; min-height: min(248px, 46vh); align-content: start; }
+/* řádky se posouvají samy, hlavička a Hotovo zůstanou na místě */
+.nradky { display: grid; gap: 10px; min-height: min(248px, 46vh); align-content: start; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.5) transparent; padding: 4px 10px; margin-left: -10px; width: min(700px, 100% + 20px) !important; }
+.obrazovka.nast > :not(.nradky) { flex: none; }
 .nradek { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 430px); align-items: center; gap: 6px 18px; min-height: 52px; }
 .nradek.posuvnik { grid-template-columns: minmax(150px, 1fr) minmax(0, 360px) 52px; }
 .nradek .nazev { font-size: 18px; font-weight: 600; }
@@ -27,7 +29,7 @@ input[type="range"]::-moz-range-track { height: 10px; transform: skewX(-18deg); 
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 30px; margin-top: -10px; background: #fff; border: 0; border-radius: 0; }
 input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #fff; border: 0; border-radius: 0; transform: skewX(-18deg); }
 
-@media (max-height: 560px) { .obrazovka.nast { gap: 8px; } .obrazovka.nast .cudl.hlavni { font-size: 20px !important; } .nradky { gap: 2px; min-height: 196px; } }
+@media (max-height: 560px) { .obrazovka.nast { gap: 8px; } .obrazovka.nast .cudl.hlavni { font-size: 20px !important; } .nradky { gap: 0; min-height: 0; } .nradek { min-height: 47px; } }
 @media (max-width: 640px) { .obrazovka.nast { background: rgba(20,22,29,.9); } .nradek { grid-template-columns: 1fr; } .nradek.posuvnik { grid-template-columns: 1fr 52px; } .nradek.posuvnik .nazev { grid-column: 1 / -1; margin-bottom: -10px; } }
 /* méně pohybu: třídu přidává pohodli.js podle volby hráče nebo systému */
 body.klid #cary, body.klid .prechod { display: none; }
