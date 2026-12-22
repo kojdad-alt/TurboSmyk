@@ -1,7 +1,7 @@
 // Tratě. Bod = [x, z, výška, šířka]. Trať je uzavřená, start je v prvním bodě a jede se směrem k druhému.
 // objekty = šipky a kanystry (viz jadro/objekty.js), s = metry od startu, kladný bok = vlevo. Bez nich se rozmístí samy.
-// useky: zvláštní kusy trati od bodu do bodu (pořadí v seznamu, jde i zlomek): most = pod silnicí je volno, tunel = strop a stěny, kanon = skalní stěny.
-//   `okraj` u úseku zúží krajnici. skoky: můstek, jehož hrana je u bodu. ozdoby: co má prostředí postavit u bodu.
+// useky: zvláštní kusy trati od bodu do bodu (pořadí v seznamu, jde i zlomek): most = pod silnicí je volno, tunel = strop a stěny, kanon = skalní stěny, led = zamrzlé jezero.
+//   `okraj` u úseku zúží krajnici, `povrch` je násobek přilnavosti (bez něj 1, tedy asfalt). skoky: můstek, jehož hrana je u bodu. ozdoby: co má prostředí postavit u bodu.
 export const TRATE = [
   {
     id: 'slunecna', prostredi: 'louka', kol: 3, sirka: 16, okraj: 8,
@@ -44,5 +44,22 @@ export const TRATE = [
       { typ: 'sipky', s: 728, bok: -3.8 }, { typ: 'nitro', s: 912, bok: [-4.5, 0, 4.5] }, { typ: 'nitro', s: 1190, bok: [-4, 0, 4] },
       { typ: 'sipky', s: 1376, bok: 3.6 }, { typ: 'nitro', s: 1576, bok: [-3.5, 3.5] }, { typ: 'sipky', s: 1806, bok: -3.8 },
     ],
+  },
+  {
+    // vracečky nahoru k vrcholu, dlouhý sjezd se skokem a klouzačka přes zamrzlé jezero
+    id: 'hory', prostredi: 'hory', kol: 3, sirka: 14, okraj: 5, seminko: 12,
+    body: [
+      [0, 0, 8, 17], [0, 56, 8, 17], [4, 108, 9], [32, 144, 11.5], [80, 152, 15], [130, 150, 19.5], [168, 160, 23], [181, 182, 25], [167, 204, 27],
+      [124, 211, 30.5], [70, 208, 35], [33, 215, 38], [19, 238, 40], [33, 261, 42], [80, 267, 45.5], [140, 262, 49.5], [200, 250, 52], [252, 222, 50.5],
+      [277, 180, 46], [283, 152, 44.4], [285, 137, 44.2], [286, 118, 40.2], [282, 78, 34.5], [262, 34, 28.5], [236, -4, 23], [238, -50, 17], [262, -94, 11],
+      [254, -146, 5.4, 16], [212, -182, 3.2, 20], [158, -184, 3, 21], [108, -158, 3, 21], [58, -164, 3, 21], [14, -194, 3, 21], [-36, -186, 3.4, 19], [-64, -146, 5, 15], [-52, -102, 6.8], [-16, -74, 7.8], [0, -36, 8, 17],
+    ],
+    useky: [{ od: 27.6, do: 33.2, typ: 'led', povrch: 0.4 }],
+    objekty: [
+      { typ: 'nitro', s: 100, bok: [-4.5, 0, 4.5] }, { typ: 'sipky', s: 236, bok: -2.8 }, { typ: 'nitro', s: 415, bok: [-3, 3] }, { typ: 'sipky', s: 600, bok: 2.8 }, { typ: 'nitro', s: 690, bok: [-4, 0, 4] },
+      { typ: 'sipky', s: 812, bok: 0 }, { typ: 'nitro', s: 968, bok: [-3, 3] }, { typ: 'nitro', s: 1140, bok: [-3, 3] }, { typ: 'nitro', s: 1278, bok: [2.5, 6.5] }, { typ: 'nitro', s: 1334, bok: [-6.5, -2.5] }, { typ: 'nitro', s: 1436, bok: [2.5, 6.5] },
+    ],
+    skoky: [{ bod: 20, posun: 0, delka: 24, vyska: 1.7 }],
+    lanovka: [[-52, 66], [212, 308]],   // odkud kam jezdí kabinky
   },
 ];

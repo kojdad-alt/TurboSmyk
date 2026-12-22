@@ -1,5 +1,5 @@
 export default {
-  trat_poust: 'Rudý kaňon',
+  trat_poust: 'Rudý kaňon', trat_hory: 'Ledový průsmyk',
   jmenoJazyka: 'Čeština', nastaveni: 'Nastavení', hotovo: 'Hotovo', stranka_zvuk: 'Zvuk', stranka_obraz: 'Obraz', zapnuto: 'Zapnuto', vypnuto: 'Vypnuto',
   nast_zvuk: 'Zvuk', nast_hlasMotor: 'Motor', nast_hlasEfekty: 'Efekty', nast_hlasHudba: 'Hudba',
   nast_kvalita: 'Kvalita', kvalita_auto: 'Auto', kvalita_nizka: 'Nízká', kvalita_stredni: 'Střední', kvalita_vysoka: 'Vysoká', kvalitaTed: 'Hra si vybrala',

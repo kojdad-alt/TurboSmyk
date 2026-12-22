@@ -34,3 +34,18 @@ export function vytvorDest({ pocet = 900, barva = 0x9fb0e8, sila = 0.3 } = {}) {
     },
   };
 }
+
+export function vytvorSnih({ pocet = 1600, velikost = 0.15 } = {}) {
+  const krabice = [64, 30, 64], g = mista(pocet, krabice, nahoda(9), 1);
+  const m = new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { uCas: { value: 0 }, uKrabice: { value: new T.Vector3(...krabice) }, uV: { value: velikost }, uVyska: { value: 700 } },
+    vertexShader: `attribute vec2 konec; uniform float uCas, uV, uVyska; uniform vec3 uKrabice; varying float vA; ${ZABAL}
+      void main() { float k = konec.y * 6.28; vec3 p = zabal(position + vec3(2.6, -2.6 - konec.y * 1.8, 1.2) * uCas + vec3(sin(uCas * 1.3 + k * 3.0), 0.0, cos(uCas * 1.1 + k * 5.0)) * 0.7);
+        vec4 q = viewMatrix * vec4(p, 1.0); vA = smoothstep(32.0, 18.0, distance(p.xz, cameraPosition.xz)) * smoothstep(0.6, 2.5, -q.z);
+        gl_Position = projectionMatrix * q; gl_PointSize = clamp(uV * (0.6 + konec.y * 0.8) * uVyska * projectionMatrix[1][1] / max(0.4, -q.z), 1.6, 26.0); }`,
+    fragmentShader: 'varying float vA; void main() { float r = length(gl_PointCoord - 0.5); gl_FragColor = vec4(1.0, 1.0, 1.0, vA * 0.92 * smoothstep(0.5, 0.28, r)); }',
+  });
+  const o = new T.Points(g, m); o.frustumCulled = false; o.renderOrder = 5; o.onBeforeRender = (r) => { m.uniforms.uVyska.value = r.domElement.height / 2; };
+  return { o, krok(cas) { m.uniforms.uCas.value = cas % 900; } };
+}

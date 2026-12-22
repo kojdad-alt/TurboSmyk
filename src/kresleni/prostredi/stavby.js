@@ -86,7 +86,7 @@ export function hranaSvodidel(trat, barvy, U) {
 }
 
 /** Tabule se šipkami na vnější straně ostrých zatáček, natočené proti přijíždějícím. */
-export function tabuleZatacek(trat, barva, U) {
+export function tabuleZatacek(trat, barva, U, pozadi = '#0b0a18') {
   const v = trat.vzorky, N = trat.pocet, p = [], uv = [], s2 = 1.7;
   let od = -99;
   for (let i = 0; i < N; i++) {
@@ -97,7 +97,7 @@ export function tabuleZatacek(trat, barva, U) {
     p.push(...A, ...B, ...C, ...A, ...C, ...D); const k = w.krivost > 0 ? [2, 0] : [0, 2]; uv.push(k[0], 0, k[1], 0, k[1], 1, k[0], 0, k[1], 1, k[0], 1);
   }
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.fillStyle = '#0b0a18'; x.fillRect(0, 0, 128, 128); x.strokeStyle = barva; x.lineWidth = 26; x.lineJoin = 'miter'; x.beginPath(); x.moveTo(36, 8); x.lineTo(88, 64); x.lineTo(36, 120); x.stroke();
+  x.fillStyle = pozadi; x.fillRect(0, 0, 128, 128); x.strokeStyle = barva; x.lineWidth = 26; x.lineJoin = 'miter'; x.beginPath(); x.moveTo(36, 8); x.lineTo(88, 64); x.lineTo(36, 120); x.stroke();
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 4;
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   const m = new T.MeshBasicMaterial({ map: t, toneMapped: false, side: T.DoubleSide }), o = new T.Mesh(g, m);

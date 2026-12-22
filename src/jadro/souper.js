@@ -38,13 +38,13 @@ export function ridSoupere(o, a, trat, cas, tahoun = 1, okoli = null) {
   // slabší řidič ubírá dřív a na rovince nejde úplně naplno; auto, které se hůř stáčí, musí do zatáčky pomaleji
   const ostre = T.driftToceni ?? 1, toceni = (0.84 + 0.82 * o.um) * tahoun * (0.6 * ostre + 0.4 * T.zataceni / 1.75);
   let nej = 0, kde = 0, smi = o.um > 0.9 ? 999 : T.max * (0.81 + 0.2 * o.um) * tahoun * (a.nitroJede || a.turbo > 0 || a.vakTah > 0 ? 1.25 : 1), brzy = 0;
-  const K = (d) => trat.vzorky[(Math.round((m.s + d) / trat.krok) + trat.pocet) % trat.pocet].krivost;
+  const V = (d) => trat.vzorky[(Math.round((m.s + d) / trat.krok) + trat.pocet) % trat.pocet], K = (d) => V(d).krivost;
   for (let d = 2; d < 16 + v * 1.4; d += 4) {
     // průměr přes kus trati: krátkou zatáčku auto uřízne, takže není tak ostrá, jak vypadá
     const k = (K(d - 5) + K(d + 3) + K(d + 11)) / 3, q = Math.abs(k);
     if (q > Math.abs(nej) * 1.05) { nej = k; kde = d; }
     if (d < v * 0.4 && q > Math.abs(brzy)) brzy = k;
-    if (q > 0.004) smi = Math.min(smi, Math.sqrt((toceni * (1 / q + 3)) ** 2 + 2 * T.brzdy * 0.6 * Math.max(0, d - 5)));
+    if (q > 0.004) smi = Math.min(smi, Math.sqrt((toceni * michej(0.6, 1, V(d).povrch) * (1 / q + 3)) ** 2 + 2 * T.brzdy * m.povrch * 0.6 * Math.max(0, d - 5)));
   }
   // stopa: před zatáčkou ven, v ní dovnitř (kladná křivost = vlevo, kladný bok = vlevo)
   const pul = m.sirka / 2 - 2.6, sila = omez(Math.abs(nej) * 45, 0, 1);

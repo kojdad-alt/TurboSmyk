@@ -9,7 +9,8 @@ const cr = (a, b, c, d, t) =>
 
 /**
  * @param {{id:string, body:number[][], sirka?:number, okraj?:number, useky?:object[], skoky?:object[]}} def  bod = [x, z, výška=0, šířka=def.sirka]
- *   useky: [{ od, do, typ, okraj? }]  zvláštní kus trati („most“, „tunel“, „kanon“) od bodu do bodu, může být i zlomek a mít užší krajnici
+ *   useky: [{ od, do, typ, okraj?, povrch? }]  zvláštní kus trati („most“, „tunel“, „kanon“) od bodu do bodu, může být i zlomek a mít užší krajnici
+ *          povrch = násobek přilnavosti (1 = asfalt, 0.4 = led)
  *   skoky: [{ bod, posun?, delka, vyska }]  skokanský můstek, jehož hrana je u daného řídicího bodu (posunutá o `posun` metrů)
  */
 export function vytvorTrat(def) {
@@ -37,12 +38,12 @@ export function vytvorTrat(def) {
     while (s[j + 1] < cil) j++;
     const t = (cil - s[j]) / (s[j + 1] - s[j] || 1);
     const a = huste[j], b = huste[(j + 1) % huste.length];
-    v.push({ x: michej(a[0], b[0], t), z: michej(a[1], b[1], t), y: michej(a[2], b[2], t), sirka: michej(a[3], b[3], t) });
+    v.push({ x: michej(a[0], b[0], t), z: michej(a[1], b[1], t), y: michej(a[2], b[2], t), sirka: michej(a[3], b[3], t), povrch: 1 });
   }
   for (const u of def.useky ?? []) {
     // číslo bodu se převede na metry, aby úsek zůstal na místě i po doladění trati
     const a = s[Math.round(u.od * 60)], b = s[Math.round(u.do * 60)];
-    for (let i = 0; i < pocet; i++) { const m = i * krok; if (a <= b ? m >= a && m <= b : m >= a || m <= b) v[i].usek = u.typ; }
+    for (let i = 0; i < pocet; i++) { const m = i * krok; if (a <= b ? m >= a && m <= b : m >= a || m <= b) { v[i].usek = u.typ; v[i].povrch = u.povrch ?? 1; } }
   }
   const M = (i) => ((i % pocet) + pocet) % pocet;
   /** Vzdálenost řídicího bodu od startu po ose. */
@@ -89,7 +90,7 @@ export function vytvorTrat(def) {
     return {
       i: nej, s: (b.s + podel + delka) % delka, bok: ((x - ox) * nx + (z - oz) * nz) / d,
       y: michej(b.y, c.y, t), sklon: michej(b.sklon, c.sklon, t), sirka: michej(b.sirka, c.sirka, t), okraj: michej(b.okraj, c.okraj, t),
-      krivost: michej(b.krivost, c.krivost, t), nx: nx / d, nz: nz / d, tx: -nz / d, tz: nx / d,
+      krivost: michej(b.krivost, c.krivost, t), povrch: michej(b.povrch, c.povrch, t), nx: nx / d, nz: nz / d, tx: -nz / d, tz: nx / d,
     };
   }
 

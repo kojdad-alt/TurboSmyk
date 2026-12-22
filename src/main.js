@@ -60,7 +60,7 @@ function pripravTrat(id) {
   if (trat?.id === id) return;
   svet?.zahod();
   trat = vytvorTrat(TRATE.find((x) => x.id === id) ?? TRATE[0]);
-  svet = postavKrajinu(scena, trat); objekty = postavObjekty(svet.koren, trat); kvalita.svet(svet); hud.trat(trat);
+  svet = postavKrajinu(scena, trat); objekty = postavObjekty(svet.koren, trat); kvalita.svet(svet); hud.trat(trat); efekty.prach(svet.prostredi.prach);
 }
 function rosta(jenHrac) {
   modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
