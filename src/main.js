@@ -35,6 +35,7 @@ import { vytvorKvalitu } from './kresleni/kvalita.js';
 import { vytvorNastaveni } from './ui/nastaveni.js';
 import { vytvorVibrace } from './vibrace.js';
 import { vytvorVolant } from './ui/volant.js';
+import { vytvorRadu } from './ui/rada.js';
 import { offline, zapniOffline } from './offline.js';
 import { celaObrazovka, vytvorOtoceni } from './ui/displej.js';
 
@@ -104,6 +105,7 @@ const akce = {
   cela() { celaObrazovka(); },
   nastaveni() { nast.otevri(() => (stav === 'menu' ? ukazMenu() : obr.pauza())); },
   potvrd() { if (obr.otevrena && document.activeElement?.closest?.('.obrazovka') == null) pohyb.hlavni(); },
+  odpocet: () => zavod.stav === 'odpocet',
   jede: () => stav === 'zavod' && !obr.otevrena,
   vNabidce: () => obr.otevrena, posun: (dx, dy) => pohyb.posun(dx, dy), stisk: () => pohyb.stisk(), start: () => pohyb.hlavni(),
 };
@@ -118,6 +120,7 @@ const otoceni = vytvorOtoceni(ui, { dotykovy: ovl.dotykovy, poNavratu: () => { i
 document.addEventListener('fullscreenchange', () => nast.obnov());
 const kasa = vytvorKasu({ nacti, uloz, zvuk, vybrane: nacti('nastaveni', {}).auto }), garaz = vytvorGaraz({ r, nastaveni, uloz, zvuk, obr, kasa }); Object.assign(akce, garaz.akce);
 const zpetDoMenu = akce.menu; akce.menu = () => (stav === 'garaz' ? prechod(() => { garaz.zavri(); zpetDoMenu(); }) : zpetDoMenu());
+const rada = vytvorRadu(hud.koren, { dotykovy: ovl.dotykovy, nacti, uloz });
 ovl.pripojDotyk(hud.dotyk); ovl.pripojVolant(volant.zatac); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
 
@@ -127,7 +130,7 @@ function udalosti() {
     if (u.typ === 'smyk' && u.jezdec === ja) smyk.udalost(u);
     if (u.typ === 'odpocet') { hud.cislo(u.cislo); zvuk.odpocet(); }
     if (u.typ === 'start') { hud.cislo(t('jed')); zvuk.zelena(); vibrace.udalost(u); }
-    if (u.typ === 'raketa') { hud.hlaska(t('raketa'), 'var(--zluta)', 0.75); kamera.kopnout(1); }
+    if (u.typ === 'raketa') { rada.povedloSe(); hud.hlaska(t('raketa'), 'var(--zluta)', 0.75); kamera.kopnout(1); }
     if (u.typ === 'kolo' && u.jezdec === ja && !ja.cil) { if (u.posledni) { hud.hlaska(t('posledniKolo'), 'var(--zluta)'); zvuk.posledni(); } else { if (u.nejlepsi) hud.hlaska(t('noveNej'), 'var(--zluta)'); zvuk.kolo(); } }
     if (u.typ === 'cil' && u.jezdec === ja) { zvuk.cil(ja.poradi === 1); efekty.konfety(trat.bod(3)); hud.hlaska(ja.poradi === 1 ? t('vyhra') : t('misto').replace('{}', ja.poradi), 'var(--zluta)'); }
   }
@@ -176,7 +179,7 @@ function krok(dt) {
   if (stav === 'menu') posunMenu();
   modely.at(-1).koren.visible = !(stav === 'zavod' && !uvod.bezi && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, oko ? [] : videt); objekty.krok(zavod.objekty, cas, ddt);
-  if (stav === 'zavod' && !ukazano) { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
+  if (stav === 'zavod' && !ukazano) { rada.krok(zavod); hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
   pocasi.krok(cas, ddt, trat, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, videt, stav === 'zavod' && !uvod.bezi);
   if (stav === 'zavod') smyk.krok(zavod, ja, dt);

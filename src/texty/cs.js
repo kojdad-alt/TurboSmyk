@@ -15,6 +15,7 @@ export default {
   kolo: 'Kolo', cas: 'Čas', nejKolo: 'Nejlepší kolo', poradi: 'Pořadí', posledniKolo: 'POSLEDNÍ KOLO!', noveNej: 'Nové nejrychlejší kolo!', raketa: 'RAKETOVÝ START!', jed: 'JEĎ!', protismer: 'PROTISMĚR',
   stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VÍTĚZSTVÍ!', cil: 'CÍL', ty: 'Ty', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brzda',
   rekord: 'Rekord', zadny: 'zatím žádný', barva: 'Barva', obtiznost: 'Soupeři', lehka: 'Pohoda', stredni: 'Závodníci', tezka: 'Legendy',
+  radaRaketa: 'Raketový start: plyn zmáčkni až chvilku po jedničce', radaRaketaDotyk: 'Raketový start: Drift chytni až chvilku po jedničce',
   napovedaDotyk: 'Plyn drží sám. Zatáčej vlevo, vpravo máš drift a nitro.',
   tip: 'Drž drift v zatáčce, dokud jiskry nezmění barvu. Modrá, oranžová, fialová: čím déle, tím větší turbo.', zvuk: 'Zvuk', trat_slunecna: 'Slunečná smyčka', trat_mesto: 'Neonová noc', nacitam: 'Startuju motory…',
   stranka_hra: 'Hra', nast_pocasi: 'Počasí', pocasi_nahodne: 'Náhodné', pocasi_sucho: 'Sucho', pocasi_dest: 'Déšť', pocasiPopis: 'V dešti silnice klouže. Platí od dalšího závodu.', mokro: 'Déšť, silnice klouže',
