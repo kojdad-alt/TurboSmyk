@@ -4,11 +4,11 @@
 //   vaha = kdo koho odstrčí, hlas = výška motoru
 // Po každé změně pusť `node nastroje/vyvazeni.mjs`: každé auto má mít trať nebo styl, kde patří ke špičce.
 export const AUTA = [
-  { id: 'cvrcek', max: 57.5, zrychleni: 29, brzdy: 48, zataceni: 1.85, prilnavost: 9.6, driftPrilnavost: 3.7, driftToceni: 1, nabijeni: 1, teren: 0, vaha: 0.85, hlas: 1.16 },
-  { id: 'srnec', max: 58.5, zrychleni: 29.5, brzdy: 48, zataceni: 1.8, prilnavost: 8.6, driftPrilnavost: 3.4, driftToceni: 1.05, nabijeni: 1.05, teren: 0.65, vaha: 1, hlas: 1.04 },
-  { id: 'blecha', max: 57, zrychleni: 37, brzdy: 50, zataceni: 1.96, prilnavost: 8, driftPrilnavost: 3.2, driftToceni: 1.04, nabijeni: 0.9, teren: 0.4, vaha: 0.6, hlas: 1.32 },
-  { id: 'medojed', max: 62, zrychleni: 27, brzdy: 48, zataceni: 1.76, prilnavost: 7.8, driftPrilnavost: 3.4, driftToceni: 1.2, nabijeni: 1.15, teren: 0, vaha: 1.4, hlas: 0.74 },
-  { id: 'britva', max: 62.5, zrychleni: 25, brzdy: 54, zataceni: 1.71, prilnavost: 11.5, driftPrilnavost: 3.8, driftToceni: 0.9, nabijeni: 0.7, teren: 0, vaha: 0.95, hlas: 1.24 },
+  { id: 'cvrcek', max: 60, zrychleni: 30, brzdy: 48, zataceni: 1.85, prilnavost: 9.6, driftPrilnavost: 3.7, driftToceni: 1.06, nabijeni: 1.05, teren: 0, vaha: 0.85, hlas: 1.16 },
+  { id: 'srnec', max: 59.8, zrychleni: 29.5, brzdy: 48, zataceni: 1.8, prilnavost: 8.6, driftPrilnavost: 3.4, driftToceni: 1.08, nabijeni: 1.1, teren: 0.65, vaha: 1, hlas: 1.04 },
+  { id: 'blecha', max: 59.2, zrychleni: 38, brzdy: 50, zataceni: 1.96, prilnavost: 8, driftPrilnavost: 3.2, driftToceni: 1.1, nabijeni: 0.95, teren: 0.4, vaha: 0.6, hlas: 1.32 },
+  { id: 'medojed', max: 61.3, zrychleni: 27, brzdy: 48, zataceni: 1.76, prilnavost: 7.8, driftPrilnavost: 3.4, driftToceni: 1.17, nabijeni: 1.1, teren: 0, vaha: 1.4, hlas: 0.74 },
+  { id: 'britva', max: 62.3, zrychleni: 25, brzdy: 54, zataceni: 1.71, prilnavost: 11.5, driftPrilnavost: 3.8, driftToceni: 0.95, nabijeni: 0.75, teren: 0, vaha: 0.95, hlas: 1.24 },
   { id: 'bochnik', max: 59.5, zrychleni: 25.5, brzdy: 44, zataceni: 1.77, prilnavost: 8, driftPrilnavost: 3.5, driftToceni: 1.18, nabijeni: 1.7, teren: 0.25, vaha: 2.1, hlas: 0.62 },
 ];
 export const auto = (id) => AUTA.find((a) => a.id === id) ?? AUTA[0];
