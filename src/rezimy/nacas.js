@@ -60,6 +60,8 @@ export function vytvorNaCas(h) {
     udalost: (u) => u.typ === 'kolo' || u.typ === 'cil',
     konec() { vlastni3d.skryj(); medaile3d.skryj(); },
     vysledky: () => ({ html: vysledkyNaCas({ kola: ja.kola, nej: ja.nejKolo, pred, casy }) }),
+    /** Mince navíc jen za medaile, které v téhle jízdě přibyly. */
+    odmena: () => { const bylo = medaileZa(pred, casy), ma = medaileZa(ja.nejKolo, casy); return { medaile: [1, 2, 3].filter((m) => m > bylo && m <= ma) }; },
     menu: (tr) => ({ panel: panelNaCas(casyMedaili(tr, MEDAILE), cas(tr.id)), rekord: cas, znacka: (id) => { const m = medaileZa(cas(id), MEDAILE[id]?.casy ?? []); return m ? medaile(m, 'naKarte') : ''; } }),
   };
 

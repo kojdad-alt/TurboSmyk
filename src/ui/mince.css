@@ -1,0 +1,39 @@
+/* Mince: ikona, stav v menu a garáži, panel výdělku na výsledcích. */
+.ikonaMince { width: 1.1em; height: 1.1em; flex: none; }
+.mince { display: inline-flex; align-items: center; gap: .3em; margin-left: .7em; font-style: normal; font-variant-numeric: tabular-nums; vertical-align: middle; line-height: 1; }
+.mince b { font-weight: 700; }
+#ui .doGaraze.novinka { background: var(--zluta); color: var(--cerna); }
+.vyberAuta.jedine .cudl { visibility: hidden; }
+
+.vydelek { position: absolute; right: calc(2vw + var(--vpravo)); bottom: calc(110px + var(--dole)); width: clamp(224px, 19.5vw, 320px); padding: 16px 18px 18px; background: rgba(20,22,29,.78); text-align: left; animation: vydelek .45s .15s cubic-bezier(.2,1.2,.4,1) backwards; }
+.vydelek .kolik { display: flex; align-items: center; gap: .22em; font-size: clamp(34px, 6.4vmin, 54px); font-style: italic; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--zluta); } .vydelek .kolik .ikonaMince { width: .8em; height: .8em; }
+.vydelek dl { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; margin-top: 12px; font-size: 15.5px; } .vydelek dd { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kDalsimu { margin-top: 14px; font-size: 15px; color: #dfe5ee; } .kDalsimu b { color: #fff; } #ui .kDalsimu .cudl { margin-top: 8px; background: var(--zluta); color: var(--cerna); font-weight: 700; }
+#ui .kDalsimu .cudl:hover, body.klavesami .kDalsimu .cudl:focus { background: #ffd84d; }
+.kolik2 { height: 10px; margin-top: 7px; background: rgba(255,255,255,.17); transform: skewX(-18deg); overflow: hidden; } .kolik2 i { display: block; height: 100%; background: var(--zluta); transform-origin: 0 50%; transform: scaleX(var(--v)); animation: plni 1s .3s cubic-bezier(.2,.8,.3,1) backwards; }
+/* po obyčejném závodě stojí vpravo stupně vítězů, výdělek se proto položí na šířku pod ně */
+.cilZavodu .vydelek { width: auto; left: max(46%, 560px); right: calc(3vw + var(--vpravo)); bottom: calc(26px + var(--dole)); padding: 14px 20px; display: flex; align-items: center; gap: 26px; }
+.cilZavodu .vydelek dl { flex: 1; margin: 0; white-space: nowrap; grid-template-columns: 1fr auto 1fr auto; gap: 5px 12px; font-size: 15px; } .cilZavodu .vydelek dd:nth-of-type(odd) { margin-right: 14px; } .cilZavodu .kDalsimu { margin: 0; min-width: 130px; }
+@keyframes vydelek { 0% { opacity: 0; transform: translateX(40px); } }
+@keyframes plni { 0% { transform: scaleX(0); } }
+
+/* garáž: zamčená auta a nákup */
+.gMince { position: absolute; right: calc(4vw + var(--vpravo)); top: calc(20px + var(--hore)); min-height: 44px; display: flex; align-items: center; font-size: clamp(22px, 4vmin, 32px); font-style: italic; }
+.gMince .mince { margin: 0; }
+.gKarta .cena { position: absolute; left: 0; right: 0; top: 0; padding: 7px 10px; display: flex; align-items: center; gap: .3em; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; transform: skewX(6deg); text-shadow: 0 1px 3px #000; }
+.gKarta .cena:empty { display: none; } #ui .gKarta .cena { opacity: 1; color: #fff; } .gKarta .cena .ikonaMince { display: block; width: 17px; height: 17px; background: none; transform: none; }
+.gKarta.zamcene canvas { filter: brightness(.55) saturate(.55); } .gKarta.dostupne { box-shadow: 0 0 0 3px var(--zluta); }
+.garaz.zamceno .gVzhled { visibility: hidden; }
+#ui .cudl.koupit { background: var(--zluta); color: var(--cerna); } #ui .cudl.koupit:hover { background: #ffd84d; }
+#ui .cudl.chybi { background: rgba(255,255,255,.2); color: #fff; font-size: clamp(18px, 3.2vmin, 26px) !important; } .cudl.koupit .ikonaMince, .cudl.chybi .ikonaMince { vertical-align: -.16em; margin: 0 .15em 0 .3em; }
+.cudl.ne { animation: ne .35s; }
+@keyframes ne { 20%, 60% { transform: skewX(-12deg) translateX(-7px); } 40%, 80% { transform: skewX(-12deg) translateX(7px); } }
+
+@media (max-width: 1200px), (max-height: 560px) {
+  .vydelek { position: static; width: auto; max-width: 100%; padding: 4px 16px; display: flex; align-items: center; gap: 18px; animation: none; } .vydelek dl { display: none; } .vydelek .kolik { font-size: 26px; }
+  .kDalsimu { margin: 0; display: flex; align-items: center; gap: 12px; } .kolik2 { width: 90px; margin: 0; } #ui .kDalsimu .cudl { margin: 0; min-height: 34px; padding-block: .25em; }
+}
+/* nízký displej na šířku: výdělek patří do volného rohu vedle tlačítek, jinak by vytlačil nadpis */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) { .vydelek { position: absolute; right: auto; left: calc(2vw + var(--vlevo)); bottom: calc(18px + var(--dole)); max-width: 34%; padding: 5px 12px; gap: 12px; } .kDalsimu { font-size: 13.5px; line-height: 1.2; } .kDalsimu.mas p, .kolik2 { display: none; } .cilZavodu .vydelek { left: auto; right: calc(2vw + var(--vpravo)); padding: 5px 12px; gap: 12px; } .cilZavodu .kDalsimu { min-width: 0; } }
+@media (max-height: 560px) { .gMince { top: 10px; } .gKarta .cena { font-size: 13px; padding: 4px 6px; } .doGaraze .mince { margin-left: .4em; } }
+@media (max-aspect-ratio: 1/1) { .kDalsimu p { font-size: 13.5px; } .kolik2 { display: none; } .gMince { right: 5vw; } }
