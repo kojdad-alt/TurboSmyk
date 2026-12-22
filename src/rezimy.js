@@ -8,11 +8,12 @@
 //   oko        režim si vede kameru sám            akce       tlačítka s data-akce="vRezimu"; vrátí další obrazovku, nebo 'menu'
 //   jednou     po dojezdu už závod nejde zopakovat
 // Ve start() může režim nastavit zavod.popisek, ten se ukáže v úvodním průletu.
+import { vytvorZavod } from './rezimy/zavod.js';
 import { vytvorNaCas } from './rezimy/nacas.js';
 import { vytvorSampionat } from './rezimy/sampionat.js';
 
 export function vytvorRezimy(h) {
-  const R = { zavod: { id: 'zavod' }, cas: vytvorNaCas(h), sampionat: vytvorSampionat(h) };
+  const R = { zavod: vytvorZavod(h), cas: vytvorNaCas(h), sampionat: vytvorSampionat(h) };
   const seznam = Object.keys(R), vyber = (id) => R[id] ?? R.zavod;
   return { vyber, menu: (id, trat) => ({ seznam, rekord: (tr) => h.nacti('rekord.' + tr, 0), ...vyber(id).menu?.(trat) }) };
 }

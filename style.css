@@ -218,3 +218,12 @@ div.karta:hover { transform: skewX(-6deg); }
 .uvodZavodu small { position: absolute; z-index: 1; right: calc(5vw + var(--vpravo)); bottom: 0; height: var(--pruh); display: grid; align-items: center; font-size: 14px; color: #cfd6e2; }
 @keyframes pruhUvodu { 0% { transform: scaleY(0); } }
 @keyframes textUvodu { 0% { opacity: 0; transform: translateX(-50px); } }
+
+/* ---------- cíl závodu: tabulka vlevo, stupně vítězů vpravo ---------- */
+.obrazovka.cilZavodu { align-items: flex-start; justify-content: center; text-align: left; gap: 22px; background: linear-gradient(90deg, rgba(20,22,29,.9) 0, rgba(20,22,29,.66) 30%, transparent 52%); }
+.cilZavodu .podtitul { margin-top: 10px; } .cilZavodu .tab { width: min(470px, 38vw); }
+.cilZavodu .tab tr { animation: radekCile .45s calc(.35s + (5 - var(--n)) * .09s) cubic-bezier(.2,.9,.3,1) backwards; }
+.cilZavodu .tab td:nth-child(2) { white-space: nowrap; } .cilZavodu .tab small { font-size: 1em; opacity: .65; }
+@keyframes radekCile { 0% { opacity: 0; transform: translateX(-40px); } }
+@media (max-height: 560px) { .obrazovka.cilZavodu { gap: 10px; } .obrazovka.cilZavodu h2 { font-size: 42px; } .cilZavodu .podtitul { display: block; margin-top: 2px; font-size: 14px; } .cilZavodu .tab { font-size: 14.5px; } .cilZavodu .tab td { padding-block: .24em; } }
+@media (max-aspect-ratio: 1/1) { .obrazovka.cilZavodu { align-items: center; justify-content: flex-end; text-align: center; gap: 14px; background: linear-gradient(0deg, rgba(20,22,29,.92) 0, rgba(20,22,29,.8) 46%, transparent 66%); } .cilZavodu .tab { width: min(470px, 100%); } }

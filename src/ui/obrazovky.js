@@ -1,10 +1,9 @@
 // Menu, pauza a výsledky.
-import { t, casText } from '../texty.js';
+import { t } from '../texty.js';
 import { el } from './hud.js';
 import { napovedaKlaves } from './klavesy.js';
 import { ROHY, umiCelou } from './displej.js';
 import { kartyTrati, ozivKarty } from './vyberTrati.js';
-const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 const KOLO = '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="4"/><path stroke-width="4" d="M12 1v5m0 12v5M1 12h5m12 0h5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5m-15.6 0 3.5-3.5m8.6-8.6 3.5-3.5"/></svg>';
 const cudl = (akce, text, dalsi = '') => `<button class="cudl ${dalsi}" data-akce="${akce}"><span>${text}</span></button>`;
 /** Tlačítko s ikonou, na malém displeji se popisek schová. */
@@ -44,11 +43,5 @@ export function vytvorObrazovky(koren, akce, zvuk) {
     vlastni({ html, trida = '', tlacitka = [['znovu', t('znovu')], ['menu', t('menu')]] }) { ukaz(`<section class="obrazovka stred vysl ${trida}">${html}<div class="radek" style="justify-content:center">${tlacitka.map(([a, x, hod], i) => `<button class="cudl ${i ? '' : 'hlavni'}" data-akce="${a}" data-hodnota="${hod ?? ''}"><span>${x}</span></button>`).join('')}</div></section>`); },
     /** Přidá řádek do hotové obrazovky výsledků, nad tlačítka. */
     pridej(html) { if (html) ted?.querySelector(':scope > .radek:last-child')?.before(el(html)); },
-    vysledky(v, rekord) {
-      const ja = v.find((x) => x.jezdec.hrac);
-      ukaz(`<section class="obrazovka stred vysl"><h2>${ja.poradi === 1 ? t('vyhra') : `${t('cil')} · ${ja.poradi}.`}</h2>${rekord ? `<p class="podtitul" style="color:var(--zluta)">${t('noveNej')} ${casText(ja.nejKolo)}</p>` : ''}
-        <table class="tab"><tbody>${v.map((x) => `<tr class="${x.jezdec.hrac ? 'ja' : ''}"><td>${x.poradi}.</td><td><i style="--b:${css(x.jezdec.barva)}"></i>${x.jezdec.jmeno}</td><td>${x.odhad ? '~' : ''}${casText(x.cas)}</td></tr>`).join('')}</tbody></table>
-        <div class="radek" style="justify-content:center">${cudl('znovu', t('znovu'), 'hlavni')}${cudl('menu', t('menu'))}</div></section>`);
-    },
   };
 }

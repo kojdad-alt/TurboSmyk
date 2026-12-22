@@ -35,8 +35,11 @@ export function postavPodium(scena, trat, prvni) {
   const stred = new T.Vector3(m.x, m.y, m.z), cil = new T.Vector3();
   return {
     stred,
-    kamera(k, cas) {
-      k.fov = 38; const pulSirky = Math.tan((k.fov / 2) * (Math.PI / 180)) * k.aspect, dal = Math.max(17.5, 8.6 / pulSirky), u = m.smer + Math.PI + Math.sin(cas * 0.45) * 0.42;
+    /** @param podil jaká část šířky obrazu je pro stupně @param odstup 1 = konečná vzdálenost, větší číslo je při příjezdu kamery */
+    kamera(k, cas, podil = 1, odstup = 1) {
+      // na výšku by kamera musela až za startovní bránu, proto širší záběr a menší houpání
+      const uzky = k.aspect * podil < 0.9; k.fov = uzky ? 66 : 38;
+      const pulSirky = Math.tan((k.fov / 2) * (Math.PI / 180)) * k.aspect * podil, dal = Math.max(17.5, 8.6 / pulSirky) * odstup, u = m.smer + Math.PI + Math.sin(cas * 0.45) * (uzky ? 0.16 : 0.42);
       k.clearViewOffset(); k.position.set(m.x + Math.sin(u) * dal, m.y + 3.4 + dal * 0.06, m.z + Math.cos(u) * dal); k.lookAt(cil.set(m.x, m.y + 2.15, m.z)); k.updateProjectionMatrix();
     },
     /** Místo nad vítězem, odkud padají konfety. */

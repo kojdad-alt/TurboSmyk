@@ -1,7 +1,7 @@
 // Spojuje jádro závodu s kreslením, zvukem a ovládáním.
 import * as T from '../vendor/three.min.js';
 import { vytvorTrat } from './jadro/trat.js';
-import { novyZavod, krokZavodu, vysledky, DT } from './jadro/zavod.js';
+import { novyZavod, krokZavodu, DT } from './jadro/zavod.js';
 import { uhel, michej } from './jadro/matika.js';
 import { TRATE } from './data/trate.js';
 import { AUTA, auto } from './data/auta.js';
@@ -121,7 +121,7 @@ function udalosti() {
     if (u.typ === 'start') { hud.cislo(t('jed')); zvuk.zelena(); vibrace.udalost(u); }
     if (u.typ === 'raketa') { hud.hlaska(t('raketa'), 'var(--zluta)'); kamera.kopnout(1); }
     if (u.typ === 'kolo' && u.jezdec === ja && !ja.cil) { if (u.posledni) { hud.hlaska(t('posledniKolo'), 'var(--zluta)'); zvuk.posledni(); } else { if (u.nejlepsi) hud.hlaska(t('noveNej'), 'var(--zluta)'); zvuk.kolo(); } }
-    if (u.typ === 'cil' && u.jezdec === ja) { zvuk.cil(ja.poradi === 1); efekty.konfety(trat.bod(3)); }
+    if (u.typ === 'cil' && u.jezdec === ja) { zvuk.cil(ja.poradi === 1); efekty.konfety(trat.bod(3)); hud.hlaska(ja.poradi === 1 ? t('vyhra') : t('misto').replace('{}', ja.poradi), 'var(--zluta)'); }
   }
   zavod.jezdci.forEach((j, i) => {
     for (const u of j.auto.udalosti) {
@@ -152,7 +152,7 @@ function krok(dt) {
   if (stav === 'zavod' && !uvod.bezi) {
     vstup = ovl.cti(); zbytek = Math.min(zbytek + dt, 0.1);
     while (zbytek >= DT) { stare = zavod.jezdci.map((j) => ({ x: j.auto.x, y: j.auto.y, z: j.auto.z, smer: j.auto.smer, pohyb: j.auto.pohyb })); krokZavodu(zavod, vstup); rezim.krokJadra?.(); udalosti(); zbytek -= DT; }
-    if (zavod.stav === 'cil') { poCili += dt; if (poCili > 2.6 && !ukazano) { ukazano = true; dokonci(); } }
+    if (zavod.stav === 'cil') { poCili += dt; if (poCili > 2.6 && !ukazano) { ukazano = true; const z = zavod; if (TEST) dokonci(); else prechod(() => { if (z === zavod && stav === 'zavod') dokonci(); }); } }
   }
   const p = stav === 'zavod' ? zbytek / DT : 1;
   const videt = zavod.jezdci.map((j, i) => { const a = j.auto, s = stare[i], v = Object.create(a); v.x = michej(s.x, a.x, p); v.y = michej(s.y, a.y, p); v.z = michej(s.z, a.z, p); v.smer = uhel(s.smer + uhel(a.smer - s.smer) * p); v.pohyb = uhel(s.pohyb + uhel(a.pohyb - s.pohyb) * p); return v; });
@@ -184,7 +184,7 @@ function dokonci() {
   const klic = 'rekord.' + trat.id, stary = nacti(klic, 0), novy = Number.isFinite(ja.nejKolo) && (!stary || ja.nejKolo < stary);
   if (novy) uloz(klic, ja.nejKolo);
   zvuk.ticho(); kamera.k.clearViewOffset(); hud.ukaz(false);
-  if (rezim.vysledky) obr.vlastni(rezim.vysledky()); else obr.vysledky(vysledky(zavod), novy);
+  obr.vlastni(rezim.vysledky(novy));
   obr.pridej(smyk.vysledek(ja, trat.id));
 }
 
