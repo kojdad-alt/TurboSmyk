@@ -23,11 +23,15 @@ const hraj = (sek, vstup) => s.evaluate(async (sek, vstup) => {
   H.ovl.cti = () => vstup ?? (H.zavod.stav === 'odpocet' ? { plyn: H.zavod.odpocet < 1.1 ? 1 : 0, brzda: 0, zatac: 0, drift: false, nitro: false } : ridSoupere(H.rid, H.ja.auto, H.trat, H.zavod.cas));
   const kresli = H.r.render, n = Math.max(1, Math.round(sek * 60)); H.r.render = () => {}; for (let i = 0; i < n - 1; i++) H.krok(1 / 60); H.r.render = kresli; H.krok(1 / 60);
 }, sek, vstup);
+/** Hraje po kouskách, dokud se ve hře neobjeví prvek, a počká na konec jeho náběhu. */
+const doPrvku = async (vyber, nejdyl) => { for (let i = 0; i < nejdyl * 5; i++) { if (await s.evaluate((v) => !!document.querySelector(v), vyber)) { await new Promise((r) => setTimeout(r, 420)); return; } await hraj(0.2); } };
 await s.evaluate(() => { for (let i = 0; i < 40; i++) window.__smyk.krok(1 / 60); }); await foto('1-menu');
 await s.evaluate(() => window.__smyk.akce.zavodit()); await hraj(1.4); await foto('2-start');
 await hraj(4.5); await foto('3-rovinka');
+if (JEN?.includes('predjeti')) { await doPrvku('.predjeti.ukaz', 40); await foto('35-predjeti'); }
 for (let i = 0, n = 4; i < 900 && n < 8; i++) { await hraj(1 / 20); if (await s.evaluate((n) => { const a = window.__smyk.ja.auto; return [a.drift && a.stupen >= 1, a.nitroJede && a.rychlost > 60, a.drift && a.stupen >= 2, a.turbo > 0.5 && a.turboSila >= 1][n - 4]; }, n)) { await foto(`${n}-` + ['drift', 'nitro', 'superdrift', 'turbo'][n - 4]); n++; await hraj(1.2); } }
 await hraj(5); await foto('8-jizda');
+if (!JEN || JEN.includes('mezicas')) { await doPrvku('.mezicas.ukaz', 40); await foto('84-mezicas'); }
 for (let i = 0; i < 40 && await s.evaluate(() => window.__smyk.ja.nejDal < 2); i++) await hraj(1); await hraj(4); await foto('85-kolo2');
 await s.evaluate(() => { window.__smyk.akce.pauza(); window.__smyk.krok(1 / 60); }); await foto('9-pauza'); await s.evaluate(() => window.__smyk.akce.pokracovat());
 for (let i = 0; i < 40 && await s.evaluate(() => window.__smyk.zavod.stav !== 'cil'); i++) await hraj(5);

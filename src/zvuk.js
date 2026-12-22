@@ -54,6 +54,7 @@ export function vytvorZvuk() {
     stupen: (s) => { ton([0, 620, 820, 1080][s], 0.14, { typ: 'triangle', hl: 0.28, do: [0, 760, 1040, 1500][s] }); },
     turbo: (s) => { rana(0.5, 3200, 0.3); ton(180 + s * 60, 0.4, { typ: 'sawtooth', hl: 0.13, do: 620 + s * 160 }); },
     naraz: (s) => rana(0.28, 900, omez(s / 26, 0.08, 0.6)), dopad: () => rana(0.2, 420, 0.4),
+    predjeti: (nahoru) => { (nahoru ? [587, 880] : [440, 330]).forEach((f, i) => ton(f, 0.11, { typ: 'triangle', hl: 0.2, za: i * 0.07 })); },
     kolo: () => { [660, 880].forEach((f, i) => ton(f, 0.16, { typ: 'triangle', hl: 0.24, za: i * 0.1 })); },
     posledni: () => { [660, 660, 990].forEach((f, i) => ton(f, 0.15, { hl: 0.16, za: i * 0.13 })); },
     cil: (vyhra) => { (vyhra ? [523, 659, 784, 1047, 784, 1047] : [440, 392, 349, 392]).forEach((f, i) => ton(f, 0.28, { typ: 'triangle', hl: 0.28, za: i * 0.13 })); },
