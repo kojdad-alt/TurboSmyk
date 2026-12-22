@@ -5,6 +5,8 @@ import { STUPNE } from '../jadro/auto.js';
 export const el = (h) => { const d = document.createElement('template'); d.innerHTML = h.trim(); return d.content.firstElementChild; };
 const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 const STUPEN_BARVA = ['#fff', 'var(--modra)', 'var(--oranzova)', 'var(--fialova)'];
+// kreslená, protože znaky ◀ ▶ ukazují mobily jako barevné emoji
+const SIPKA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3 5 12l12 9z" fill="currentColor"/></svg>';
 
 export function vytvorHud(koren) {
   const h = el(`<div class="hud" hidden>
@@ -14,10 +16,10 @@ export function vytvorHud(koren) {
     <canvas class="mapa" width="360" height="360"></canvas>
     <div class="budik"><div class="rychlost"><span></span><small>${t('kmh')}</small></div><div class="lista naboj"><i></i></div><div class="lista nitro"><i></i></div></div>
     <div class="hlaska" role="status"></div><div class="cislo" aria-hidden="true"></div><div class="protismer" hidden>${t('protismer')}</div>
-    <div class="dotyk" hidden><button class="sip l" data-dotyk="vlevo" aria-label="←">◀</button><button class="sip p" data-dotyk="vpravo" aria-label="→">▶</button><button class="b" data-dotyk="brzda">${t('brzda')}</button><button class="n" data-dotyk="nitro">${t('nitro')}</button><button class="d" data-dotyk="drift">${t('drift')}</button></div>
+    <div class="dotyk" hidden><button class="sip l" data-dotyk="vlevo" aria-label="←">${SIPKA}</button><button class="sip p" data-dotyk="vpravo" aria-label="→">${SIPKA}</button><button class="b" data-dotyk="brzda">${t('brzda')}</button><button class="n" data-dotyk="nitro">${t('nitro')}</button><button class="d" data-dotyk="drift">${t('drift')}</button></div>
   </div>`);
   koren.append(h);
-  const q = (s) => h.querySelector(s), por = q('.poradi'), porB = q('.poradi b'), porS = q('.poradi span'), cas = q('.cas'), kolo = q('.kolo'), nej = q('.nej'), rych = q('.rychlost span'), nitro = q('.nitro i'), nab = q('.naboj'), nabI = q('.naboj i'), pro = q('.protismer'), map = q('.mapa'), mx = map.getContext('2d');
+  const q = (s) => h.querySelector(s), por = q('.poradi'), porB = q('.poradi b'), porS = q('.poradi span'), cas = q('.cas'), kolo = q('.kolo'), nej = q('.nej'), rych = q('.rychlost span'), nitro = q('.nitro i'), nitroT = q('.dotyk .n'), nab = q('.naboj'), nabI = q('.naboj i'), pro = q('.protismer'), map = q('.mapa'), mx = map.getContext('2d');
   const napis = (e, v) => { if (e.textContent !== v) e.textContent = v; };
   let pozadi = null, M = null, minule = 0;
   const znova = (e) => { e.classList.remove('ukaz'); void e.offsetWidth; e.classList.add('ukaz'); };
@@ -45,7 +47,7 @@ export function vytvorHud(koren) {
       if (j.poradi !== minule) { napis(porB, String(j.poradi)); if (minule) { por.classList.remove('zmena'); void por.offsetWidth; por.classList.add('zmena'); } minule = j.poradi; }
       napis(porS, '/' + z.jezdci.length); napis(cas, casText(z.rezim !== 'cas' ? z.cas : j.nejDal ? j.casKola : 0)); napis(kolo, `${t('kolo')} ${j.kolo}/${z.kol}`); const nejK = z.rekord ?? j.nejKolo; napis(nej, nejK < Infinity ? `${t(z.rekord ? 'rekord' : 'nejKolo')} ${casText(nejK)}` : '');
       napis(rych, String(Math.round(Math.abs(a.rychlost) * 3.9)));
-      nitro.style.setProperty('--v', a.nitro.toFixed(3));
+      nitro.style.setProperty('--v', a.nitro.toFixed(3)); nitroT.style.setProperty('--plno', (a.nitro * 100).toFixed(0) + '%');
       nab.classList.toggle('vidi', !!a.drift);
       const od = a.stupen ? STUPNE[a.stupen - 1] : 0, po = STUPNE[a.stupen] ?? a.naboj; nabI.style.setProperty('--v', a.stupen === 3 ? 1 : ((a.naboj - od) / (po - od || 1)).toFixed(3)); nab.style.setProperty('--barva', STUPEN_BARVA[Math.min(3, a.stupen + 1)]);
       pro.hidden = j.protismer < 0.8;

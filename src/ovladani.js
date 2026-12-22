@@ -17,13 +17,23 @@ export function vytvorOvladani(akce = {}) {
   addEventListener('keyup', (e) => { drzi.delete(KLAVESY[e.code]); if (e.code === 'KeyQ') drzi.delete('zpet'); });
   addEventListener('blur', () => { drzi.clear(); dotyk.clear(); });
 
+  /** Prst smí po tlačítkách klouzat: z šipky na šipku nebo z nitra na drift bez zvednutí. Mimo tlačítka platí poslední. */
   function pripojDotyk(koren) {
-    for (const b of koren.querySelectorAll('[data-dotyk]')) {
-      const co = b.dataset.dotyk, dolu = (e) => { e.preventDefault(); dotyk.add(co); b.classList.add('drzi'); b.setPointerCapture?.(e.pointerId); }, nahoru = () => { dotyk.delete(co); b.classList.remove('drzi'); };
-      b.addEventListener('pointerdown', dolu);
-      for (const u of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(u, nahoru);
-      b.addEventListener('contextmenu', (e) => e.preventDefault());
-    }
+    const tl = [...koren.querySelectorAll('[data-dotyk]')], prsty = new Map(); let mista = [];
+    const prepocti = () => { dotyk.clear(); for (const b of prsty.values()) dotyk.add(b.dataset.dotyk); for (const b of tl) b.classList.toggle('drzi', dotyk.has(b.dataset.dotyk)); };
+    const pust = (e) => { if (prsty.delete(e.pointerId)) prepocti(); };
+    koren.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-dotyk]'); if (!b) return; e.preventDefault();
+      mista = tl.map((x) => [x, x.getBoundingClientRect()]); prsty.set(e.pointerId, b); prepocti();
+    });
+    addEventListener('pointermove', (e) => {
+      if (!prsty.has(e.pointerId)) return;
+      const b = mista.find(([, r]) => e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom)?.[0];
+      if (b && b !== prsty.get(e.pointerId)) { prsty.set(e.pointerId, b); prepocti(); }
+    });
+    addEventListener('pointerup', pust); addEventListener('pointercancel', pust);
+    addEventListener('blur', () => { prsty.clear(); prepocti(); });
+    koren.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   const pad = () => [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected);
