@@ -58,11 +58,13 @@ export function vytvorEfekty(scena, slabe = false) {
   const kour = new Castice(scena, slabe ? 90 : 260, new T.IcosahedronGeometry(0.5, 1), new T.MeshBasicMaterial({ transparent: true, opacity: 0.2, depthWrite: false }));
   const jiskry = new Castice(scena, slabe ? 60 : 180, new T.BoxGeometry(0.07, 0.07, 0.2), new T.MeshBasicMaterial({ toneMapped: false }));
   const stopy = new Stopy(scena, slabe ? 700 : 2200);
-  let casovac = 0;
+  let casovac = 0, prach = 0xb99b6b;
   const R = () => Math.random() - 0.5;
   return {
     /** Jaká část částic se kreslí (0–1), řídí to kvalita. */
     set podil(p) { kour.podil = jiskry.podil = p; },
+    /** Co se zvedá od kol mimo silnici: hlína, sníh, voda. */
+    prach(b = 0xb99b6b) { prach = b; },
     /** Volá se jednou za snímek pro každé auto. */
     auto(j, dt, blizko) {
       const a = j.auto, s = Math.sin(a.smer), c = Math.cos(a.smer), zem = a.veVzduchu < 0.05;
@@ -71,8 +73,8 @@ export function vytvorEfekty(scena, slabe = false) {
         const x = a.x + c * k - s * 1.3, z = a.z - s * k - c * 1.3;
         stopy.kresli(j.i * 2 + (k > 0), x, a.y + 0.075, z, c, -s, smyka && !a.mimo ? Math.min(0.55, 0.2 + Math.abs(a.smyk)) : 0);
         if (!blizko || !zem) continue;
-        if (smyka) kour.pust(x + R() * 0.4, a.y + 0.25, z + R() * 0.4, R() * 2 + s * 2, 1.2 + Math.random(), R() * 2 + c * 2, 0.42 + Math.random() * 0.3, 0.35, 1.5, -0.6, a.mimo ? P_PRACH : 0xf4f6fa);
-        else if (a.mimo && a.rychlost > 8 && casovac % 3 === 0) kour.pust(x, a.y + 0.2, z, R() * 3, 1.4, R() * 3, 0.5, 0.4, 1.5, 1, P_PRACH);
+        if (smyka) kour.pust(x + R() * 0.4, a.y + 0.25, z + R() * 0.4, R() * 2 + s * 2, 1.2 + Math.random(), R() * 2 + c * 2, 0.42 + Math.random() * 0.3, 0.35, 1.5, -0.6, a.mimo ? prach : 0xf4f6fa);
+        else if (a.mimo && a.rychlost > 8 && casovac % 3 === 0) kour.pust(x, a.y + 0.2, z, R() * 3, 1.4, R() * 3, 0.5, 0.4, 1.5, 1, prach);
         if (a.drift && a.stupen > 0) for (let i = 0; i < 2; i++) jiskry.pust(x + R() * 0.3, a.y + 0.15, z + R() * 0.3, R() * 7 - s * 4, 2 + Math.random() * 4, R() * 7 - c * 4, 0.28 + Math.random() * 0.2, 1, 0.3, 16, BARVY_STUPNU[a.stupen]);
       }
     },
@@ -85,4 +87,3 @@ export function vytvorEfekty(scena, slabe = false) {
     krok(dt) { casovac++; kour.krok(dt); jiskry.krok(dt); },
   };
 }
-const P_PRACH = 0xb99b6b;

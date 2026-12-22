@@ -50,7 +50,7 @@ export function krokAuta(a, vstup, trat, dt) {
   const T = a.typ, m0 = a.misto ?? trat.najdi(a.x, a.z);
   const zem = a.veVzduchu < 0.08;
   a.zataceniTed += (vstup.zatac - a.zataceniTed) * tlum(vstup.zatac === 0 ? 14 : 10, dt);
-  const zat = a.zataceniTed, r = Math.abs(a.rychlost);
+  const zat = a.zataceniTed, r = Math.abs(a.rychlost), povrch = m0.povrch ?? 1;
 
   // --- drift: začne v zatáčení se stisknutým tlačítkem, směr se pak drží, zatáčením se jen utahuje nebo povoluje
   if (!a.drift && vstup.drift && zem && a.rychlost > 15 && Math.abs(vstup.zatac) > 0.25) {
@@ -79,7 +79,8 @@ export function krokAuta(a, vstup, trat, dt) {
   // na chvíli přestalo zatáčet a po puštění by sebou trhlo.
   a.prilTed += ((a.drift ? T.driftPrilnavost : T.prilnavost) - a.prilTed) * tlum(a.drift ? 5 : 6, dt);
   const teren = T.teren ?? 0, pril = !zem ? 0.4 : a.mimo && !a.drift ? a.prilTed * michej(0.55, 0.9, teren) : a.prilTed;
-  a.pohyb = uhel(a.pohyb + uhel(a.smer - a.pohyb) * tlum(pril, dt));
+  // na ledu se kapota točí stejně ochotně, ale dráha ji dohání pomalu; drift tam nesmí utéct úplně
+  a.pohyb = uhel(a.pohyb + uhel(a.smer - a.pohyb) * tlum(zem ? pril * (a.drift ? michej(0.45, 1, povrch) : povrch) : pril, dt));
   a.smyk = uhel(a.smer - a.pohyb);
   if (a.drift && zem) {
     a.naboj += dt * (0.55 + Math.min(0.75, Math.abs(a.smyk) * 1.6)) * (a.mimo ? 0.3 : 1) * (T.nabijeni ?? 1);
@@ -102,10 +103,10 @@ export function krokAuta(a, vstup, trat, dt) {
   if (zem) {
     if (vstup.plyn > 0 && a.rychlost > -0.5) {
       const zbyva = 1 - omez(a.rychlost / max, 0, 1) ** 2;
-      a.rychlost += (T.zrychleni * vstup.plyn * zbyva + (pohon ? 26 * zbyva + 5 : 0)) * dt;
+      a.rychlost += (T.zrychleni * vstup.plyn * zbyva * michej(0.45, 1, povrch) + (pohon ? 26 * zbyva + 5 : 0)) * dt;
     } else if (vstup.plyn > 0) a.rychlost += T.brzdy * dt;
     if (vstup.brzda > 0) {
-      if (a.rychlost > 0.5) a.rychlost = Math.max(0, a.rychlost - T.brzdy * vstup.brzda * dt);
+      if (a.rychlost > 0.5) a.rychlost = Math.max(0, a.rychlost - T.brzdy * povrch * vstup.brzda * dt);
       else a.rychlost = Math.max(-13, a.rychlost - 15 * vstup.brzda * dt);
     }
     if (!vstup.plyn && !vstup.brzda) a.rychlost -= Math.sign(a.rychlost) * Math.min(Math.abs(a.rychlost), (3.5 + r * 0.16) * dt);

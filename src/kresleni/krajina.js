@@ -68,21 +68,23 @@ function zem(trat, P, vyska, h, barvaZeme) {
 }
 
 function silnice(trat, P) {
-  const pl = new Plochy(), sv = new Plochy(), v = trat.vzorky, N = trat.pocet;
-  const [a1, a2] = P.asfalt.map(hex), [o1, o2] = P.obrubnik.map(hex), [s1, s2] = P.svodidlo.map(hex), kr = hex(P.krajnice), kr2 = kr.clone().multiplyScalar(0.93), cara = hex(P.cara), [d1, d2] = (P.most?.deska ?? P.asfalt).map(hex), celo = hex(P.kopce[0]).multiplyScalar(0.6);
+  const pl = new Plochy(), sv = new Plochy(), le = new Plochy(), v = trat.vzorky, N = trat.pocet;
+  const [a1, a2] = P.asfalt.map(hex), [o1, o2] = P.obrubnik.map(hex), [s1, s2] = P.svodidlo.map(hex), kr = hex(P.krajnice), kr2 = kr.clone().multiplyScalar(0.93), cara0 = hex(P.cara), caraL = hex(P.caraLed ?? P.cara), l1 = hex(0xffffff), l2 = hex(0xf0f5f8), [d1, d2] = (P.most?.deska ?? P.asfalt).map(hex), celo = hex(P.kopce[0]).multiplyScalar(0.6);
   const b = (w, bok, dy = 0) => [w.x + w.nx * bok, w.y + dy, w.z + w.nz * bok];
   for (let i = 0; i < N; i++) {
     const p = v[i], q = v[(i + 1) % N], sp = p.sirka / 2, sq = q.sirka / 2;
-    const pas = (b1, b2, c1, c2, y1, y2, col) => pl.ctyr(b(p, b2, y2), b(q, c2, y2), b(q, c1, y1), b(p, b1, y1), col);
+    // led má vlastní model kvůli jinému materiálu, čáry a obrubníky zůstávají stejné
+    const naLedu = p.usek === 'led', cara = naLedu ? caraL : cara0, ledy = Math.floor(i / 5) % 2 ? l1 : l2;
+    const pas = (b1, b2, c1, c2, y1, y2, col, kam = pl) => kam.ctyr(b(p, b2, y2), b(q, c2, y2), b(q, c1, y1), b(p, b1, y1), col);
     const most = p.usek === 'most', deska = most && !!P.most, op = p.okraj, oq = q.okraj;
-    pas(sp, -sp, sq, -sq, 0.02, 0.02, p.hrana ? celo : deska ? (i % 2 ? d1 : d2) : Math.floor(i / 5) % 2 ? a1 : a2);
+    pas(sp, -sp, sq, -sq, 0.02, 0.02, naLedu ? ledy : p.hrana ? celo : deska ? (i % 2 ? d1 : d2) : Math.floor(i / 5) % 2 ? a1 : a2, naLedu ? le : pl);
     for (const st of [1, -1]) {
-      const kus = (x1, x2, y1, y2, col, z1 = x1, z2 = x2) => (st > 0 ? pas(sp + x2, sp + x1, sq + z2, sq + z1, y2, y1, col) : pas(-sp - x1, -sp - x2, -sq - z1, -sq - z2, y1, y2, col));
+      const kus = (x1, x2, y1, y2, col, z1 = x1, z2 = x2, kam = pl) => (st > 0 ? pas(sp + x2, sp + x1, sq + z2, sq + z1, y2, y1, col, kam) : pas(-sp - x1, -sp - x2, -sq - z1, -sq - z2, y1, y2, col, kam));
       const krivy = Math.abs(p.krivost) > 0.011 && !deska;
       kus(-0.45, -0.15, 0.045, 0.045, cara);
       if (krivy) kus(0, 1.15, 0.05, 0.13, Math.floor(i / 2) % 2 ? o1 : o2);
       const kx = krivy ? 1.15 : 0;
-      kus(kx, op + 0.8, 0.02, -0.05, p.hrana ? celo : deska ? (i % 2 ? d2 : d1) : Math.floor(i / 6) % 2 ? kr : kr2, kx, oq + 0.8);
+      kus(kx, op + 0.8, 0.02, -0.05, naLedu ? l2 : p.hrana ? celo : deska ? (i % 2 ? d2 : d1) : Math.floor(i / 6) % 2 ? kr : kr2, kx, oq + 0.8, naLedu ? le : pl);
       if (!most) kus(op + 0.8, op + 7, -0.05, -2.2 - (p.y - p.zaklad), kr2, oq + 0.8, oq + 7);
       if (deska) continue;   // na mostě je zábradlí (mosty.js), přes které je vidět dolů
       // svodidlo: přední stěna, vršek a zadní stěna
@@ -108,7 +110,9 @@ function silnice(trat, P) {
   }
   const s = pl.sit(mat({ vertexColors: true, roughness: 0.85 })), z = sv.sit(mat({ vertexColors: true, roughness: 0.6, side: T.DoubleSide }));
   s.receiveShadow = true; z.castShadow = true;
-  return [s, z];
+  if (!le.p.length) return [s, z];
+  const l = le.sit(mat({ vertexColors: true })); l.receiveShadow = true;
+  return [s, z, l];
 }
 
 const jeh = (r1, h, y, n = 7) => new T.ConeGeometry(r1, h, n).translate(0, y, 0);
@@ -207,11 +211,12 @@ function tribuny(trat, P, r) {
 export function postavKrajinu(scena, trat) {
   const P = PROSTREDI[trat.def.prostredi] ?? PROSTREDI.louka, r = nahoda(trat.def.seminko ?? 42), h = hranice(trat), koren = new T.Group();
   const teren = TEREN[trat.def.prostredi], vyska = vyskaZeme(trat, P, r, teren?.vyska?.(trat, P)), neb = obloha(P), tr = tribuny(trat, P, r), mr = mraky(P, h, r), mosty = postavMosty(trat, P, vyska);
-  const ze = zem(trat, P, vyska, h, teren?.barva?.(P)), [sil, svo] = silnice(trat, P);
+  const ze = zem(trat, P, vyska, h, teren?.barva?.(P)), [sil, svo, led] = silnice(trat, P);
+  if (led) koren.add(led);
   if (mosty) koren.add(mosty);
   koren.add(neb, ze, sil, svo, mr, brana(trat, P.noc), tr);
   if (P.stromy.length) koren.add(porost(trat, P, vyska, h, r));
-  const vyzdoba = VYZDOBA[trat.def.prostredi]?.({ trat, P, vyska, hranice: h, r, Plochy, zem: ze, silnice: sil });
+  const vyzdoba = VYZDOBA[trat.def.prostredi]?.({ trat, P, vyska, hranice: h, r, Plochy, zem: ze, silnice: sil, led });
   if (vyzdoba) koren.add(vyzdoba.koren);
   scena.fog = new T.Fog(P.mlha, P.mlhaOd, P.mlhaDo);
   const slunce = new T.DirectionalLight(P.slunce, P.slunceSila);
