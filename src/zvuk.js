@@ -1,7 +1,9 @@
 // Všechny zvuky se počítají za běhu (WebAudio), hra nestahuje žádné nahrávky.
 import { omez } from './jadro/matika.js';
+import { vytvorHudbu, omezovac } from './hudba.js';
 
 export function vytvorZvuk() {
+  const hudba = vytvorHudbu();
   let ctx = null, hlas, motor, ztlumeno = localStorage.getItem('smyk.ticho') === '1';
   const sum = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
   let sumB;
@@ -10,7 +12,8 @@ export function vytvorZvuk() {
     if (ctx) { ctx.resume(); return; }
     const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return;
     ctx = new A(); hlas = ctx.createGain(); hlas.gain.value = ztlumeno ? 0 : 0.8;
-    const komp = ctx.createDynamicsCompressor(); hlas.connect(komp).connect(ctx.destination);
+    const komp = ctx.createDynamicsCompressor(); const konec = omezovac(ctx); hlas.connect(komp).connect(konec);
+    hudba.ztlum(ztlumeno); hudba.pripoj(ctx, konec);
     sumB = sum();
     // motor: dvě pily a obdélník přes dolní propust; pneumatiky a vítr = filtrovaný šum
     const g = ctx.createGain(), f = ctx.createBiquadFilter(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 1.2; f.connect(g).connect(hlas);
@@ -29,10 +32,14 @@ export function vytvorZvuk() {
     g.gain.setValueAtTime(hl, t); g.gain.exponentialRampToValueAtTime(0.001, t + delka); s.connect(f).connect(g).connect(hlas); s.start(t, Math.random()); s.stop(t + delka);
   }
 
+  // prohlížeč pustí zvuk až po prvním klepnutí nebo klávese; na pozadí má být ticho
+  for (const u of ['pointerup', 'keydown']) addEventListener(u, start, { once: true });
+  document.addEventListener('visibilitychange', () => { if (ctx) { if (document.hidden) ctx.suspend(); else ctx.resume(); } });
+
   return {
-    start,
+    start, hudba,
     get ztlumeno() { return ztlumeno; },
-    prepni() { ztlumeno = !ztlumeno; localStorage.setItem('smyk.ticho', ztlumeno ? '1' : '0'); if (ctx) na(hlas.gain, ztlumeno ? 0 : 0.8); return ztlumeno; },
+    prepni() { ztlumeno = !ztlumeno; localStorage.setItem('smyk.ticho', ztlumeno ? '1' : '0'); if (ctx) na(hlas.gain, ztlumeno ? 0 : 0.8); hudba.ztlum(ztlumeno); return ztlumeno; },
     /** Motor podle rychlosti: „převody“ dělají klesání otáček, i když auto žádnou převodovku nemá. */
     motor(a, plyn) {
       if (!ctx) return;
