@@ -50,8 +50,9 @@ export function vytvorHud(koren) {
       napis(porS, '/' + z.jezdci.length); napis(cas, casText(z.rezim !== 'cas' ? z.cas : j.nejDal ? j.casKola : 0)); napis(kolo, `${t('kolo')} ${j.kolo}/${z.kol}`); const nejK = z.rekord ?? j.nejKolo; napis(nej, nejK < Infinity ? `${t(z.rekord ? 'rekord' : 'nejKolo')} ${casText(nejK)}` : '');
       napis(rych, String(Math.round(Math.abs(a.rychlost) * 3.9)));
       nitro.style.setProperty('--v', a.nitro.toFixed(3)); nitroT.style.setProperty('--plno', (a.nitro * 100).toFixed(0) + '%');
-      nab.classList.toggle('vidi', !!a.drift);
+      nab.classList.toggle('vidi', !!a.drift || a.vak > 0.05);
       const od = a.stupen ? STUPNE[a.stupen - 1] : 0, po = STUPNE[a.stupen] ?? a.naboj; nabI.style.setProperty('--v', a.stupen === 3 ? 1 : ((a.naboj - od) / (po - od || 1)).toFixed(3)); nab.style.setProperty('--barva', STUPEN_BARVA[Math.min(3, a.stupen + 1)]);
+      if (!a.drift) { nabI.style.setProperty('--v', a.vak.toFixed(3)); nab.style.setProperty('--barva', 'var(--vzduch)'); }
       pro.hidden = j.protismer < 0.8;
       mx.clearRect(0, 0, 360, 360); mx.drawImage(pozadi, 0, 0);
       if (z.duch) { mx.beginPath(); mx.arc(...M(z.duch.x, z.duch.z), 11, 0, 7); mx.fillStyle = 'rgba(190,230,255,.55)'; mx.fill(); mx.lineWidth = 4; mx.strokeStyle = '#fff'; mx.stroke(); }

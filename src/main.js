@@ -10,6 +10,7 @@ import { postavKrajinu } from './kresleni/krajina.js';
 import { postavAuto } from './kresleni/auto3d.js';
 import { postavObjekty } from './kresleni/objekty3d.js';
 import { vytvorEfekty, BARVY_STUPNU } from './kresleni/efekty.js';
+import { vytvorVak3d } from './kresleni/vak3d.js';
 import { vytvorKameru, POHLEDY } from './kresleni/kamera.js';
 import { BARVY_AUT } from './kresleni/barvy.js';
 import { vytvorOvladani } from './ovladani.js';
@@ -39,7 +40,7 @@ r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
 r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.0;
 const slabe = matchMedia('(pointer: coarse)').matches;
 
-const scena = new T.Scene(), kamera = vytvorKameru(innerWidth / innerHeight), zvuk = vytvorZvuk(), efekty = vytvorEfekty(scena, slabe), hud = vytvorHud(ui);
+const scena = new T.Scene(), kamera = vytvorKameru(innerWidth / innerHeight), zvuk = vytvorZvuk(), efekty = vytvorEfekty(scena, slabe), vak = vytvorVak3d(scena), hud = vytvorHud(ui);
 kamera.pohled = nastaveni.pohled % POHLEDY.length;
 const kvalita = vytvorKvalitu({ efekty, slabe, volba: nastaveni.kvalita, minule: nastaveni.autoStupen, priZmene: () => rozmer(), priSnizeni: (i) => zmen('autoStupen', i) });
 const rozmer = () => { r.setPixelRatio(kvalita.hustota); r.setSize(innerWidth, innerHeight, false); kamera.k.aspect = innerWidth / innerHeight; kamera.k.updateProjectionMatrix(); };
@@ -123,6 +124,7 @@ function udalosti() {
       if (u.typ === 'stupen') { zvuk.stupen(u.stupen); if (u.stupen === 3) hud.stupen(3); }
       if (u.typ === 'turbo') { zvuk.turbo(u.stupen); kamera.kopnout(0.45 + 0.25 * u.stupen); if (u.stupen === 2 && u.zdroj === 'drift') hud.stupen(2); }
       if (u.typ === 'nitro') { zvuk.nitro(); hud.nitro(); }
+      if (u.typ === 'vak') { zvuk.vak(); hud.hlaska(t('vak'), 'var(--vzduch)'); kamera.kopnout(0.6); }
       if (u.typ === 'naraz' || u.typ === 'tuk') { zvuk.naraz(u.sila); kamera.strcit(Math.min(0.8, u.sila / 26)); }
       if (u.typ === 'dopad') { zvuk.dopad(); kamera.strcit(0.4); }
     }
@@ -154,8 +156,9 @@ function krok(dt) {
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, videt); objekty.krok(zavod.objekty, cas, ddt);
   if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
+  vak.krok(vja, ddt, stav === 'zavod' && !ja.cil, kamera.klid);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
-  cary.style.setProperty('--rych', stav === 'zavod' ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 ? 1 : 0.45)).toFixed(2) : 0);
+  cary.style.setProperty('--rych', stav === 'zavod' ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
   r.render(scena, kamera.k);
 }
 /** V menu posune obraz tak, aby auto nebylo schované za textem. */

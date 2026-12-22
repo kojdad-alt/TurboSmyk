@@ -27,5 +27,6 @@ export default {
   auto_blecha: 'Blecha', popisAuta_blecha: 'Lehká bugina. Vystřelí z každé zatáčky.', auto_medojed: 'Medojed', popisAuta_medojed: 'Dlouhý čumák, ještě delší smyky.',
   auto_britva: 'Břitva', popisAuta_britva: 'Nejrychlejší klín na rovince. Trávu nesnáší.', auto_bochnik: 'Bochník', popisAuta_bochnik: 'Veze čerstvé pečivo. Turbo nabíjí jako nikdo.',
   predchozi: 'Předchozí', dalsi: 'Další',
+  vak: 'VZDUCHOVÝ VAK!',
   trat: 'Trať', bezRekordu: 'bez rekordu', desetinna: ',',
 };

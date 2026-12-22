@@ -27,5 +27,6 @@ export default {
   auto_blecha: 'Flea', popisAuta_blecha: 'Featherweight buggy. Leaps out of every corner.', auto_medojed: 'Ratel', popisAuta_medojed: 'Long nose, even longer slides.',
   auto_britva: 'Razor', popisAuta_britva: 'The fastest wedge on a straight. Hates grass.', auto_bochnik: 'Loaf', popisAuta_bochnik: 'Fresh bread delivery. Charges turbo like nobody else.',
   predchozi: 'Previous', dalsi: 'Next',
+  vak: 'SLIPSTREAM!',
   trat: 'Track', bezRekordu: 'no record', desetinna: '.',
 };
