@@ -5,13 +5,13 @@ import { TRATE } from '../data/trate.js';
 import { auto } from '../data/auta.js';
 import { BARVY_AUT } from '../kresleni/barvy.js';
 import { postavPodium } from '../kresleni/podium.js';
-import { vytvorUvod, zavodZ, panelSampionatu, tlacitkoZahodit, pasZavodu, vysledkyZavodu, poradiSampionatu, konecSampionatu } from '../ui/sampionat.js';
+import { zavodZ, panelSampionatu, tlacitkoZahodit, pasZavodu, vysledkyZavodu, poradiSampionatu, konecSampionatu } from '../ui/sampionat.js';
 import { medaile } from '../ui/medaile.js';
 import { t } from '../texty.js';
 
 /** @param h společné věci z main.js, navíc {nastaveni, zavodit(), podium(), konfety(misto)} */
 export function vytvorSampionat(h) {
-  const id = TRATE.map((x) => x.id), uvod = vytvorUvod(h.hud.koren);
+  const id = TRATE.map((x) => x.id);
   let s = h.nacti('sampionat', null), zavod = null, podium = null, konfety = 0, ptaSe = false;
   if (!platny(s, id)) s = null;
   // dokud se nedojel první závod, není co ztratit a obtížnost jde ještě změnit
@@ -55,7 +55,7 @@ export function vytvorSampionat(h) {
       if (!bezi()) { s = novySampionat({ trate: id, souperi: novi.map((j) => ({ ...j, typ: j.typ.id })), obtiznost: h.nastaveni.obtiznost, seminko: (Math.random() * 1e6) | 0 }); }
       return rost(s).map((j) => ({ ...j, typ: auto(j.typ), barva: barva(j) }));
     },
-    start(z) { zavod = z; ptaSe = false; z.popisek = zavodZ(kolikaty(), s.trate.length); uvod(zavodZ(kolikaty(), s.trate.length), jmenoTrati(z.trat.id)); },
+    start(z) { zavod = z; ptaSe = false; z.popisek = zavodZ(kolikaty(), s.trate.length); },
     vysledky: zapis,
     akce: (co) => AKCE[co]?.(),
     /** Na stupních vítězů vede kameru režim; vrátí místo, kam má svítit slunce se stínem. */

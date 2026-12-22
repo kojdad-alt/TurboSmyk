@@ -147,8 +147,6 @@ body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
 .vyberAuta p { width: min(400px, 30vw); padding: .3em 0 .5em; background: linear-gradient(90deg, transparent, rgba(20,22,29,.62) 18% 82%, transparent); } .vyberAuta b { display: block; font-size: clamp(24px, 5vmin, 38px); font-style: italic; line-height: 1.05; letter-spacing: -.02em; } .vyberAuta small { font-size: clamp(13px, 2.2vmin, 16px); }
 .vyberAuta .cudl { background: rgba(20,22,29,.62); padding-inline: 1em; } .vyberAuta .cudl:hover, body.klavesami .vyberAuta .cudl:focus { background: rgba(20,22,29,.9); }
 
-.uvod { left: 0; right: 0; top: 43%; text-align: center; font-style: italic; opacity: 0; } .uvod.ukaz { animation: uvod 3.4s ease-out forwards; }
-.uvod b { display: block; font-size: clamp(16px, 2.8vmin, 24px); font-weight: 600; } .uvod span { font-size: clamp(30px, 6.4vmin, 60px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
 .pohar p { font-size: 15.5px; color: #dfe5ee; } .pohar p b { color: #fff; font-size: 1.15em; }
 .pohar ol { list-style: none; padding: 0; margin: 8px 0 0; width: 300px; }
 .pohar li { display: flex; gap: 10px; padding: 5px 12px; background: rgba(255,255,255,.09); margin-bottom: 3px; font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -163,7 +161,6 @@ div.karta:hover { transform: skewX(-6deg); }
 .tab.posun tr { animation: posun .7s .35s cubic-bezier(.5,0,.2,1) backwards; }
 .obrazovka.podium { justify-content: space-between; background: linear-gradient(180deg, rgba(20,22,29,.72), transparent 34%, transparent 72%, rgba(20,22,29,.72)); }
 
-@keyframes uvod { 0% { opacity: 0; transform: translateX(-50px); } 12%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(50px); } }
 @keyframes posun { 0% { transform: translateY(calc(var(--od, 0) * 100%)); } }
 @keyframes medaile { 0% { opacity: 0; transform: scale(2.4) rotate(-24deg); } }
 @keyframes skok { 40% { transform: scale(1.35); } }

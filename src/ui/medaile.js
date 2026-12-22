@@ -1,5 +1,7 @@
 // Medaile kreslená jako low-poly mince na stužce. 1 = bronz, 2 = stříbro, 3 = zlato, 0 = prázdné místo.
 const KOV = { 1: ['#f3b587', '#c97a42', '#8d4a1f'], 2: ['#ffffff', '#c3ccd8', '#838e9e'], 3: ['#ffe88a', '#ffc21a', '#c07c00'] };
+/** Sytější odstíny pro průsvitného ducha ve scéně. */
+export const KOV_DUCHA = ['#fff', '#d9691e', '#a9bdd6', '#ffb300'];
 export const BARVA_MEDAILE = ['#fff', '#e79a62', '#dfe6ef', 'var(--zluta)'];
 
 const roh = (r, i, n = 8, od = Math.PI / 8) => `${(24 + r * Math.sin(od + (i * 2 * Math.PI) / n)).toFixed(1)},${(36 - r * Math.cos(od + (i * 2 * Math.PI) / n)).toFixed(1)}`;

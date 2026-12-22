@@ -16,7 +16,7 @@ export default {
   tip: 'Hold the drift through a corner until the sparks change colour. Blue, orange, purple: the longer, the bigger the turbo.', zvuk: 'Sound', trat_slunecna: 'Sunny Loop', trat_mesto: 'Neon Night', nacitam: 'Starting engines…',
   preskocit: 'Skip: any key or tap', kol1: 'lap', kol2: 'laps', kol5: 'laps', jezdcu: 'drivers',
   rezim_zavod: 'Race', rezim_cas: 'Time trial', popis_zavod: 'Five rivals, one finish line. Get there first.', popis_cas: 'The track is all yours. Set your fastest lap, then race your own ghost.', jed_zavod: 'Race', jed_cas: 'Hit the track',
-  medaile1: 'Bronze', medaile2: 'Silver', medaile3: 'Gold', medaileZa: 'Medals for your best lap', tvojeKolo: 'Your best lap', mamZlato: 'Gold is yours', prvniCas: 'First time on the board. Next time you race your ghost.', novyRekord: 'New record!',
+  medaile1: 'Bronze', medaile2: 'Silver', medaile3: 'Gold', medaileZa: 'Medals for your best lap', tvojeKolo: 'Your best lap', mamZlato: 'Gold is yours', dozen1: 'Chase bronze', dozen2: 'Chase silver', dozen3: 'Chase gold', dozenSebe: 'Chase yourself', prvniCas: 'First time on the board. Next time you race your ghost.', novyRekord: 'New record!',
   chybi1: 'To bronze', chybi2: 'To silver', chybi3: 'To gold', vsechnyMedaile: 'You have gold. Now only you are left to beat.',
   misto: 'P{}',
   rezim_sampionat: 'Championship', popis_sampionat: 'Every track in a row, the same rivals, points for each finish. Come back to it any time.', jed_sampionat: 'Start championship', zacitSampionat: 'Start championship', zavodZ: 'Race {n} of {z}', zavodyPoharu: 'Championship races',
