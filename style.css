@@ -148,6 +148,7 @@ body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
 .naCas .dalsi { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: clamp(17px, 2.8vmin, 23px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .naCas .medaile { width: 1.35em; height: 1.6em; }
 
+body.dotykovy .hud[data-rezim="cas"] .mapa { top: calc(96px + var(--hore)); }
 .casHlava { display: flex; align-items: center; gap: 26px; text-align: left; }
 .casHlava .velka { width: clamp(76px, 17vmin, 132px); height: auto; animation: medaile .7s cubic-bezier(.2,1.5,.4,1) backwards; }
 .casHlava h2 { font-variant-numeric: tabular-nums; }
