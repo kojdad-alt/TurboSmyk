@@ -57,6 +57,7 @@ export function vytvorSampionat(h) {
     },
     start(z) { zavod = z; ptaSe = false; z.popisek = zavodZ(kolikaty(), s.trate.length); },
     vysledky: zapis,
+    odmena: () => (hotovo(s) ? { pohar: poradi().find((r) => r.hrac).poradi } : {}),
     akce: (co) => AKCE[co]?.(),
     /** Na stupních vítězů vede kameru režim; vrátí místo, kam má svítit slunce se stínem. */
     oko(k, cas) {

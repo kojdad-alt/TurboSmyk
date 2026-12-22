@@ -73,6 +73,9 @@ export function vytvorGaraz3d(r) {
 
   const klid = { x: 0, y: VYSKA, z: 0, smer: 0.6, pohyb: 0, rychlost: 0, zataceniTed: 0, drift: 0, smyk: 0, turbo: 0, turboSila: 0, nitroJede: false, mimo: false, veVzduchu: 0, misto: null };
   let odSmer = 0, model = null, odchozi = null, cas = 0, tah = 0, vlastni = 0, nastup = 1, strana = 0, W = 1, H = 1;
+  // konfety po koupi: pevný počet papírků, po dopadu zmizí
+  const papirky = Array.from({ length: 90 }, () => ({ x: 0, y: -9, z: 0, vx: 0, vy: 0, vz: 0, r: 0 })), konfety = new T.InstancedMesh(new T.BoxGeometry(0.16, 0.1, 0.02), new T.MeshBasicMaterial(), 90), op = new T.Object3D();
+  { const c = new T.Color(); papirky.forEach((_, i) => konfety.setColorAt(i, c.set([0xff3b30, 0xffc400, 0x22c55e, 0x1e90ff, 0xf2f4f7][i % 5]))); } konfety.visible = false; konfety.frustumCulled = false; scena.add(konfety);
   const nahled = new T.Scene(); nahled.background = new T.Color(0x3c4a63);
   { const s = hlavni.clone(); s.castShadow = false; const d = new T.DirectionalLight(0xbfe2ff, 0.8); d.position.set(-4, 3, -5); nahled.add(s, d, new T.HemisphereLight(0xdcebff, 0x7a6d5e, 1.7)); }
 
@@ -85,6 +88,7 @@ export function vytvorGaraz3d(r) {
       model = postavAuto(v.barva, v); scena.add(model.koren); odSmer = klid.smer; strana = smer; nastup = smer ? 0 : 1; if (!smer) klid.smer = CELEM; tah = 0;
     },
     vzhled(v) { model.barva(v.barva); model.kola(v.kola); model.pruhy(v.pruhy); },
+    oslava() { model.skok(); konfety.visible = true; for (const p of papirky) { const u = Math.random() * 6.28, s = 1 + Math.random() * 3; Object.assign(p, { x: Math.sin(u) * 0.6, y: 1.6, z: Math.cos(u) * 0.6, vx: Math.sin(u) * s, vy: 5 + Math.random() * 4.5, vz: Math.cos(u) * s, r: Math.random() * 6 }); } },
     /** Otáčení prstem, myší nebo pravou páčkou. */
     toc(o) { klid.smer = uhel(klid.smer + o); tah = o; vlastni = 2.5; },
     /** Nakreslí auto do rohu plátna a překopíruje ho do náhledové karty. Musí proběhnout v jednom kuse, než se kreslí snímek. */
@@ -106,6 +110,11 @@ export function vytvorGaraz3d(r) {
       klid.x = strana * (1 - u) * 13; klid.rychlost = nastup < 1 ? 16 * (1 - u) : 0; model.krok(klid, nastup < 1 && nastup > 0.5, dt, cas);
       if (odchozi) { odchozi.krok({ ...klid, x: -strana * u * 15, smer: uhel(odSmer + uhel(jizda - odSmer) * hladce(0, 0.4, nastup)) }, false, dt, cas); if (nastup >= 1) { scena.remove(odchozi.koren); odchozi.zahod(); odchozi = null; } }
       klid.x = 0; klid.rychlost = 0;
+      if (konfety.visible) {
+        let zije = false;
+        papirky.forEach((p, i) => { p.vy = Math.max(-2.2, p.vy - 9 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - dt; p.vz *= 1 - dt; if (p.y > 0) zije = true; op.position.set(p.x, p.y, p.z); op.rotation.set(p.r + cas * 5, p.r * 2 + cas * 3, 0); op.updateMatrix(); konfety.setMatrixAt(i, op.matrix); });
+        konfety.instanceMatrix.needsUpdate = true; konfety.visible = zije;
+      }
       W = innerWidth; H = innerHeight; const v = volno ?? { x: 0, y: 0, w: W, h: H };
       kamera.aspect = W / H; kamera.fov = 33; const dal = Math.max(8.4 * H / v.h * 0.62, 6.3 * H / v.w * 1.5, 8.6); kamera.position.set(Math.sin(cas * 0.13) * 0.35, 0.95 + dal * 0.17, dal); kamera.lookAt(0, 0.95, 0);
       kamera.setViewOffset(W, H, W / 2 - (v.x + v.w / 2), H / 2 - (v.y + v.h / 2), W, H); kamera.updateProjectionMatrix();

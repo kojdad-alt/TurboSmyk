@@ -6,6 +6,7 @@ import { uhel, michej } from './jadro/matika.js';
 import { TRATE } from './data/trate.js';
 import { AUTA, auto } from './data/auta.js';
 import { vytvorGaraz } from './garaz.js';
+import { vytvorKasu } from './kasa.js';
 import { SOUPERI } from './data/souperi.js';
 import { postavKrajinu } from './kresleni/krajina.js';
 import { postavAuto } from './kresleni/auto3d.js';
@@ -72,7 +73,7 @@ function rosta(jenHrac) {
   const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { ...s, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
   const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { ...garaz.vzhled(), jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto) }];
   zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd });
-  ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat);
+  ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat); kasa.start();
   modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { ...j, typ: j.typ.id, cislo: j.hrac ? 1 : (j.cislo ?? i) + 2 }); scena.add(m.koren); return m; });
   kvalita.auta(modely);
   stare = zavod.jezdci.map((j) => ({ ...j.auto })); zbytek = 0; poCili = 0; ukazano = false; kamera.reset();
@@ -104,13 +105,13 @@ const akce = {
 const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
 /** V menu se mění trať: přes obraz přejede pruh a auto se pak objeví na novém startu. */
 function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); }); }
-function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); }
+function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); kasa.doMenu(ui); }
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), vibrace = vytvorVibrace(ovl), volant = vytvorVolant(hud.dotyk, { bezCidla: () => { hud.hlaska(t('bezNaklonu')); nast.obnov(); } });
 const nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace, volant, dotykovy: ovl.dotykovy });
 propojNastaveni({ kamera, zvuk, kvalita });
 const otoceni = vytvorOtoceni(ui, { dotykovy: ovl.dotykovy, poNavratu: () => { if (stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); } });
 document.addEventListener('fullscreenchange', () => nast.obnov());
-const garaz = vytvorGaraz({ r, nastaveni, uloz, zvuk, obr }); Object.assign(akce, garaz.akce);
+const kasa = vytvorKasu({ nacti, uloz, zvuk, vybrane: nacti('nastaveni', {}).auto }), garaz = vytvorGaraz({ r, nastaveni, uloz, zvuk, obr, kasa }); Object.assign(akce, garaz.akce);
 const zpetDoMenu = akce.menu; akce.menu = () => (stav === 'garaz' ? prechod(() => { garaz.zavri(); zpetDoMenu(); }) : zpetDoMenu());
 ovl.pripojDotyk(hud.dotyk); ovl.pripojVolant(volant.zatac); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
@@ -153,7 +154,7 @@ function krok(dt) {
   if (stav === 'garaz') { zvuk.hudba.podleHry('menu', zavod, ja, ukazano); garaz.krok(dt); return; }
   if (stav === 'zavod' && !uvod.bezi) {
     vstup = ovl.cti(); zbytek = Math.min(zbytek + dt, 0.1);
-    while (zbytek >= DT) { stare = zavod.jezdci.map((j) => ({ x: j.auto.x, y: j.auto.y, z: j.auto.z, smer: j.auto.smer, pohyb: j.auto.pohyb })); krokZavodu(zavod, vstup); rezim.krokJadra?.(); udalosti(); zbytek -= DT; }
+    while (zbytek >= DT) { stare = zavod.jezdci.map((j) => ({ x: j.auto.x, y: j.auto.y, z: j.auto.z, smer: j.auto.smer, pohyb: j.auto.pohyb })); krokZavodu(zavod, vstup); rezim.krokJadra?.(); kasa.krok(ja); udalosti(); zbytek -= DT; }
     if (zavod.stav === 'cil') { poCili += dt; if (poCili > 2.6 && !ukazano) { ukazano = true; const z = zavod; if (TEST) dokonci(); else prechod(() => { if (z === zavod && stav === 'zavod') dokonci(); }); } }
   }
   const p = stav === 'zavod' ? zbytek / DT : 1;
@@ -188,6 +189,7 @@ function dokonci() {
   zvuk.ticho(); kamera.k.clearViewOffset(); hud.ukaz(false);
   obr.vlastni(rezim.vysledky(novy));
   obr.pridej(smyk.vysledek(ja, trat.id));
+  kasa.vyplat({ koren: ui, ja, trat, obtiznost: nastaveni.obtiznost, sam: rezim.sam, rekord: novy && !!stary, navic: rezim.odmena?.(), rozjete: rezim.jednou });
 }
 
 // Když počítač nestíhá, ubere kvalita (viz kvalita.js), nikdy ne rychlost hry.

@@ -26,6 +26,8 @@ export default {
   sampion: 'CHAMPION!', sampionVeta: 'The whole championship is yours with {b}', poharBere: '{kdo} wins, you scored {b}', novySampionat: 'New championship',
   bezWebgl: 'Your browser does not support 3D graphics (WebGL). Try Chrome, Edge or Firefox.',
   garaz: 'Garage', hotovo: 'Done', kola: 'Wheels', pruhy: 'Stripes', vl_rychlost: 'Top speed', vl_zrychleni: 'Acceleration', vl_ovladani: 'Handling', vl_drift: 'Drift power', vl_teren: 'Off-road',
+  minci: 'coins', vydelek: 'Earnings', za_misto: 'Position: {n}', za_kola: 'Laps driven: {n}', za_drift: 'Drift', za_cista: 'Clean laps: {n}', za_rekord: 'Fastest lap', za_prvniVyhra: 'First win', za_pohar: 'Championship: {n}',
+  chybiNa: '{auto}: {n} to go', masNa: 'You can afford {auto}!', doGaraze: 'To the garage', koupit: 'Buy', chybi: 'Need',
   auto_cvrcek: 'Cricket', popisAuta_cvrcek: 'A friendly hatchback. Forgives almost anything.', auto_srnec: 'Roebuck', popisAuta_srnec: 'Rally special. Grass is just a shortcut.',
   auto_blecha: 'Flea', popisAuta_blecha: 'Featherweight buggy. Leaps out of every corner.', auto_medojed: 'Ratel', popisAuta_medojed: 'Long nose, even longer slides.',
   auto_britva: 'Razor', popisAuta_britva: 'The fastest wedge on a straight. Hates grass.', auto_bochnik: 'Loaf', popisAuta_bochnik: 'Fresh bread delivery. Charges turbo like nobody else.',

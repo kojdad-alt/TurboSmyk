@@ -5,6 +5,7 @@ import { BARVY_AUT } from '../kresleni/barvy.js';
 import { RAFKY, DRUHY_KOL } from '../kresleni/kolo3d.js';
 import { DRUHY_PRUHU, kontrast } from '../kresleni/auto3d.js';
 import { ozivKarty } from './vyberTrati.js';
+import { MINCE, stavMinci } from './mince.js';
 
 const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 const VLASTNOSTI = ['rychlost', 'zrychleni', 'ovladani', 'drift', 'teren'];
@@ -23,14 +24,14 @@ const ikonaPruhu = (id) => `<svg viewBox="4 0 36 44" aria-hidden="true"><rect x=
 export function vytvorObrazovkuGaraze(obr, h) {
   const volba = (akce, hodnota, obsah, popis, trida = 'vzorek') => `<button class="${trida}" data-akce="${akce}" data-hodnota="${hodnota}" aria-label="${popis}">${obsah}</button>`;
   const o = obr.ukaz(`<section class="obrazovka garaz">
-    <header class="gHlava"><button class="cudl" data-akce="menu" data-zpet><span>◀ ${t('menu')}</span></button><h2>${t('garaz')}</h2></header>
+    <header class="gHlava"><button class="cudl" data-akce="menu" data-zpet><span>◀ ${t('menu')}</span></button><h2>${t('garaz')}</h2></header><div class="gMince" role="status"></div>
     <div class="gAuto"><h3></h3><p></p><dl>${VLASTNOSTI.map((v) => `<dt>${t('vl_' + v)}</dt><dd data-vl="${v}"><i></i></dd>`).join('')}</dl></div>
     <div class="gVzhled">
       <div class="gRada barvy" role="group" aria-label="${t('barva')}"><span>${t('barva')}</span>${BARVY_AUT.map((b, i) => `<button class="barva" data-akce="barva" data-hodnota="${i}" style="--b:${css(b)}" aria-label="${t('barva')} ${i + 1}"></button>`).join('')}</div>
       <div class="gRada" role="group" aria-label="${t('kola')}"><span>${t('kola')}</span>${DRUHY_KOL.map((k, i) => volba('kola', k, ikonaKola(k), `${t('kola')} ${i + 1}`)).join('')}</div>
       <div class="gRada" role="group" aria-label="${t('pruhy')}"><span>${t('pruhy')}</span>${DRUHY_PRUHU.map((k, i) => volba('pruhy', k, ikonaPruhu(k), `${t('pruhy')} ${i + 1}`)).join('')}</div>
     </div>
-    <div class="gDole"><div class="pas" role="group" aria-label="${t('garaz')}" data-skupina>${AUTA.map((a) => `<button class="karta gKarta" data-akce="autoGaraz" data-hodnota="${a.id}"><canvas width="264" height="150"></canvas><b>${t('auto_' + a.id)}</b></button>`).join('')}</div><button class="cudl hlavni" data-akce="menu"><span>${t('hotovo')}</span></button></div>
+    <div class="gDole"><div class="pas" role="group" aria-label="${t('garaz')}" data-skupina>${AUTA.map((a) => `<button class="karta gKarta" data-akce="autoGaraz" data-hodnota="${a.id}"><canvas width="264" height="150"></canvas><small class="cena"></small><b>${t('auto_' + a.id)}</b></button>`).join('')}</div><button class="cudl hlavni" data-akce="menu"><span></span></button></div>
   </section>`);
   const q = (s) => o.querySelector(s), oznac = (akce, v) => o.querySelectorAll(`[data-akce="${akce}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(v))));
   let tah = null;
@@ -39,8 +40,13 @@ export function vytvorObrazovkuGaraze(obr, h) {
   for (const u of ['pointerup', 'pointercancel']) o.addEventListener(u, () => { tah = null; });
 
   return {
-    /** Přepíše jméno, vlastnosti a vybrané vzorky podle auta `id`. */
-    obnov(id, s) {
+    /** Přepíše jméno, vlastnosti, vybrané vzorky a hlavní tlačítko podle auta `id`. @param k {{mince:number, ma:(id:string) => boolean}} */
+    obnov(id, s, k) {
+      const chybi = auto(id).cena - k.mince, b = q('.gDole .hlavni'), zamceno = !k.ma(id);
+      o.classList.toggle('zamceno', zamceno); q('.gMince').innerHTML = stavMinci(k.mince);
+      b.dataset.akce = zamceno ? 'koupit' : 'menu'; b.classList.toggle('koupit', zamceno && chybi <= 0); b.classList.toggle('chybi', zamceno && chybi > 0);
+      b.firstElementChild.innerHTML = !zamceno ? t('hotovo') : chybi <= 0 ? `${t('koupit')}${MINCE}${auto(id).cena}` : `${t('chybi')}${MINCE}${chybi}`;
+      for (const a of AUTA) { const e = q(`.gKarta[data-hodnota="${a.id}"]`), m = k.ma(a.id); e.classList.toggle('zamcene', !m); e.classList.toggle('dostupne', !m && a.cena <= k.mince); e.querySelector('.cena').innerHTML = m ? '' : `${MINCE}${a.cena}`; }
       const v = vlastnosti(auto(id)); q('h3').textContent = t('auto_' + id); q('.gAuto p').textContent = t('popisAuta_' + id);
       for (const k of VLASTNOSTI) q(`[data-vl="${k}"] i`).style.setProperty('--v', v[k].toFixed(3));
       const lak = BARVY_AUT[s.barva]; o.style.setProperty('--lak', css(lak)); o.style.setProperty('--pruh', css(kontrast(lak)));
@@ -54,6 +60,8 @@ export function vytvorObrazovkuGaraze(obr, h) {
       const a = q('.gAuto').getBoundingClientRect(), b = q('.gVzhled').getBoundingClientRect(), d = q('.gDole').getBoundingClientRect(), H = q('.gHlava').getBoundingClientRect();
       return innerWidth > innerHeight ? { x: a.right, y: 0, w: b.left - a.right, h: d.top } : { x: 0, y: a.bottom, w: innerWidth, h: b.top - a.bottom, H };
     },
+    /** Na auto nejsou mince: tlačítko zavrtí hlavou. */
+    zatres() { const b = q('.gDole .hlavni'); b.classList.remove('ne'); void b.offsetWidth; b.classList.add('ne'); },
     zavri() { tah = null; },
   };
 }

@@ -70,6 +70,8 @@ export function vytvorZvuk() {
     kolo: () => { [660, 880].forEach((f, i) => ton(f, 0.16, { typ: 'triangle', hl: 0.24, za: i * 0.1 })); },
     posledni: () => { [660, 660, 990].forEach((f, i) => ton(f, 0.15, { hl: 0.16, za: i * 0.13 })); },
     cil: (vyhra) => { (vyhra ? [523, 659, 784, 1047, 784, 1047] : [440, 392, 349, 392]).forEach((f, i) => ton(f, 0.28, { typ: 'triangle', hl: 0.28, za: i * 0.13 })); },
+    mince: () => { ton(1568, 0.05, { typ: 'triangle', hl: 0.1 }); ton(2093, 0.12, { typ: 'triangle', hl: 0.12, za: 0.045 }); },
+    koupeno: () => { [523, 784, 1047, 1319].forEach((f, i) => ton(f, 0.24, { typ: 'triangle', hl: 0.26, za: i * 0.075 })); rana(0.45, 2600, 0.22); }, nejde: () => ton(196, 0.16, { typ: 'square', hl: 0.12, do: 147 }),
     klik: () => ton(520, 0.07, { typ: 'triangle', hl: 0.16, do: 720 }),
   };
 }

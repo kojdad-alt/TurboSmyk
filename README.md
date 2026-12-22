@@ -35,6 +35,8 @@ Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím d�
 | Břitva | klín s nejvyšší rychlostí a přilnavostí, turbo nabíjí pomalu |
 | Bochník | pekařská dodávka: těžká, ale turbo nabíjí jako nikdo |
 
+Za závody dostáváš mince: za umístění, za body za smyk, za čistá kola, za první výhru na trati, za medaile a za pohár. V garáži za ně koupíš další auta. Cvrček je zdarma. Žádné skutečné peníze ve hře nejsou.
+
 ## Pro vývojáře
 
 Hra nemá žádné sestavování, stačí složku pustit přes libovolný webový server.
@@ -44,6 +46,7 @@ Hra nemá žádné sestavování, stačí složku pustit přes libovolný webov�
 - `src/data/trate.js`: tratě jako seznam bodů. Nová trať je jen nový záznam.
 - `src/garaz.js`: garáž, vybrané auto a jeho vzhled.
 - `src/data/auta.js` a `modely.js`: jízdní vlastnosti a recept na vzhled každého auta. Po změně pusť `node nastroje/vyvazeni.mjs`.
+- `src/jadro/odmeny.js`: za co jsou mince. `node nastroje/postup.mjs` spočítá, kdy si nový hráč na které auto vydělá.
 - `npm test`: testy jádra, `node nastroje/trat.mjs`: přehled zatáček, `node nastroje/medaile.mjs`: přepočítá časy na medaile (po změně trati nebo fyziky).
 - `src/hudba.js` a `src/data/skladby.js`: hudba hraná syntetizérem, noty jsou text. `node nastroje/hudba.mjs snimky` ji vykreslí do WAV a změří.
 

@@ -26,6 +26,8 @@ export default {
   sampion: 'ŠAMPION!', sampionVeta: 'Celý šampionát je tvůj, máš {b}', poharBere: 'Vyhrává {kdo}, ty máš {b}', novySampionat: 'Nový šampionát',
   bezWebgl: 'Tvůj prohlížeč neumí 3D grafiku (WebGL). Zkus Chrome, Edge nebo Firefox.',
   garaz: 'Garáž', hotovo: 'Hotovo', kola: 'Kola', pruhy: 'Pruhy', vl_rychlost: 'Rychlost', vl_zrychleni: 'Zrychlení', vl_ovladani: 'Ovládání', vl_drift: 'Síla driftu', vl_teren: 'Terén',
+  minci: 'mincí', vydelek: 'Výdělek', za_misto: '{n}. místo', za_kola: 'Zajetá kola: {n}', za_drift: 'Smyk', za_cista: 'Čistá kola: {n}', za_rekord: 'Nejrychlejší kolo', za_prvniVyhra: 'První výhra', za_pohar: '{n}. místo v poháru',
+  chybiNa: '{auto}: chybí {n}', masNa: 'Máš na auto {auto}!', doGaraze: 'Do garáže', koupit: 'Koupit', chybi: 'Chybí',
   auto_cvrcek: 'Cvrček', popisAuta_cvrcek: 'Hodný hatchback. Odpustí skoro všechno.', auto_srnec: 'Srnec', popisAuta_srnec: 'Rallye speciál. Tráva je pro něj jen zkratka.',
   auto_blecha: 'Blecha', popisAuta_blecha: 'Lehká bugina. Vystřelí z každé zatáčky.', auto_medojed: 'Medojed', popisAuta_medojed: 'Dlouhý čumák, ještě delší smyky.',
   auto_britva: 'Břitva', popisAuta_britva: 'Nejrychlejší klín na rovince. Trávu nesnáší.', auto_bochnik: 'Bochník', popisAuta_bochnik: 'Veze čerstvé pečivo. Turbo nabíjí jako nikdo.',

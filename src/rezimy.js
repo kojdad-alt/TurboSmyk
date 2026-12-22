@@ -6,7 +6,7 @@
 //   vysledky   obrazovka po dojezdu {html, tlacitka}   menu   co ukázat v menu: panel, karty, rekord a značka na kartě
 //   souperi    vlastní soupeři místo náhodných     trat       vlastní trať místo té vybrané v menu
 //   oko        režim si vede kameru sám            akce       tlačítka s data-akce="vRezimu"; vrátí další obrazovku, nebo 'menu'
-//   jednou     po dojezdu už závod nejde zopakovat
+//   jednou     po dojezdu už závod nejde zopakovat                odmena    za co režim přidá mince navíc (viz jadro/odmeny.js)
 // Ve start() může režim nastavit zavod.popisek, ten se ukáže v úvodním průletu.
 import { vytvorZavod } from './rezimy/zavod.js';
 import { vytvorNaCas } from './rezimy/nacas.js';
