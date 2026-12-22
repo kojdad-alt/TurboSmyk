@@ -30,5 +30,13 @@ export const PROSTREDI = {
     cara: 0xffc02e, caraLed: 0x2468c8, prach: 0xf4f8ff, obrubnik: [0xd42f3c, 0xf6f8fc], svodidlo: [0xd42f3c, 0xf4f7fc],
     stromy: [], listi: [], kmen: 0, kamen: 0, kopcovitost: 118, mraky: 9, sit: 9, strecha: 0xd42f3c,
   },
+  pobrezi: {
+    obloha: ['#0f6fe0', '#4fb4ff', '#e2f6ff'], mlha: 0xcdeafa, mlhaOd: 260, mlhaDo: 900,
+    slunce: 0xfff3da, slunceSila: 3.2, slunceSmer: [0.55, 0.75, -0.25], nebe: 0xbfe4ff, zemOdraz: 0xc9b98a, okolni: 1.35,
+    zem: [0x7dbb4a, 0x70ae42, 0x8ac653], kopce: [0x5b9a45, 0x4f8d40, 0x86a758], krajnice: 0xf0d9a2, asfalt: [0x565c68, 0x5e6571],
+    cara: 0xffffff, obrubnik: [0x1482cf, 0xffffff], svodidlo: [0xffffff, 0x1aa6c9], strecha: 0xff7a3d,
+    stromy: ['palma', 'palma', 'listnac'], listi: [0x3fa34d, 0x55b04a, 0x2f8f52, 0x9cc044], kmen: 0xb08a5c, kamen: 0xc4b8a2, kopcovitost: 30, mraky: 14,
+    karta: 0x1fa9cf, porost: 380, porostOd: 1.1, most: { bok: 0xf6f3ea, pilir: 0xe9e4d6, deska: [0x646b78, 0x5d6470], tloustka: 1.3, roztec: 11, sila: 1.05, zabradli: 0xffffff },
+  },
 };
 export const BARVY_AUT = [0xff3b30, 0x1e90ff, 0xffc400, 0x22c55e, 0xb14bff, 0xff7a1a, 0x13c4c4, 0xf8f9fb];

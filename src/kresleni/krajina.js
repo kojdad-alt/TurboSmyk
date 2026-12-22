@@ -120,23 +120,40 @@ const valec = (r1, r2, h, x, y, z, rz = 0) => new T.CylinderGeometry(r1, r2, h, 
 const TVARY = {
   smrk: { listi: () => spoj([jeh(2.5, 3.6, 3.3), jeh(2, 3.2, 5.2), jeh(1.35, 2.8, 7)]), kmen: () => new T.CylinderGeometry(0.32, 0.42, 2, 6).translate(0, 0.9, 0) },
   listnac: { listi: () => spoj([new T.IcosahedronGeometry(2.3, 0).translate(0, 4.7, 0), new T.IcosahedronGeometry(1.6, 0).translate(1.3, 3.9, 0.5), new T.IcosahedronGeometry(1.5, 0).translate(-1.2, 4.1, -0.6)]), kmen: () => new T.CylinderGeometry(0.28, 0.45, 3.2, 6).translate(0, 1.5, 0) },
+  palma: {
+    oboustranne: true,   // list palmy je tenký a zespodu by jinak zmizel
+    listi: () => {
+      // list = dvě půlky ohnuté dolů kolem střední žilky
+      const p = [], rez = [[0, 0, 0.12], [1.5, 0.42, 0.62], [2.9, -0.35, 0.5], [3.9, -1.6, 0.04]];
+      for (let i = 0; i < 8; i++) {
+        const u = i * 0.785 + (i % 2) * 0.14, s = Math.sin(u), c = Math.cos(u), dy = i % 2 ? -0.35 : 0, B = ([r, y, w], st) => [1.1 + r * s + st * w * c, 7.45 + y + dy - Math.abs(st) * w * 0.45, r * c - st * w * s];
+        for (let j = 0; j < 3; j++) for (const st of [1, -1]) { const o = [B(rez[j], 0), B(rez[j], st), B(rez[j + 1], st), B(rez[j + 1], 0)]; for (const q of st > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) p.push(...o[q]); }
+      }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+    },
+    kmen: () => spoj([[0.3, 0.42, 0.06, 1.2, -0.06], [0.25, 0.32, 0.36, 3.75, -0.17], [0.2, 0.27, 0.87, 6.2, -0.25]].map(([a, b, x, y, rz]) => new T.CylinderGeometry(a, b, 2.7, 5, 1, true).rotateZ(rz).translate(x, y, 0))),
+  },
   kaktus: { listi: () => spoj([valec(0.42, 0.52, 5, 0, 2.4, 0), new T.IcosahedronGeometry(0.44, 0).translate(0, 4.95, 0), valec(0.27, 0.27, 1.3, 0.75, 2.3, 0, Math.PI / 2), valec(0.26, 0.3, 1.9, 1.35, 3.1, 0), valec(0.25, 0.25, 1.1, -0.65, 1.6, 0, Math.PI / 2), valec(0.23, 0.27, 1.4, -1.15, 2.2, 0)]) },
   ker: { listi: () => spoj([0, 1, 2, 3, 4, 5, 6].map((i) => jeh(0.2, 1.7, 0.75, 4).rotateX(0.75 + (i % 2) * 0.25).rotateY(i * 0.9))) },
 };
 
+/** Kde stojí tribuny: [metry od startu, strana]. */
+const TRIBUNY = [[28, 1], [62, 1], [24, -1]];
+
 function porost(trat, P, vyska, h, r) {
+  const tribuny = TRIBUNY.map(([s, st]) => trat.bod(s, st * (trat.bod(s).sirka / 2 + trat.okraj + 9)));
   const sk = new T.Group(), pocet = P.porost ?? 620, o = new T.Object3D(), c = new T.Color();
   const mista = P.stromy.map(() => []), kameny = [];
   for (let i = 0; i < pocet * 4 && mista.flat().length < pocet; i++) {
     const x = michej(h.x0 - 190, h.x1 + 190, r()), z = michej(h.z0 - 190, h.z1 + 190, r()), v = vyska(x, z);
-    if (v.d < 5.5) continue;
+    if (v.d < 5.5 || v.y < (P.porostOd ?? -Infinity) || tribuny.some((t) => (t.x - x) ** 2 + (t.z - z) ** 2 < 270)) continue;
     if (r() < 0.12) { kameny.push([x, v.y, z]); continue; }
     if (v.d < 30 && r() < 0.35) continue;
     mista[(r() * P.stromy.length) | 0].push([x, v.y, z]);
   }
   mista.forEach((m, t) => {
     const tv = TVARY[P.stromy[t]];
-    const L = new T.InstancedMesh(tv.listi(), mat(), m.length), K = tv.kmen && new T.InstancedMesh(tv.kmen(), mat({ color: P.kmen }), m.length);
+    const L = new T.InstancedMesh(tv.listi(), mat(tv.oboustranne ? { side: T.DoubleSide } : {}), m.length), K = tv.kmen && new T.InstancedMesh(tv.kmen(), mat({ color: P.kmen }), m.length);
     m.forEach(([x, y, z], i) => {
       const s = 0.75 + r() * 0.85;
       o.position.set(x, y - 0.2, z); o.rotation.set(0, r() * 6.28, 0); o.scale.set(s, s * (0.9 + r() * 0.35), s); o.updateMatrix();
@@ -192,7 +209,7 @@ function brana(trat, svitici) {
 /** Tribuny s diváky u startu; diváci skáčou (viz krok()). */
 function tribuny(trat, P, r) {
   const g = new T.Group(), sed = mat({ color: 0xdfe3ea }), stre = mat({ color: P.strecha ?? 0x1e90ff }), lidi = [], o = new T.Object3D(), c = new T.Color();
-  for (const [s, st] of [[28, 1], [62, 1], [24, -1]]) {
+  for (const [s, st] of TRIBUNY) {
     const m = trat.bod(s), bok = st * (m.sirka / 2 + trat.okraj + 8), p = trat.bod(s, bok), t = new T.Group();
     for (let k = 0; k < 5; k++) { const b = new T.Mesh(new T.BoxGeometry(26, 0.9 + k * 0.9, 1.7), sed); b.position.set(0, (0.9 + k * 0.9) / 2, k * 1.7); b.castShadow = b.receiveShadow = true; t.add(b); }
     const d = new T.Mesh(new T.BoxGeometry(27, 0.35, 10), stre); d.position.set(0, 9, 4.4); d.rotation.x = -0.12; d.castShadow = true; t.add(d);
