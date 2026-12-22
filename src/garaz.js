@@ -18,7 +18,7 @@ export function vytvorGaraz({ r, nastaveni, uloz, zvuk, obr, kasa }) {
   const styl = (id) => { const R = MODELY[id], s = S[id] ?? {}; return { barva: s.barva ?? R.barva, kola: DRUHY_KOL.includes(s.kola) ? s.kola : R.rafek, pruhy: DRUHY_PRUHU.includes(s.pruhy) ? s.pruhy : R.pruhy }; };
   const vzhled = (id = nastaveni.auto) => { const s = styl(id); return { typ: id, barva: BARVY_AUT[s.barva] ?? BARVY_AUT[0], kola: s.kola, pruhy: s.pruhy }; };
   const zapamatuj = () => { nastaveni.barva = styl(nastaveni.auto).barva; uloz('nastaveni', nastaveni); };
-  const obnov = () => okno?.obnov(videt, styl(videt), { mince: kasa.mince, ma: kasa.ma });
+  const obnov = () => okno?.obnov(videt, styl(videt), { mince: kasa.mince, ma: kasa.ma, jezdi: nastaveni.auto });
   const zmen = (co, hodnota) => { if (!kasa.ma(videt)) return; S[videt] = { ...styl(videt), [co]: hodnota }; zapamatuj(); sal?.vzhled(vzhled()); sal?.model.skok(); obnov(); okno?.nahledy([videt]); };
 
   function vyber(id) {
