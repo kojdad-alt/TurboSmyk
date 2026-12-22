@@ -6,13 +6,17 @@ import { VYZDOBA, TEREN } from './prostredi/index.js';
 import { Plochy, mat, hex, spoj } from './plochy.js';
 import { postavMosty } from './mosty.js';
 
-function obloha(P) {
+/** Přechod oblohy: [nahoře, uprostřed, u obzoru]. */
+export function prechodOblohy(barvy) {
   const c = document.createElement('canvas'); c.width = 2; c.height = 256;
   const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, P.obloha[0]); g.addColorStop(0.36, P.obloha[1]); g.addColorStop(0.52, P.obloha[2]); g.addColorStop(1, P.obloha[2]);
+  g.addColorStop(0, barvy[0]); g.addColorStop(0.36, barvy[1]); g.addColorStop(0.52, barvy[2]); g.addColorStop(1, barvy[2]);
   x.fillStyle = g; x.fillRect(0, 0, 2, 256);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-  const m = new T.Mesh(new T.SphereGeometry(900, 24, 16), new T.MeshBasicMaterial({ map: t, side: T.BackSide, fog: false, depthWrite: false }));
+  return t;
+}
+function obloha(P) {
+  const m = new T.Mesh(new T.SphereGeometry(900, 24, 16), new T.MeshBasicMaterial({ map: prechodOblohy(P.obloha), side: T.BackSide, fog: false, depthWrite: false }));
   m.renderOrder = -10; m.name = 'obloha';
   return m;
 }
@@ -109,7 +113,7 @@ function silnice(trat, P) {
     pl.ctyr(x(b0, d0), x(b0, d0 + 1.1), x(b0 + kr1, d0 + 1.1), x(b0 + kr1, d0), (r + k) % 2 ? cer : bil);
   }
   const s = pl.sit(mat({ vertexColors: true, roughness: 0.85 })), z = sv.sit(mat({ vertexColors: true, roughness: 0.6, side: T.DoubleSide }));
-  s.receiveShadow = true; z.castShadow = true;
+  s.receiveShadow = true; z.castShadow = true; s.name = 'silnice';
   if (!le.p.length) return [s, z];
   const l = le.sit(mat({ vertexColors: true })); l.receiveShadow = true;
   return [s, z, l];
@@ -178,6 +182,7 @@ function mraky(P, h, r) {
     const x = michej(h.x0 - 400, h.x1 + 400, r()), z = michej(h.z0 - 400, h.z1 + 400, r()), y = 95 + r() * 70, s = 9 + r() * 12;
     for (let j = 0; j < 5; j++) { o.position.set(x + (j - 2) * s * 0.8, y + r() * 4, z + (r() - 0.5) * s); o.scale.set(s * (1.15 - Math.abs(j - 2) * 0.25), s * 0.42, s * 0.7); o.rotation.y = r() * 6; o.updateMatrix(); m.setMatrixAt(i++, o.matrix); }
   }
+  m.name = 'mraky';
   return m;
 }
 

@@ -5,6 +5,7 @@ import { vytvorObjekty, krokObjekty } from './objekty.js';
 import { krokVaku } from './vak.js';
 import { novySmyk, krokSmyku } from './smykBody.js';
 import { omez } from './matika.js';
+import { MOKRO } from './pocasi.js';
 
 export const DT = 1 / 60;
 /** Letmý start: kolik metrů před čárou stojí auto v jízdě na čas, aby i první kolo začínalo v plné rychlosti. */
@@ -12,18 +13,18 @@ export const ROZJEZD = 120;
 export const NIC = Object.freeze({ plyn: 0, brzda: 0, zatac: 0, drift: false, nitro: false });
 
 /**
- * @param o {{trat, kol?:number, jezdci:{jmeno:string, typ?:object, barva?:number, hrac?:boolean, um?:number}[], seminko?:number, rozjezd?:number}} rozjezd: kolik metrů před čárou stojí první auto
+ * @param o {{trat, kol?:number, jezdci:{jmeno:string, typ?:object, barva?:number, hrac?:boolean, um?:number}[], seminko?:number, rozjezd?:number, pocasi?:'sucho'|'dest'}} rozjezd: kolik metrů před čárou stojí první auto
  */
 export function novyZavod(o) {
   const { trat } = o, seminko = o.seminko ?? 1;
   const jezdci = o.jezdci.map((j, i) => {
     const m = trat.bod(trat.delka - (o.rozjezd ?? 9) - Math.floor(i / 2) * 8 - (i % 2) * 3, o.jezdci.length > 1 ? (i % 2 ? -1 : 1) * 3.4 : 0);
     const auto = noveAuto(j.typ ?? ZAKLAD, m);
-    auto.misto = trat.najdi(m.x, m.z);
+    auto.misto = trat.najdi(m.x, m.z); if (o.pocasi === 'dest') auto.povrch = MOKRO;
     return { ...j, i, auto, kolo: 1, ujeto: auto.misto.s - trat.delka, nejDal: 0, casKola: 0, nejKolo: Infinity, kola: [], cil: 0, poradi: i + 1,
       protismer: 0, smykBody: novySmyk(), ridic: j.hrac ? null : novySouper(j.um ?? 0.7, seminko * 97 + i) };
   });
-  return { trat, kol: o.kol ?? 3, jezdci, objekty: vytvorObjekty(trat), stav: 'odpocet', odpocet: 3.6, cas: 0, udalosti: [], plynVOdpoctu: 0 };
+  return { trat, kol: o.kol ?? 3, pocasi: o.pocasi ?? 'sucho', jezdci, objekty: vytvorObjekty(trat), stav: 'odpocet', odpocet: 3.6, cas: 0, udalosti: [], plynVOdpoctu: 0 };
 }
 
 const hrac = (z) => z.jezdci.find((j) => j.hrac);

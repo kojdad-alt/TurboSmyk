@@ -21,6 +21,8 @@ import { vytvorHud } from './ui/hud.js';
 import { vytvorObrazovky } from './ui/obrazovky.js';
 import { vytvorOdstupy } from './ui/odstupy.js';
 import { vytvorUvod } from './uvod.js';
+import { vytvorPocasi } from './kresleni/pocasi.js';
+import { vyberPocasi } from './jadro/pocasi.js';
 import { vytvorSmyk } from './ui/smyk.js';
 import { vytvorPohyb } from './ui/pohyb.js';
 import { vytvorPrechod } from './ui/prechod.js';
@@ -58,6 +60,7 @@ const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) =>
 const idTrati = () => rezimy.vyber(nastaveni.rezim).trat?.() ?? nastaveni.trat;
 
 const TEST = new URLSearchParams(location.search).has('test'), uvod = vytvorUvod(ui, kamera);
+const pocasi = vytvorPocasi(scena, efekty, zvuk, slabe);
 const smyk = vytvorSmyk({ hud, zvuk, nacti, uloz });
 const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
 
@@ -72,7 +75,8 @@ function rosta(jenHrac) {
   const barvy = BARVY_AUT.filter((_, i) => i !== nastaveni.barva), sem = (Math.random() * 1e6) | 0;
   const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { ...s, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
   const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { ...garaz.vzhled(), jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto) }];
-  zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd });
+  zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd, pocasi: vyberPocasi(nastaveni.pocasi, trat.def.prsi && !jenHrac && !rezim.sam, sem) });
+  pocasi.nastav(svet, zavod.pocasi === 'dest');
   ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat); kasa.start();
   modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { ...j, typ: j.typ.id, cislo: j.hrac ? 1 : (j.cislo ?? i) + 2 }); scena.add(m.koren); return m; });
   kvalita.auta(modely);
@@ -173,6 +177,7 @@ function krok(dt) {
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, oko ? [] : videt); objekty.krok(zavod.objekty, cas, ddt);
   if (stav === 'zavod' && !ukazano) { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
+  pocasi.krok(cas, ddt, trat, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, videt, stav === 'zavod' && !uvod.bezi);
   if (stav === 'zavod') smyk.krok(zavod, ja, dt);
   vak.krok(vja, ddt, stav === 'zavod' && !ja.cil, kamera.klid);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);

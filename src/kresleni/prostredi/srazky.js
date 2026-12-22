@@ -11,10 +11,11 @@ function mista(n, krabice, r, opakuj) {
   return g;
 }
 
-export function vytvorDest({ pocet = 900, barva = 0x9fb0e8, sila = 0.3 } = {}) {
+/** @param denni ve dne by se světlé kapky na světlém nebi sečetly a zmizely, proto se kreslí přes obraz */
+export function vytvorDest({ pocet = 900, barva = 0x9fb0e8, sila = 0.3, denni = false } = {}) {
   const krabice = [46, 22, 46], g = mista(pocet, krabice, nahoda(5), 2);
   const m = new T.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    transparent: true, depthWrite: false, blending: denni ? T.NormalBlending : T.AdditiveBlending,
     uniforms: { uCas: { value: 0 }, uKrabice: { value: new T.Vector3(...krabice) }, uBarva: { value: new T.Color(barva) }, uSila: { value: sila }, uVitr: { value: new T.Vector3() } },
     vertexShader: `attribute vec2 konec; uniform float uCas; uniform vec3 uKrabice, uVitr; varying float vA; ${ZABAL}
       void main() { vec3 p = zabal(position + vec3(1.5, -26.0 - konec.y * 8.0, 0.7) * uCas); p += (vec3(-0.05, 0.75, -0.03) + uVitr) * konec.x;

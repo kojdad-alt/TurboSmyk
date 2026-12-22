@@ -9,6 +9,7 @@ export const VOLBY = {
   hlasHudba: { vychozi: 80, od: 0, do: 100 },
   kvalita: { vychozi: 'auto', z: ['auto', 'nizka', 'stredni', 'vysoka'] },
   autoStupen: { vychozi: 0, od: 0, do: 9 },   // kam až se minule snížila automatická kvalita
+  pocasi: { vychozi: 'nahodne', z: ['nahodne', 'sucho', 'dest'] },
   otresy: { vychozi: 1, z: [0, 0.5, 1] },
   rizeni: { vychozi: 'tlacitka', z: ['tlacitka', 'posuvnik', 'naklon'] },   // čím se zatáčí na dotyku
   vibrace: { vychozi: true, z: [true, false] },

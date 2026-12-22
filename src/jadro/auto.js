@@ -23,7 +23,7 @@ export function noveAuto(typ = ZAKLAD, misto = { x: 0, y: 0, z: 0, smer: 0 }) {
   return {
     typ, x: misto.x, y: misto.y ?? 0, z: misto.z, vy: 0, smer: misto.smer, pohyb: misto.smer, rychlost: 0,
     drift: 0, naboj: 0, stupen: 0, turbo: 0, turboSila: 0, nitro: 0.35, nitroJede: false, veVzduchu: 0, mimo: false,
-    smyk: 0, prilTed: typ.prilnavost, rotace: 0, vak: 0, vakTah: 0, naraz: 0, misto: null, zataceniTed: 0, udalosti: [],
+    smyk: 0, prilTed: typ.prilnavost, povrch: 1, rotace: 0, vak: 0, vakTah: 0, naraz: 0, misto: null, zataceniTed: 0, udalosti: [],
   };
 }
 
@@ -50,7 +50,7 @@ export function krokAuta(a, vstup, trat, dt) {
   const T = a.typ, m0 = a.misto ?? trat.najdi(a.x, a.z);
   const zem = a.veVzduchu < 0.08;
   a.zataceniTed += (vstup.zatac - a.zataceniTed) * tlum(vstup.zatac === 0 ? 14 : 10, dt);
-  const zat = a.zataceniTed, r = Math.abs(a.rychlost), povrch = m0.povrch ?? 1;
+  const zat = a.zataceniTed, r = Math.abs(a.rychlost), povrch = (m0.povrch ?? 1) * a.povrch;
 
   // --- drift: začne v zatáčení se stisknutým tlačítkem, směr se pak drží, zatáčením se jen utahuje nebo povoluje
   if (!a.drift && vstup.drift && zem && a.rychlost > 15 && Math.abs(vstup.zatac) > 0.25) {

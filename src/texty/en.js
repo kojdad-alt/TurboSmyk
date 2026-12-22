@@ -16,6 +16,7 @@ export default {
   rekord: 'Record', zadny: 'none yet', barva: 'Colour', obtiznost: 'Rivals', lehka: 'Chill', stredni: 'Racers', tezka: 'Legends',
   napovedaDotyk: 'Throttle is automatic. Steer on the left, drift and nitro on the right.',
   tip: 'Hold the drift through a corner until the sparks change colour. Blue, orange, purple: the longer, the bigger the turbo.', zvuk: 'Sound', trat_slunecna: 'Sunny Loop', trat_mesto: 'Neon Night', nacitam: 'Starting engines…',
+  stranka_hra: 'Game', nast_pocasi: 'Weather', pocasi_nahodne: 'Random', pocasi_sucho: 'Dry', pocasi_dest: 'Rain', pocasiPopis: 'Wet roads are slippery. Applies from the next race.', mokro: 'Rain, slippery road',
   preskocit: 'Skip: any key or tap', kol1: 'lap', kol2: 'laps', kol5: 'laps', jezdcu: 'drivers',
   rezim_zavod: 'Race', rezim_cas: 'Time trial', popis_zavod: 'Five rivals, one finish line. Get there first.', popis_cas: 'The track is all yours. Set your fastest lap, then race your own ghost.', jed_zavod: 'Race', jed_cas: 'Hit the track',
   medaile1: 'Bronze', medaile2: 'Silver', medaile3: 'Gold', medaileZa: 'Medals for your best lap', tvojeKolo: 'Your best lap', mamZlato: 'Gold is yours', dozen1: 'Chase bronze', dozen2: 'Chase silver', dozen3: 'Chase gold', dozenSebe: 'Chase yourself', prvniCas: 'First time on the board. Next time you race your ghost.', novyRekord: 'New record!',

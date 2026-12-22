@@ -1,10 +1,11 @@
 // Tratě. Bod = [x, z, výška, šířka]. Trať je uzavřená, start je v prvním bodě a jede se směrem k druhému.
 // objekty = šipky a kanystry (viz jadro/objekty.js), s = metry od startu, kladný bok = vlevo. Bez nich se rozmístí samy.
 // useky: zvláštní kusy trati od bodu do bodu (pořadí v seznamu, jde i zlomek): most = pod silnicí je volno, tunel = strop a stěny, kanon = skalní stěny, led = zamrzlé jezero.
+// prsi = na trati může být závod v dešti.
 //   `okraj` u úseku zúží krajnici, `povrch` je násobek přilnavosti (bez něj 1, tedy asfalt). skoky: můstek, jehož hrana je u bodu. ozdoby: co má prostředí postavit u bodu.
 export const TRATE = [
   {
-    id: 'slunecna', prostredi: 'louka', kol: 3, sirka: 16, okraj: 8,
+    id: 'slunecna', prostredi: 'louka', kol: 3, prsi: true, sirka: 16, okraj: 8,
     body: [
       [0, 0, 0, 18], [0, 66, 0, 18], [2, 134, 0], [40, 196, 1], [104, 208, 3], [158, 176, 5],
       [178, 118, 6], [218, 76, 6], [276, 74, 5], [318, 36, 3], [306, -22, 1], [252, -48, 2],
@@ -17,7 +18,7 @@ export const TRATE = [
     ],
   },
   {
-    id: 'mesto', prostredi: 'mesto', kol: 3, sirka: 16, okraj: 5, seminko: 7,
+    id: 'mesto', prostredi: 'mesto', kol: 3, prsi: true, sirka: 16, okraj: 5, seminko: 7,
     body: [
       [0, 0, 0, 18], [0, 60, 0, 18], [0, 120, 0], [0, 176, 0], [11, 205, 0], [40, 216, 0], [90, 216, 0], [138, 216, 0], [167, 205, 0], [178, 176, 0],
       [178, 134, 0.4], [167, 105, 2], [138, 94, 4.2], [84, 94, 7.6], [40, 94, 9], [0, 94, 9.2], [-46, 94, 9], [-96, 94, 6.8], [-146, 92, 3.2], [-177, 81, 1.2], [-188, 51, 0.1],
@@ -64,7 +65,7 @@ export const TRATE = [
   },
   {
     // po promenádě u pláže, zavěšeným mostem na ostrov s majákem, druhým mostem zpátky nad startovní rovinkou a vracečkou z kopce
-    id: 'pobrezi', prostredi: 'pobrezi', kol: 3, sirka: 16, okraj: 7, seminko: 5,
+    id: 'pobrezi', prostredi: 'pobrezi', kol: 3, prsi: true, sirka: 16, okraj: 7, seminko: 5,
     body: [
       [0, 0, 2, 18], [0, 66, 2, 18], [0, 132, 2, 18], [0, 196, 2], [14, 250, 2.4], [60, 290, 3.6],
       [122, 298, 5.4], [186, 288, 6.6], [246, 270, 6], [302, 238, 5], [332, 186, 4.6], [316, 134, 6],

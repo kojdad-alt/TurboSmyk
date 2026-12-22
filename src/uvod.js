@@ -49,7 +49,7 @@ export function vytvorUvod(koren, kamera) {
       trat = tr; plan = zabery(tr, zavod); cas = 0; bezi = true; pad = null;
       const kol = zavod.kol, n = zavod.jezdci.length;
       e.querySelector('h2').textContent = t('trat_' + tr.id);
-      e.querySelector('p').textContent = [zavod.popisek, `${kol} ${t(kol === 1 ? 'kol1' : kol < 5 ? 'kol2' : 'kol5')}`, n > 1 && `${n} ${t('jezdcu')}`].filter(Boolean).join(' · ');
+      e.querySelector('p').textContent = [zavod.popisek, `${kol} ${t(kol === 1 ? 'kol1' : kol < 5 ? 'kol2' : 'kol5')}`, n > 1 && `${n} ${t('jezdcu')}`, zavod.pocasi === 'dest' && t('mokro')].filter(Boolean).join(' · ');
       e.hidden = false; document.body.classList.add('vUvodu'); addEventListener('keydown', klavesa, true);
     },
     /** Posune záběr; vrací false, když úvod skončil. */

@@ -44,7 +44,7 @@ export function ridSoupere(o, a, trat, cas, tahoun = 1, okoli = null) {
     const k = (K(d - 5) + K(d + 3) + K(d + 11)) / 3, q = Math.abs(k);
     if (q > Math.abs(nej) * 1.05) { nej = k; kde = d; }
     if (d < v * 0.4 && q > Math.abs(brzy)) brzy = k;
-    if (q > 0.004) smi = Math.min(smi, Math.sqrt((toceni * michej(0.6, 1, V(d).povrch) * (1 / q + 1.2)) ** 2 + 2 * T.brzdy * m.povrch * 0.6 * Math.max(0, d - 5)));
+    if (q > 0.004) smi = Math.min(smi, Math.sqrt((toceni * michej(0.6, 1, V(d).povrch * a.povrch) * (1 / q + 1.2)) ** 2 + 2 * T.brzdy * m.povrch * a.povrch * 0.6 * Math.max(0, d - 5)));
   }
   // stopa: před zatáčkou ven, v ní dovnitř (kladná křivost = vlevo, kladný bok = vlevo)
   const pul = m.sirka / 2 - 2.6, sila = omez(Math.abs(nej) * 45, 0, 1);
