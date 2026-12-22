@@ -59,7 +59,8 @@ export function vytvorNocniAuta() {
   koren.add(kuzely, body.o, svetlo, svetlo.target);
   return {
     koren,
-    krok(auta, hrac) {
+    /** Bez aut (stupně vítězů) se z hráčových světlometů stane reflektor na scénu. */
+    krok(auta, stred, kamera) {
       let n = 0;
       for (const a of auta) {
         if (n >= MAX) break;
@@ -74,6 +75,8 @@ export function vytvorNocniAuta() {
         n++;
       }
       kuzely.count = n; kuzely.instanceMatrix.needsUpdate = true; body.hotovo(n * 4);
+      const hrac = auta.at(-1);
+      if (!hrac) { svetlo.position.copy(kamera.position); svetlo.position.y += 5; svetlo.target.position.set(stred.x, stred.y + 2, stred.z); return; }
       const s = Math.sin(hrac.smer), c = Math.cos(hrac.smer), sk = hrac.misto?.sklon ?? 0;
       svetlo.position.set(hrac.x + s * 1.6, hrac.y + 1.15, hrac.z + c * 1.6); svetlo.target.position.set(hrac.x + s * 24, hrac.y + 0.2 + sk * 22, hrac.z + c * 24);
     },

@@ -9,6 +9,7 @@ import { useky, most, tunel, oblouk, hranaSvodidel, tabuleZatacek } from './stav
 import { vytvorNocniAuta, zare, zareTextura } from './nocniAuta.js';
 
 const LAMPA = [1, 0.62, 0.3], LEVA = 0x1fd0ff, PRAVA = 0xff2f86, PRSTENCE = [0x2fd8ff, 0xff3d8f, 0x9a5bff];
+const STOJI = { pohyb: 0, rychlost: 0 };
 const rgb = (h) => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 
 export function postavMesto({ trat, P, hranice: h, Plochy, zem, silnice }) {
@@ -154,15 +155,16 @@ export function postavMesto({ trat, P, hranice: h, Plochy, zem, silnice }) {
   let minule = 0;
   return {
     koren,
-    krok(cas, hrac, kamera, vsechna) {
-      const dt = Math.min(0.1, Math.max(0, cas - minule)); minule = cas;
-      mokro.krok(cas, hrac.x + Math.sin(hrac.smer) * 22, hrac.z + Math.cos(hrac.smer) * 22, vsechna);
+    /** `stred` je auto hráče, ale v úvodu a na stupních vítězů jen místo, kam kouká kamera (bez směru a rychlosti). */
+    krok(cas, stred, kamera, vsechna) {
+      const dt = Math.min(0.1, Math.max(0, cas - minule)), jede = stred.pohyb !== undefined; minule = cas;
+      mokro.krok(cas, stred.x + (jede ? Math.sin(stred.smer) * 22 : 0), stred.z + (jede ? Math.cos(stred.smer) * 22 : 0), vsechna);
       let d1 = Infinity, d2 = Infinity, L = null;
-      for (const s of svetla) { if (s.sila < 2) continue; const d = Math.hypot(s.x - hrac.x, s.z - hrac.z, (s.y - hrac.y) * 0.3); if (d < d1) { d2 = d1; d1 = d; L = s; } else if (d < d2) d2 = d; }
+      for (const s of svetla) { if (s.sila < 2) continue; const d = Math.hypot(s.x - stred.x, s.z - stred.z, (s.y - stred.y) * 0.3); if (d < d1) { d2 = d1; d1 = d; L = s; } else if (d < d2) d2 = d; }
       if (L) { lampa.position.set(L.x, L.y - 0.6, L.z); lampa.color.setRGB(...L.barva); lampa.intensity = 95 * Math.min(1, ((d2 - d1) / (d1 + d2)) * 2.2); }
-      nocni.krok(vsechna, hrac); blikej(cas); nebe.position.copy(kamera.position);
+      nocni.krok(vsechna, stred, kamera); blikej(cas); nebe.position.copy(kamera.position);
       paprsky.forEach((p, i) => p.rotation.set(0.5 * Math.sin(cas * 0.13 + i * 2), 0, 0.55 * Math.cos(cas * 0.1 + i * 1.7)));
-      dest.krok(cas, dt, v[hrac.misto?.i ?? 0].usek === 'tunel', hrac);
+      dest.krok(cas, dt, jede && v[stred.misto?.i ?? 0].usek === 'tunel', jede ? stred : STOJI);
     },
     zahod() { mapa.textura.dispose(); tex.dispose(); },
   };
