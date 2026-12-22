@@ -8,7 +8,8 @@ const cr = (a, b, c, d, t) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 
 /**
- * @param {{id:string, body:number[][], sirka?:number, okraj?:number}} def  bod = [x, z, výška=0, šířka=def.sirka]
+ * @param {{id:string, body:number[][], sirka?:number, okraj?:number, useky?:{od:number, do:number, typ:string}[]}} def
+ *   bod = [x, z, výška=0, šířka=def.sirka]; úsek = zvláštní kus trati („most“, „tunel“…) od bodu do bodu, může být i zlomek
  */
 export function vytvorTrat(def) {
   const S = def.sirka ?? 15;
@@ -36,6 +37,11 @@ export function vytvorTrat(def) {
     const t = (cil - s[j]) / (s[j + 1] - s[j] || 1);
     const a = huste[j], b = huste[(j + 1) % huste.length];
     v.push({ x: michej(a[0], b[0], t), z: michej(a[1], b[1], t), y: michej(a[2], b[2], t), sirka: michej(a[3], b[3], t) });
+  }
+  for (const u of def.useky ?? []) {
+    // číslo bodu se převede na metry, aby úsek zůstal na místě i po doladění trati
+    const a = s[Math.round(u.od * 60)], b = s[Math.round(u.do * 60)];
+    for (let i = 0; i < pocet; i++) { const m = i * krok; if (a <= b ? m >= a && m <= b : m >= a || m <= b) v[i].usek = u.typ; }
   }
   const M = (i) => ((i % pocet) + pocet) % pocet;
   for (let i = 0; i < pocet; i++) {

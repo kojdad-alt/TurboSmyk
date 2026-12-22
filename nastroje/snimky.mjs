@@ -2,6 +2,7 @@
 // node nastroje/snimky.mjs <složka> [šířka] [výška] [--dotaz=...] [--nastaveni={...}] [--jen=menu,drift]
 //   → menu a několik okamžiků závodu, vypíše chyby z konzole. Celý závod trvá pár sekund, mezi snímky se nekreslí.
 //   --dotaz      přidá se do adresy (např. --dotaz=jazyk=en)
+//   --mista      místo celého závodu vyfotí jízdu kolem zadaných metrů trati (např. --mista=120,480,900), hodí se na ladění tratí
 //   --nastaveni  JSON, který se před startem uloží jako nastavení hráče (např. --nastaveni='{"trat":"slunecna","barva":2}')
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const koren = path.resolve(import.meta.dirname, '..'), volby = Object.fromEntries(process.argv.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split(/=(.*)/s))), [kam = 'snimky', w = 1280, h = 720] = process.argv.slice(2).filter((a) => !a.startsWith('--')), JEN = volby.jen?.split(',');
@@ -25,6 +26,11 @@ const hraj = (sek, vstup) => s.evaluate(async (sek, vstup) => {
 }, sek, vstup);
 await s.evaluate(() => { for (let i = 0; i < 40; i++) window.__smyk.krok(1 / 60); }); await foto('1-menu');
 await s.evaluate(() => window.__smyk.akce.zavodit()); await hraj(1.4); await foto('2-start');
+if (volby.mista) for (const m of volby.mista.split(',')) {
+  await s.evaluate((m) => { const { ja, trat } = window.__smyk, b = trat.bod(m - 32); Object.assign(ja.auto, { x: b.x, y: b.y, z: b.z, vy: 0, smer: b.smer, pohyb: b.smer, rychlost: 40, drift: 0, misto: trat.najdi(b.x, b.z, Math.round((((m - 32) + trat.delka) % trat.delka) / trat.krok)) }); }, +m);
+  await hraj(0.75); await s.screenshot({ path: path.join(kam, `misto-${m}.jpg`), type: 'jpeg', quality: 88 }); console.log(m, JSON.stringify(await s.evaluate(() => window.__smyk.r.info.render)));
+}
+if (volby.mista) { console.log(chyby.length ? chyby.join('\n') : 'konzole bez chyb'); await b.close(); srv.close(); process.exit(); }
 await hraj(4.5); await foto('3-rovinka');
 for (let i = 0, n = 4; i < 900 && n < 8; i++) { await hraj(1 / 20); if (await s.evaluate((n) => { const a = window.__smyk.ja.auto; return [a.drift && a.stupen >= 1, a.nitroJede && a.rychlost > 60, a.drift && a.stupen >= 2, a.turbo > 0.5 && a.turboSila >= 1][n - 4]; }, n)) { await foto(`${n}-` + ['drift', 'nitro', 'superdrift', 'turbo'][n - 4]); n++; await hraj(1.2); } }
 await hraj(5); await foto('8-jizda');

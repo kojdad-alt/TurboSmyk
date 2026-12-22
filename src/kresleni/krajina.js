@@ -2,6 +2,7 @@
 import * as T from '../../vendor/three.min.js';
 import { nahoda, hladce, michej, omez } from '../jadro/matika.js';
 import { PROSTREDI } from './barvy.js';
+import { VYZDOBA } from './prostredi/index.js';
 
 const hex = (h) => new T.Color(h);
 const mat = (o = {}) => new T.MeshStandardMaterial({ flatShading: true, roughness: 0.92, metalness: 0, ...o });
@@ -47,8 +48,9 @@ function vyskaZeme(trat, P, r) {
   // hrubá mřížka nejbližších vzorků, ať se nehledá přes celou trať pro každý bod
   const body = trat.vzorky.filter((_, i) => i % 4 === 0);
   return (x, z) => {
-    let d = Infinity, y = 0, s = 15;
-    for (const b of body) { const q = (b.x - x) ** 2 + (b.z - z) ** 2; if (q < d) { d = q; y = b.y; s = b.sirka; } }
+    let d = Infinity, y = 0, s = 15, dz = Infinity;
+    // most zem nezvedá, výšku určuje nejbližší silnice, která na zemi opravdu leží
+    for (const b of body) { const q = (b.x - x) ** 2 + (b.z - z) ** 2; if (q < d) { d = q; s = b.sirka; } if (q < dz && b.usek !== 'most') { dz = q; y = b.y; } }
     d = Math.sqrt(d) - s / 2 - trat.okraj;
     const kopec = Math.max(-2, (n(x, z) * 0.5 + 0.42) * P.kopcovitost);
     return { d, y: michej(y - 0.55, y * 0.4 + kopec, hladce(6, 90, d)) };
@@ -92,7 +94,7 @@ function silnice(trat, P) {
       kus(-0.45, -0.15, 0.045, 0.045, cara);
       if (krivy) kus(0, 1.15, 0.05, 0.13, Math.floor(i / 2) % 2 ? o1 : o2);
       kus(krivy ? 1.15 : 0, trat.okraj + 0.8, 0.02, -0.05, Math.floor(i / 6) % 2 ? kr : kr2);
-      kus(trat.okraj + 0.8, trat.okraj + 7, -0.05, -2.2, kr2);
+      if (p.usek !== 'most') kus(trat.okraj + 0.8, trat.okraj + 7, -0.05, -2.2, kr2);
       // svodidlo: přední stěna, vršek a zadní stěna
       const w1 = sp + trat.okraj, w2 = sq + trat.okraj, col = Math.floor(i / 3) % 2 ? s1 : s2, H = 0.95;
       const A = b(p, st * w1, 0), B = b(q, st * w2, 0), C = b(q, st * w2, H), D = b(p, st * w1, H), C2 = b(q, st * (w2 + 0.45), H), D2 = b(p, st * (w1 + 0.45), H), A2 = b(p, st * (w1 + 0.45), -0.4), B2 = b(q, st * (w2 + 0.45), -0.4);
@@ -173,7 +175,7 @@ function napis(text, sirka, vyska, pozadi, barva) {
   return new T.MeshStandardMaterial({ map: t, roughness: 0.7 });
 }
 
-function brana(trat) {
+function brana(trat, svitici) {
   const g = new T.Group(), v = trat.vzorky[0], pul = v.sirka / 2 + 2.6, sl = mat({ color: 0x20242c, roughness: 0.5 }), cer = mat({ color: 0xe5383b });
   for (const s of [1, -1]) {
     const p = new T.Mesh(new T.BoxGeometry(1, 9, 1), sl); p.position.set(s * pul, 4.5, 0);
@@ -181,6 +183,7 @@ function brana(trat) {
     g.add(p, k);
   }
   const n = napis('TURBOSMYK', pul * 2 + 1, 2.3, '#e5383b', '#ffffff');
+  if (svitici) { n.emissiveMap = n.map; n.emissive.set(0xffffff); n.emissiveIntensity = 0.75; }
   const t = new T.Mesh(new T.BoxGeometry(pul * 2 + 1, 2.3, 0.7), [sl, sl, sl, sl, n, n]); t.position.y = 8.3;
   g.add(t);
   g.traverse((o) => { o.castShadow = true; });
@@ -210,7 +213,11 @@ function tribuny(trat, vyska, r) {
 export function postavKrajinu(scena, trat) {
   const P = PROSTREDI[trat.def.prostredi] ?? PROSTREDI.louka, r = nahoda(trat.def.seminko ?? 42), h = hranice(trat), koren = new T.Group();
   const vyska = vyskaZeme(trat, P, r), neb = obloha(P), tr = tribuny(trat, vyska, r), mr = mraky(P, h, r);
-  koren.add(neb, zem(trat, P, vyska, h), ...silnice(trat, P), porost(trat, P, vyska, h, r), mr, brana(trat), tr);
+  const ze = zem(trat, P, vyska, h), [sil, svo] = silnice(trat, P);
+  koren.add(neb, ze, sil, svo, mr, brana(trat, P.noc), tr);
+  if (P.stromy.length) koren.add(porost(trat, P, vyska, h, r));
+  const vyzdoba = VYZDOBA[trat.def.prostredi]?.({ trat, P, vyska, hranice: h, r, Plochy, zem: ze, silnice: sil });
+  if (vyzdoba) koren.add(vyzdoba.koren);
   scena.fog = new T.Fog(P.mlha, P.mlhaOd, P.mlhaDo);
   const slunce = new T.DirectionalLight(P.slunce, P.slunceSila);
   slunce.castShadow = true;
@@ -223,12 +230,12 @@ export function postavKrajinu(scena, trat) {
   return {
     koren, prostredi: P, hranice: h,
     /** Světlo a obloha jedou s kamerou; střed stínu se přichytává na mřížku, ať se stíny netřepou. */
-    krok(cas, stred, kamera) {
+    krok(cas, stred, kamera, auta = []) {
       const k = 140 / 2048 * 4, x = Math.round(stred.x / k) * k, z = Math.round(stred.z / k) * k;
       slunce.target.position.set(x, stred.y, z); slunce.position.set(x + smer.x, stred.y + smer.y, z + smer.z);
       neb.position.copy(kamera.position); mr.position.x = Math.sin(cas * 0.01) * 60;
-      tr.userData.krok(cas);
+      tr.userData.krok(cas); vyzdoba?.krok(cas, stred, kamera, auta);
     },
-    zahod() { scena.remove(koren); koren.traverse((o) => { o.geometry?.dispose?.(); for (const m of [o.material].flat()) { m?.map?.dispose?.(); m?.dispose?.(); } }); },
+    zahod() { scena.remove(koren); vyzdoba?.zahod?.(); koren.traverse((o) => { o.geometry?.dispose?.(); for (const m of [o.material].flat()) { m?.map?.dispose?.(); m?.dispose?.(); } }); },
   };
 }
