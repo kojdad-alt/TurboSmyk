@@ -54,9 +54,9 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
     if (j.hrac && !j.cil) v = vstupHrace;
     else {
       j.ridic ??= novySouper(0.8, 5);
-      // guma: kdo je daleko před hráčem trochu ubere, kdo je daleko za ním přidá
+      // guma: kdo je daleko před hráčem ubere (slabší soupeř víc, ať má začátečník s kým závodit), kdo je daleko za ním přidá
       const naskok = h && !j.hrac ? j.ujeto - h.ujeto : 0;
-      const tahoun = omez(1 - naskok * 0.0007, 0.9, 1.07);
+      const u = j.um ?? 0.7, tahoun = omez(1 - naskok * (0.0012 - 0.0005 * u), 0.79 + 0.12 * u, 1.07);
       v = ridSoupere(j.ridic, j.auto, z.trat, z.cas, tahoun, okoli);
       if (j.cil) v = { ...v, plyn: Math.min(v.plyn, 0.45), nitro: false, drift: false };
     }

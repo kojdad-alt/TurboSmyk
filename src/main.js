@@ -8,6 +8,7 @@ import { AUTA, auto } from './data/auta.js';
 import { vytvorGaraz } from './garaz.js';
 import { vytvorKasu } from './kasa.js';
 import { SOUPERI } from './data/souperi.js';
+import { OBTIZNOSTI } from './data/obtiznosti.js';
 import { postavKrajinu } from './kresleni/krajina.js';
 import { postavAuto } from './kresleni/auto3d.js';
 import { postavObjekty } from './kresleni/objekty3d.js';
@@ -40,7 +41,6 @@ const ui = document.getElementById('ui'), platno = document.getElementById('plat
 const uloz = (k, v) => { try { localStorage.setItem('smyk.' + k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
 const nacti = (k, v) => { try { return JSON.parse(localStorage.getItem('smyk.' + k)) ?? v; } catch { return v; } };
 const nastaveni = nactiNastaveni({ auto: AUTA[0].id, barva: 0, obtiznost: 'stredni', trat: TRATE[0].id, pohled: 0, rezim: 'zavod' });
-const UM = { lehka: [0.4, 0.3, 0.22, 0.14, 0.06], stredni: [0.72, 0.6, 0.48, 0.36, 0.24], tezka: [1, 0.93, 0.86, 0.78, 0.68] };
 
 let r;
 try { r = new T.WebGLRenderer({ canvas: platno, antialias: nastaveni.kvalita !== 'nizka', powerPreference: 'high-performance' }); } catch { ui.innerHTML = `<section class="obrazovka stred"><p>${t('bezWebgl')}</p></section>`; throw new Error('WebGL není'); }
@@ -73,7 +73,7 @@ function pripravTrat(id) {
 function rosta(jenHrac) {
   modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
   const barvy = BARVY_AUT.filter((_, i) => i !== nastaveni.barva), sem = (Math.random() * 1e6) | 0;
-  const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { ...s, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
+  const soup = jenHrac || rezim.sam ? [] : OBTIZNOSTI[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { ...s, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
   const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { ...garaz.vzhled(), jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto) }];
   zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd, pocasi: vyberPocasi(nastaveni.pocasi, trat.def.prsi && !jenHrac && !rezim.sam, sem) });
   pocasi.nastav(svet, zavod.pocasi === 'dest');
