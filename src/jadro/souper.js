@@ -24,7 +24,8 @@ export function ridSoupere(o, a, trat, cas, tahoun = 1) {
   const odchylka = uhel(Math.atan2(cil.x - a.x, cil.z - a.z) - a.pohyb - uhel(a.smer - a.pohyb) * (a.drift ? 0.12 : 0.45));
   let zatac = omez(-odchylka * 2.6, -1, 1);
 
-  const toceni = (1.18 + 0.34 * o.um) * tahoun;
+  // auto, které se hůř stáčí, musí do zatáčky pomaleji
+  const toceni = (1.18 + 0.34 * o.um) * tahoun * (0.45 + 0.55 * a.typ.zataceni / 1.75);
   const doZatacky = Math.abs(nej) > 0.004 ? toceni / Math.abs(nej) : 999;
   const brzdna = Math.max(0, kde - 6);
   const smi = Math.sqrt(doZatacky ** 2 + 2 * a.typ.brzdy * 0.55 * brzdna);

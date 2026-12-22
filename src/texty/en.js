@@ -9,5 +9,9 @@ export default {
   medaile1: 'Bronze', medaile2: 'Silver', medaile3: 'Gold', medaileZa: 'Medals for your best lap', tvojeKolo: 'Your best lap', mamZlato: 'Gold is yours', prvniCas: 'First time on the board. Next time you race your ghost.', novyRekord: 'New record!',
   chybi1: 'To bronze', chybi2: 'To silver', chybi3: 'To gold', vsechnyMedaile: 'You have gold. Now only you are left to beat.',
   bezWebgl: 'Your browser does not support 3D graphics (WebGL). Try Chrome, Edge or Firefox.',
+  auto_cvrcek: 'Cricket', popisAuta_cvrcek: 'A friendly hatchback. Forgives almost anything.', auto_srnec: 'Roebuck', popisAuta_srnec: 'Rally special. Grass is just a shortcut.',
+  auto_blecha: 'Flea', popisAuta_blecha: 'Featherweight buggy. Leaps out of every corner.', auto_medojed: 'Ratel', popisAuta_medojed: 'Long nose, even longer slides.',
+  auto_britva: 'Razor', popisAuta_britva: 'The fastest wedge on a straight. Hates grass.', auto_bochnik: 'Loaf', popisAuta_bochnik: 'Fresh bread delivery. Charges turbo like nobody else.',
+  predchozi: 'Previous', dalsi: 'Next',
   trat: 'Track', bezRekordu: 'no record', desetinna: '.',
 };

@@ -1,6 +1,6 @@
 // Arkádová fyzika auta. Žádné DOM ani three.js: stejný kód pohání hráče, soupeře i testy v Node.
 // Auto má směr kapoty (smer) a směr pohybu (pohyb). Rozdíl = smyk. Přilnavost říká, jak rychle se pohyb srovná s kapotou.
-import { omez, uhel, tlum, hladce } from './matika.js';
+import { omez, uhel, tlum, hladce, michej } from './matika.js';
 
 export const G = 30;
 export const POLOMER = 1.55;
@@ -64,7 +64,7 @@ export function krokAuta(a, vstup, trat, dt) {
   // --- zatáčení
   let toc;
   if (a.drift) {
-    toc = a.drift * (1.02 + 0.72 * zat * a.drift) * (0.75 + 0.25 * hladce(15, 40, r));
+    toc = a.drift * (T.driftToceni ?? 1) * (1.02 + 0.72 * zat * a.drift) * (0.75 + 0.25 * hladce(15, 40, r));
   } else {
     const nabeh = omez(r / 11, 0, 1), vRychlosti = 1 - 0.42 * omez(r / T.max, 0, 1);
     toc = zat * T.zataceni * nabeh * vRychlosti * (a.rychlost < 0 ? -1 : 1);
@@ -76,11 +76,11 @@ export function krokAuta(a, vstup, trat, dt) {
   // --- smyk: směr pohybu dohání kapotu. Přilnavost se mění plynule: při vjezdu do driftu by auto jinak
   // na chvíli přestalo zatáčet a po puštění by sebou trhlo.
   a.prilTed += ((a.drift ? T.driftPrilnavost : T.prilnavost) - a.prilTed) * tlum(a.drift ? 5 : 6, dt);
-  const pril = !zem ? 0.4 : a.mimo && !a.drift ? a.prilTed * 0.55 : a.prilTed;
+  const teren = T.teren ?? 0, pril = !zem ? 0.4 : a.mimo && !a.drift ? a.prilTed * michej(0.55, 0.9, teren) : a.prilTed;
   a.pohyb = uhel(a.pohyb + uhel(a.smer - a.pohyb) * tlum(pril, dt));
   a.smyk = uhel(a.smer - a.pohyb);
   if (a.drift && zem) {
-    a.naboj += dt * (0.55 + Math.min(0.75, Math.abs(a.smyk) * 1.6)) * (a.mimo ? 0.3 : 1);
+    a.naboj += dt * (0.55 + Math.min(0.75, Math.abs(a.smyk) * 1.6)) * (a.mimo ? 0.3 : 1) * (T.nabijeni ?? 1);
     const st = STUPNE.filter((x) => a.naboj >= x).length;
     if (st > a.stupen) { a.stupen = st; a.udalosti.push({ typ: 'stupen', stupen: st }); }
   }
@@ -95,7 +95,7 @@ export function krokAuta(a, vstup, trat, dt) {
   max = Math.min(max, T.max * 1.42);
   // kousek kola v trávě jen přibrzdí, naplno zpomaluje až jízda hluboko mimo
   const hloubka = hladce(0.4, 3.4, Math.abs(m0.bok) - m0.sirka / 2);
-  if (a.mimo && zem) max *= 1 - (pohon ? 0.28 : 0.58) * (0.3 + 0.7 * hloubka);
+  if (a.mimo && zem) max *= 1 - (pohon ? 0.28 : 0.58) * (0.3 + 0.7 * hloubka) * (1 - teren);
   if (zem) {
     if (vstup.plyn > 0 && a.rychlost > -0.5) {
       const zbyva = 1 - omez(a.rychlost / max, 0, 1) ** 2;

@@ -9,5 +9,9 @@ export default {
   medaile1: 'Bronz', medaile2: 'Stříbro', medaile3: 'Zlato', medaileZa: 'Medaile za nejlepší kolo', tvojeKolo: 'Tvoje nejlepší kolo', mamZlato: 'Zlato je tvoje', prvniCas: 'První čas je zapsaný. Příště pojedeš proti svému duchovi.', novyRekord: 'Nový rekord!',
   chybi1: 'Na bronz chybí', chybi2: 'Na stříbro chybí', chybi3: 'Na zlato chybí', vsechnyMedaile: 'Máš zlato. Teď už zbývá jen porazit sám sebe.',
   bezWebgl: 'Tvůj prohlížeč neumí 3D grafiku (WebGL). Zkus Chrome, Edge nebo Firefox.',
+  auto_cvrcek: 'Cvrček', popisAuta_cvrcek: 'Hodný hatchback. Odpustí skoro všechno.', auto_srnec: 'Srnec', popisAuta_srnec: 'Rallye speciál. Tráva je pro něj jen zkratka.',
+  auto_blecha: 'Blecha', popisAuta_blecha: 'Lehká bugina. Vystřelí z každé zatáčky.', auto_medojed: 'Medojed', popisAuta_medojed: 'Dlouhý čumák, ještě delší smyky.',
+  auto_britva: 'Břitva', popisAuta_britva: 'Nejrychlejší klín na rovince. Trávu nesnáší.', auto_bochnik: 'Bochník', popisAuta_bochnik: 'Veze čerstvé pečivo. Turbo nabíjí jako nikdo.',
+  predchozi: 'Předchozí', dalsi: 'Další',
   trat: 'Trať', bezRekordu: 'bez rekordu', desetinna: ',',
 };
