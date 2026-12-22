@@ -1,0 +1,25 @@
+# Pravidla pro úpravy
+
+## Jak je hra poskládaná
+
+- `src/jadro/` je čistá logika bez DOM a three.js. Musí běžet v Node a být opakovatelná: žádné `Math.random()` ani `Date`, jen `nahoda(seminko)`. Krok je vždy 1/60 s.
+- `src/kresleni/` jen čte stav jádra a kreslí. Nikdy ho nemění.
+- `src/ui/` je HTML a CSS nad plátnem. `src/main.js` všechno spojuje, drž ho krátký: novou věc dej do vlastního modulu a do `main.js` přidej jen pár řádků.
+- `src/data/` jsou tratě, auta a další obsah. Nový obsah má být nový záznam, ne nová větev v kódu.
+- Souřadnice: `x`, `z` půdorys, `y` výška, směr `h` míří na `(sin h, cos h)`. Kladný `bok` i kladná `krivost` znamenají vlevo. Vstup `zatac` je +1 vpravo.
+
+## Pravidla
+
+- Žádné sestavování, žádné závislosti za běhu kromě `vendor/three.min.js`. Žádné stahované obrázky, modely, písma ani nahrávky, všechno vzniká v kódu.
+- Všechno vlastní: žádná jména, postavy, tratě ani vzhled z existujících her.
+- Texty pro hráče patří do `src/texty/cs.js` a `en.js` (vždy do obou), kód je bere přes `t('klíč')`.
+- Komentáře a názvy česky, jako ve zbytku kódu. Komentář vysvětluje proč, ne co.
+- Hra musí jít ovládat klávesnicí, gamepadem i dotykem a musí se vejít na mobil na šířku (844×390).
+- Uložená data mají předponu `smyk.` a stará uložená data se nesmí rozbít.
+- Za jízdy nealokovat v každém snímku velké objekty. Do 200 kreslicích volání a 250 tisíc trojúhelníků.
+
+## Než pošleš PR
+
+1. `npm test` projde. Nová logika v jádru má vlastní test v `tests/<modul>.test.mjs`.
+2. `node nastroje/snimky.mjs snimky` skončí s „konzole bez chyb“ a snímky si prohlédni.
+3. Jeden PR = jedna funkce, kterou hráč pozná, nebo jedna oprava. Titulek česky, v popisu co to dá hráči.
