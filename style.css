@@ -36,7 +36,7 @@ html, body { height: 100%; overflow: hidden; background: var(--cerna); color: va
 .smykRetez { left: 50%; bottom: calc(20px + var(--dole)); translate: -50% 0; text-align: center; min-width: clamp(150px, 26vmin, 230px); padding: 7px 4px 9px; color: #fff; opacity: 0; transition: opacity .18s; font-variant-numeric: tabular-nums; }
 .smykRetez[data-stav="jede"], .smykRetez[data-stav="hotovo"], .smykRetez[data-stav="rozbity"] { opacity: 1; }
 .smykRetez::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(12,14,20,.5); transform: skewX(-12deg); }
-.smykRetez > div { display: flex; justify-content: center; align-items: baseline; gap: .3em; font-size: clamp(30px, 6.2vmin, 56px); font-weight: 700; font-style: italic; line-height: .95; letter-spacing: -.03em; }
+.smykRetez > div { display: flex; justify-content: center; align-items: baseline; gap: .42em; font-size: clamp(30px, 6.2vmin, 56px); font-weight: 700; font-style: italic; line-height: .95; letter-spacing: -.03em; }
 .smykRetez em { font-size: .7em; background: var(--barva, #fff); color: var(--cerna); padding: .04em .32em; transform: skewX(-12deg); text-shadow: none; } .smykRetez em:empty { display: none; } .smykRetez em.ukaz { animation: skok .3s; }
 .smykRetez > i { display: block; height: 5px; margin: 8px 14px 0; background: rgba(255,255,255,.18); transform: skewX(-18deg); } .smykRetez > i::after { content: ""; display: block; height: 100%; background: var(--barva, #fff); transform: scaleX(var(--v, 0)); transform-origin: 0 50%; }
 .smykRetez small { display: block; color: var(--barva, #fff); margin-top: 2px; font-size: clamp(16px, 2.8vmin, 24px); font-weight: 600; font-style: italic; }
@@ -69,7 +69,7 @@ html, body { height: 100%; overflow: hidden; background: var(--cerna); color: va
 .dotyk .n { --sirka: calc(var(--tl) * .94); right: calc(36px + var(--tl) * 1.24 + var(--vpravo)); }
 .dotyk .n:not(.drzi)::before { background: linear-gradient(0deg, rgba(26,167,255,.72) var(--plno, 0%), rgba(12,14,20,.42) var(--plno, 0%)); }
 .dotyk .b { --sirka: calc(var(--tl) * .68); right: calc(36px + var(--tl) * 1.24 + var(--vpravo)); bottom: calc(var(--okraj) + var(--tl) * .94 + 14px + var(--dole)); font-size: 14px !important; }
-body.dotykovy .budik { bottom: auto; top: calc(88px + var(--hore)); width: 150px; }
+body.dotykovy .budik { bottom: auto; top: calc(99px + var(--hore)); width: 150px; }
 body.dotykovy .budik .rychlost { font-size: 42px; } body.dotykovy .budik .rychlost small { font-size: .32em; }
 body.dotykovy .budik .lista { margin-top: 6px; height: 11px; } body.dotykovy .budik .naboj { height: 8px; }
 body.dotykovy .mapa { bottom: auto; top: calc(74px + var(--hore)); width: clamp(76px, 25vh, 110px); }
