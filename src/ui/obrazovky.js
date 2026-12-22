@@ -17,19 +17,26 @@ export function vytvorObrazovky(koren, akce, zvuk) {
   };
   return {
     zavri: () => ukaz(null), get otevrena() { return !!ted; }, potvrd: () => ted?.querySelector('.hlavni')?.click(),
-    menu(n, rekord, dotykovy) {
+    /** @param R vybraný režim z rezimy.menu() @param zaostri [akce, hodnota] tlačítka, které má po překreslení zůstat vybrané */
+    menu(n, dotykovy, R, zaostri) {
       ukaz(`<section class="obrazovka menu"><header><h1>TURBO<br><span>SMYK</span></h1><p class="podtitul">${t('podtitul')}</p></header>
         <div class="volby">
+          <div class="rezimy"><div class="radek">${R.seznam.map((r) => `<button class="cudl" data-akce="rezim" data-hodnota="${r}" aria-pressed="${r === n.rezim}"><span>${t('rezim_' + r)}</span></button>`).join('')}</div><p>${t('popis_' + n.rezim)}</p></div>
           <div class="radek"><span>${t('barva')}</span>${BARVY_AUT.map((b, i) => `<button class="barva" data-akce="barva" data-hodnota="${i}" style="--b:${css(b)}" aria-pressed="${i === n.barva}" aria-label="${t('barva')} ${i + 1}"></button>`).join('')}</div>
-          <div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${t(o)}</span></button>`).join('')}</div>
-          ${cudl('zavodit', t('zavodit'), 'hlavni')}
+          <div class="panel">${R.panel ?? `<div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${t(o)}</span></button>`).join('')}</div>`}</div>
+          ${cudl('zavodit', t('jed_' + n.rezim), 'hlavni')}
         </div>
-        ${kartyTrati(n.trat, rekord)}
+        ${kartyTrati(n.trat, R.rekord, R.znacka)}
         <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : t('napoveda')}</p></footer></section>`);
       ozivKarty(ted, akce.trat);
+      if (zaostri) ted.querySelector(`[data-akce="${zaostri[0]}"][data-hodnota="${zaostri[1]}"]`)?.focus({ preventScroll: true });
     },
+    /** Překreslí jen vlastní nastavení režimu, třeba po výběru jiné trati. */
+    panel(html) { const p = ted?.querySelector('.panel'); if (p && html) p.innerHTML = html; },
     oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); },
     pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('zvuk', `${t('zvuk')}: ${zvuk.ztlumeno ? '✕' : '✓'}`)}</div></div></section>`); },
+    /** Výsledky, které si skládá režim sám; tlačítka jsou společná. */
+    vlastni(html, trida = '') { ukaz(`<section class="obrazovka stred vysl vysl-${trida}">${html}<div class="radek" style="justify-content:center">${cudl('znovu', t('znovu'), 'hlavni')}${cudl('menu', t('menu'))}</div></section>`); },
     vysledky(v, rekord) {
       const ja = v.find((x) => x.jezdec.hrac);
       ukaz(`<section class="obrazovka stred vysl"><h2>${ja.poradi === 1 ? t('vyhra') : `${t('cil')} · ${ja.poradi}.`}</h2>${rekord ? `<p class="podtitul" style="color:var(--zluta)">${t('noveNej')} ${casText(ja.nejKolo)}</p>` : ''}

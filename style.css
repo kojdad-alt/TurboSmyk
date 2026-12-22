@@ -105,6 +105,33 @@ body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
 .prechod.zakryj i { transform: skewX(-18deg); transition: transform .22s cubic-bezier(.5,0,.8,.6); }
 .prechod.odkryj i { transform: translateX(140%) skewX(-18deg); transition: transform .3s cubic-bezier(.2,.5,.4,1); }
 
+/* ---------- režimy ---------- */
+.rezimy .cudl { font-size: clamp(18px, 2.9vmin, 23px) !important; font-weight: 700; font-style: italic; padding: .5em 1.1em; }
+.rezimy .radek { gap: 4px; } .rezimy p { margin-top: 10px; font-size: 15.5px; color: #dfe5ee; }
+.medaile { display: block; width: 30px; height: 35px; flex: none; filter: drop-shadow(0 2px 2px rgba(10,12,18,.4)); }
+.medaile.naKarte { position: absolute; top: 5px; right: 12px; width: 23px; height: 27px; transform: skewX(6deg); }
+.medaileCasy { display: flex; gap: 10px 22px; list-style: none; padding: 0; }
+.medaileCasy li { display: flex; align-items: center; gap: 9px; text-align: left; font-size: 14px; line-height: 1.2; color: #cfd6e2; }
+.medaileCasy li b { display: block; font-size: 18px; color: #fff; font-variant-numeric: tabular-nums; }
+.medaileCasy li:not(.ma) .medaile { filter: saturate(.5) brightness(.5); }
+.medaileCasy.svisle { flex-direction: column; justify-content: space-between; }
+.radek > span b { color: #fff; font-size: 1.15em; margin-left: .3em; font-variant-numeric: tabular-nums; }
+
+.hud[data-rezim="cas"] .poradi, .hud:not([data-rezim="cas"]) .naCas { display: none; }
+.naCas { left: calc(24px + var(--vlevo)); top: calc(18px + var(--hore)); }
+.naCas .rozdil { display: block; font-size: clamp(40px, 8vmin, 76px); font-weight: 700; font-style: italic; line-height: .95; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #7dff9b; }
+.naCas .rozdil.ztraci { color: #ff8a80; } .naCas .rozdil:empty { display: none; }
+.naCas .dalsi { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: clamp(17px, 2.8vmin, 23px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.naCas .medaile { width: 1.35em; height: 1.6em; }
+
+.casHlava { display: flex; align-items: center; gap: 26px; text-align: left; }
+.casHlava .velka { width: clamp(76px, 17vmin, 132px); height: auto; animation: medaile .7s cubic-bezier(.2,1.5,.4,1) backwards; }
+.casHlava h2 { font-variant-numeric: tabular-nums; }
+.casSloupce { display: flex; justify-content: center; align-items: stretch; gap: 14px 34px; width: min(660px, 100%); }
+.casSloupce .tab { flex: 1; } .casCil { font-size: clamp(17px, 2.7vmin, 22px); font-weight: 600; }
+.tab tr.ja td:nth-child(1), .tab td:nth-child(1) { white-space: nowrap; }
+
+@keyframes medaile { 0% { opacity: 0; transform: scale(2.4) rotate(-24deg); } }
 @keyframes skok { 40% { transform: scale(1.35); } }
 @keyframes hlaska { 0% { opacity: 0; transform: translateX(-60px) scale(1.25) skewX(-14deg); } 22%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(60px); } }
 @keyframes cislo { 0% { opacity: 0; transform: scale(2.2); } 30%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.7); } }
@@ -112,5 +139,6 @@ body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
 @media (max-height: 560px) { .podtitul, .pata .tip { display: none; } .volby { gap: 10px; } .obrazovka { padding-top: 16px; padding-bottom: 14px; } }
 @media (max-width: 640px) { .obrazovka.menu { background: linear-gradient(180deg, rgba(20,22,29,.75), transparent 40%, rgba(20,22,29,.88) 62%); } }
 @media (max-height: 560px) { .obrazovka.menu .pata { max-width: 44%; font-size: 13px; } .karta svg { height: 62px; } .karta b { font-size: 14px; padding: 5px 10px 0; } .karta small { font-size: 12px; padding: 1px 10px 5px; } .karta { width: 138px; } .pas { padding-top: 6px; padding-bottom: 8px; } }
+@media (max-height: 560px) { .obrazovka.menu { gap: 8px; } .obrazovka.menu h1 { font-size: 44px; } .obrazovka.menu h1 br, .rezimy p, .obrazovka.menu .radek:has(.barva) > span { display: none; } .obrazovka.menu h1 span { margin-left: .16em; } .rezimy .cudl { min-height: 42px; padding-block: .3em; } .casHlava h2 { font-size: 52px; } .vysl-cas { gap: 12px !important; } .casSloupce .tab td { padding-block: .28em; } }
 @media (max-aspect-ratio: 1/1) { .trate { position: static; margin: auto calc(-5vw - var(--vpravo)) 0 calc(-5vw - var(--vlevo)); } .trate { order: 1; } .volby { order: 2; } .pata { order: 3; } .pata .tip { display: none; } }
 @media (prefers-reduced-motion: reduce) { #cary, .prechod { display: none; } .hlaska.ukaz, .cislo.ukaz { animation-duration: 1.2s; animation-timing-function: linear; } }

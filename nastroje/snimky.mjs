@@ -28,6 +28,7 @@ await s.evaluate(() => window.__smyk.akce.zavodit()); await hraj(1.4); await fot
 await hraj(4.5); await foto('3-rovinka');
 for (let i = 0, n = 4; i < 900 && n < 8; i++) { await hraj(1 / 20); if (await s.evaluate((n) => { const a = window.__smyk.ja.auto; return [a.drift && a.stupen >= 1, a.nitroJede && a.rychlost > 60, a.drift && a.stupen >= 2, a.turbo > 0.5 && a.turboSila >= 1][n - 4]; }, n)) { await foto(`${n}-` + ['drift', 'nitro', 'superdrift', 'turbo'][n - 4]); n++; await hraj(1.2); } }
 await hraj(5); await foto('8-jizda');
+for (let i = 0; i < 40 && await s.evaluate(() => window.__smyk.ja.nejDal < 2); i++) await hraj(1); await hraj(4); await foto('85-kolo2');
 await s.evaluate(() => { window.__smyk.akce.pauza(); window.__smyk.krok(1 / 60); }); await foto('9-pauza'); await s.evaluate(() => window.__smyk.akce.pokracovat());
 for (let i = 0; i < 40 && await s.evaluate(() => window.__smyk.zavod.stav !== 'cil'); i++) await hraj(5);
 await hraj(4); await foto('10-vysledky');

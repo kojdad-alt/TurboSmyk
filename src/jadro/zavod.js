@@ -4,15 +4,17 @@ import { novySouper, ridSoupere } from './souper.js';
 import { omez } from './matika.js';
 
 export const DT = 1 / 60;
+/** Letmý start: kolik metrů před čárou stojí auto v jízdě na čas, aby i první kolo začínalo v plné rychlosti. */
+export const ROZJEZD = 120;
 export const NIC = Object.freeze({ plyn: 0, brzda: 0, zatac: 0, drift: false, nitro: false });
 
 /**
- * @param o {{trat, kol?:number, jezdci:{jmeno:string, typ?:object, barva?:number, hrac?:boolean, um?:number}[], seminko?:number}}
+ * @param o {{trat, kol?:number, jezdci:{jmeno:string, typ?:object, barva?:number, hrac?:boolean, um?:number}[], seminko?:number, rozjezd?:number}} rozjezd: kolik metrů před čárou stojí první auto
  */
 export function novyZavod(o) {
   const { trat } = o, seminko = o.seminko ?? 1;
   const jezdci = o.jezdci.map((j, i) => {
-    const m = trat.bod(trat.delka - 9 - Math.floor(i / 2) * 8 - (i % 2) * 3, (i % 2 ? -1 : 1) * 3.4);
+    const m = trat.bod(trat.delka - (o.rozjezd ?? 9) - Math.floor(i / 2) * 8 - (i % 2) * 3, o.jezdci.length > 1 ? (i % 2 ? -1 : 1) * 3.4 : 0);
     const auto = noveAuto(j.typ ?? ZAKLAD, m);
     auto.misto = trat.najdi(m.x, m.z);
     return { ...j, i, auto, kolo: 1, ujeto: auto.misto.s - trat.delka, nejDal: 0, casKola: 0, nejKolo: Infinity, kola: [], cil: 0, poradi: i + 1,
@@ -68,15 +70,18 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
     if (!j.cil) j.casKola += dt;
     const kolo = Math.floor(j.ujeto / z.trat.delka) + 1;
     if (kolo > j.nejDal && !j.cil) {
+      // čáru auto projelo někde uprostřed kroku; bez toho by všechny časy skákaly po šedesátinách
+      const presah = d > 0 ? omez((j.ujeto - (kolo - 1) * z.trat.delka) / d, 0, 1) * dt : 0;
+      j.casKola -= presah;
       if (j.nejDal > 0) {
         j.kola.push(j.casKola);
         const nej = j.casKola < j.nejKolo;
         if (nej) j.nejKolo = j.casKola;
         z.udalosti.push({ typ: 'kolo', jezdec: j, cas: j.casKola, nejlepsi: nej && j.kola.length > 1, posledni: kolo === z.kol });
       }
-      j.casKola = 0;
+      j.casKola = presah;
       j.nejDal = kolo;
-      if (kolo > z.kol) { j.cil = z.cas; z.udalosti.push({ typ: 'cil', jezdec: j }); }
+      if (kolo > z.kol) { j.cil = z.cas - presah; z.udalosti.push({ typ: 'cil', jezdec: j }); }
     }
     j.kolo = omez(kolo, 1, z.kol);
   }
