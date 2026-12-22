@@ -194,3 +194,15 @@ div.karta:hover { transform: skewX(-6deg); }
 @keyframes mezicas { 0% { opacity: 0; transform: translateY(14px); } 9%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (max-height: 560px) { .souboje { left: calc(134px + var(--vlevo)); top: calc(17px + var(--hore)); font-size: 14px; gap: 3px; } .predjeti { left: calc(132px + var(--vlevo)); top: calc(57px + var(--hore)); translate: 0 0; font-size: 15px; } }
 @media (max-aspect-ratio: 1/1) { body.dotykovy .souboje { top: 31%; } body.dotykovy .predjeti { top: 38%; } }
+
+/* ---------- úvod závodu ---------- */
+.vUvodu .hud { visibility: hidden; }
+.uvod { position: absolute; inset: 0; pointer-events: auto; overflow: hidden; --pruh: clamp(38px, 11vh, 84px); }
+.uvod::before, .uvod::after { content: ""; position: absolute; left: 0; right: 0; height: var(--pruh); background: var(--cerna); animation: pruhUvodu .45s cubic-bezier(.2,.8,.3,1) backwards; }
+.uvod::before { top: 0; transform-origin: 0 0; } .uvod::after { bottom: 0; transform-origin: 0 100%; }
+.uvodText { position: absolute; left: calc(5vw + var(--vlevo)); bottom: calc(var(--pruh) + 3.5vh); text-shadow: 0 2px 0 rgba(10,12,18,.6), 0 0 18px rgba(10,12,18,.5); animation: textUvodu .7s .15s cubic-bezier(.2,.9,.3,1) backwards; }
+.uvodText h2 { font-size: clamp(38px, 10vmin, 100px); font-weight: 700; font-style: italic; line-height: .92; letter-spacing: -.04em; }
+.uvodText p { margin-top: .35em; font-size: clamp(17px, 3.2vmin, 28px); font-weight: 600; }
+.uvod small { position: absolute; z-index: 1; right: calc(5vw + var(--vpravo)); bottom: 0; height: var(--pruh); display: grid; align-items: center; font-size: 14px; color: #cfd6e2; }
+@keyframes pruhUvodu { 0% { transform: scaleY(0); } }
+@keyframes textUvodu { 0% { opacity: 0; transform: translateX(-50px); } }

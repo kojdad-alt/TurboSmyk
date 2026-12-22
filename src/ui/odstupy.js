@@ -31,7 +31,7 @@ export function vytvorOdstupy(koren, zvuk, rekord) {
     /** Jednou za snímek, když se jede. */
     krok(z, ja) {
       const sam = z.jezdci.length < 2 || z.rezim === 'cas';
-      if (p?.z !== z) { p = novePrehledy(z, ja); dalsi = 0; kol = 0; nej = rekord(z.trat.id); h.hidden = sam; hl.classList.remove('ukaz'); mez.classList.remove('ukaz'); }
+      if (p?.z !== z) { p = novePrehledy(z, ja); dalsi = 0; kol = 0; nej = rekord(z.trat.id); h.hidden = sam; pred.hidden = za.hidden = true; hl.classList.remove('ukaz'); mez.classList.remove('ukaz'); }
       if (sam || z.stav === 'odpocet') return;
       const zpravy = krokPrehledu(p);
       // v chumlu po startu se pořadí mění pořád, hlásit se začne až po pár vteřinách
