@@ -43,7 +43,7 @@ import { celaObrazovka, vytvorOtoceni } from './ui/displej.js';
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
 const uloz = (k, v) => { try { localStorage.setItem('smyk.' + k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
 const nacti = (k, v) => { try { return JSON.parse(localStorage.getItem('smyk.' + k)) ?? v; } catch { return v; } };
-const nastaveni = nactiNastaveni({ auto: AUTA[0].id, barva: 0, obtiznost: 'stredni', trat: TRATE[0].id, pohled: 0, rezim: 'zavod' });
+const nastaveni = nactiNastaveni({ auto: AUTA[0].id, barva: 0, obtiznost: 'lehka', trat: TRATE[0].id, pohled: 0, rezim: 'zavod' });
 
 let r;
 try { r = new T.WebGLRenderer({ canvas: platno, antialias: nastaveni.kvalita !== 'nizka', powerPreference: 'high-performance' }); } catch { ui.innerHTML = `<section class="obrazovka stred"><p>${t('bezWebgl')}</p></section>`; throw new Error('WebGL není'); }
