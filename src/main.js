@@ -73,12 +73,13 @@ function pripravTrat(id) {
   trat = vytvorTrat(TRATE.find((x) => x.id === id) ?? TRATE[0]);
   svet = postavKrajinu(scena, trat); objekty = postavObjekty(svet.koren, trat); kvalita.svet(svet); hud.trat(trat); efekty.prach(svet.prostredi.prach);
 }
-function rosta(jenHrac) {
+/** @param stejne počasí minulého závodu: platí při opakování, když si hráč nechal počasí náhodné */
+function rosta(jenHrac, stejne) {
   modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
   const barvy = BARVY_AUT.filter((_, i) => i !== nastaveni.barva), sem = (Math.random() * 1e6) | 0;
   const soup = jenHrac || rezim.sam ? [] : OBTIZNOSTI[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { ...s, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
   const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { ...garaz.vzhled(), jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto) }];
-  zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd, pocasi: vyberPocasi(nastaveni.pocasi, trat.def.prsi && !jenHrac && !rezim.sam, sem) });
+  zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd, pocasi: vyberPocasi((nastaveni.pocasi === 'nahodne' && stejne) || nastaveni.pocasi, trat.def.prsi && !jenHrac && !rezim.sam, sem) });
   pocasi.nastav(svet, zavod.pocasi === 'dest');
   ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat); kasa.start();
   modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { ...j, typ: j.typ.id, cislo: j.hrac ? 1 : (j.cislo ?? i) + 2 }); scena.add(m.koren); return m; });
@@ -90,12 +91,13 @@ function rosta(jenHrac) {
 function naStart() { pripravTrat(idTrati()); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); prulet = -1; }
 
 const akce = {
-  zavodit() { zvuk.start(); pripravTrat(idTrati()); rosta(false); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); if (ovl.dotykovy) volant.povol(); otoceni.hlidej(true); if (!TEST) uvod.spust(zavod, trat); },
+  zavodit(_, __, pocasiZnovu) { zvuk.start(); pripravTrat(idTrati()); rosta(false, pocasiZnovu); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); if (ovl.dotykovy) volant.povol(); otoceni.hlidej(true); if (!TEST) uvod.spust(zavod, trat); },
   menu() { naStart(); stav = 'menu'; otoceni.hlidej(false); hud.ukaz(false); zvuk.ticho(); ukazMenu(); },
   trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); vymenTrat(); },
   rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); if (idTrati() !== trat.id) vymenTrat(); },
   vRezimu(h) { const o = rezimy.vyber(nastaveni.rezim).akce?.(h); if (o === 'menu') { ukazMenu(['vRezimu', h]); if (idTrati() !== trat.id) vymenTrat(); } else if (o) obr.vlastni(o); },
-  znovu() { if (stav === 'menu' || stav === 'garaz' || nast.otevrene || (rezim.jednou && zavod.stav === 'cil')) return; akce.zavodit(); uvod.konec(); },
+  znovu() { if (stav === 'menu' || stav === 'garaz' || nast.otevrene || (rezim.jednou && zavod.stav === 'cil')) return; akce.zavodit('', null, zavod.pocasi); uvod.konec(); },
+  dalsiTrat() { nastaveni.trat = TRATE[(TRATE.findIndex((x) => x.id === trat.id) + 1) % TRATE.length].id; uloz('nastaveni', nastaveni); prechod(() => { akce.zavodit(); return preklad.hotovo(); }); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
   auto(h) { garaz.dalsi(+h); naStart(); modely.at(-1).skok(); obr.auto(nastaveni.auto); },
