@@ -169,6 +169,8 @@ body.dotykovy .hud[data-rezim="cas"] .mapa { top: calc(96px + var(--hore)); }
 .pohar i { display: inline-block; width: .75em; height: .75em; margin-right: .5em; background: var(--b); transform: skewX(-12deg); }
 .medaile.uTextu { display: inline-block; width: 16px; height: 19px; margin: -3px 7px -3px -3px; vertical-align: middle; transform: none; }
 .obrazovka.menu:has(.pohar) .pata .tip, .obrazovka.menu:has(.pohar) .rezimy p { display: none; }
+/* celá obrazovka stojí nahoře vedle nadpisu: s penězi v garáži by se dolní řada nevešla vedle karet tratí */
+.menu .radek.vedle .jenIkona { position: absolute; top: calc(26px + var(--hore)); left: calc(max(46%, 470px) - 88px); min-height: 48px; } .menu:has(.pohar) .cudl.hlavni { padding-inline: 1.15em; }
 .menu:has(.pohar) .radek.vedle { gap: 6px; } .menu:has(.pohar) .ikonka { padding: .3em .8em; } .menu:has(.pohar) .ikonka em { display: none; } .menu:has(.pohar) .ikonka .ikona { width: 1.55em; height: 1.55em; margin: 0; }
 .karta[aria-current] { box-shadow: 0 0 0 4px #fff; background: #fff; color: var(--cerna); } .karta[data-hotovo] svg:first-child { filter: brightness(.62) saturate(.6); }
 div.karta:hover { transform: skewX(-6deg); }
@@ -187,6 +189,7 @@ div.karta:hover { transform: skewX(-6deg); }
 @media (max-width: 640px) { .obrazovka.menu { background: linear-gradient(180deg, rgba(20,22,29,.75), transparent 40%, rgba(20,22,29,.88) 62%); } }
 @media (max-height: 560px) { .obrazovka.menu .pata { max-width: 44%; font-size: 13px; } .karta svg { height: 62px; } .karta b { font-size: 14px; padding: 5px 10px 0; } .karta small { font-size: 12px; padding: 1px 10px 5px; } .karta { width: 138px; } .pas { padding-top: 6px; padding-bottom: 8px; } }
 @media (max-height: 560px) { .obrazovka.menu { gap: 8px; } .obrazovka.menu h1 { font-size: 44px; } .obrazovka.menu h1 br, .rezimy p, .obrazovka.menu .radek:has(.barva) > span { display: none; } .obrazovka.menu h1 span { margin-left: .16em; } .rezimy .cudl { min-height: 42px; padding-block: .3em; } .casHlava h2 { font-size: 52px; } .obrazovka.vysl { gap: 12px; } .tab td { padding-block: .28em; } .pohar ol { margin-top: 4px; } .pohar li { padding: 2px 10px; font-size: 14.5px; margin-bottom: 2px; } .casSloupce .tab td { padding-block: .28em; } }
+@media (max-height: 560px) { .menu .radek.vedle .jenIkona { top: calc(12px + var(--hore)); min-height: 42px; } }
 @media (max-aspect-ratio: 1/1) { .vyberAuta { position: static; } .vyberAuta p { width: 62vw; } .trate { position: static; margin: auto calc(-5vw - var(--vpravo)) 0 calc(-5vw - var(--vlevo)); } .trate { order: 1; } .volby { order: 2; } .pata { order: 3; } .pata .tip { display: none; } }
 
 /* ---------- souboje: odstupy, předjetí, čas kola ---------- */
