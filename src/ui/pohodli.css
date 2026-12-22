@@ -1,7 +1,9 @@
 /* Nastavení, klidnější pohyb a další pohodlí. Vlastní soubor, aby style.css zůstal přehledný. */
 .ikona { width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: .45em; }
 .radek.vedle { gap: 12px; }
-.ikonka { align-self: stretch; } .ikonka em { font-style: normal; } .ikonka .ikona { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
+.radek.vedle .cudl { align-self: stretch; } .ikonka em { font-style: normal; } .ikonka .ikona { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
+@media (max-aspect-ratio: 1/1) { .jenIkona { display: none; } }
+.jenIkona { padding: .3em .85em; } .jenIkona em { display: none; } .jenIkona .ikona { width: 1.55em; height: 1.55em; margin: 0; }
 @media (max-width: 900px), (max-height: 560px) { .ikonka { padding: .3em .8em; } .ikonka em { display: none; } .ikonka .ikona { width: 1.55em; height: 1.55em; margin: 0; } }
 
 /* ---------- nastavení ---------- */
@@ -40,6 +42,14 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #
 #ui .cudl.nabira { background: var(--zluta); color: var(--cerna); }
 .klavesnice > .cudl { justify-self: start; font-size: 15px !important; padding: .4em 1em; margin-top: 4px; } .cudl:disabled { opacity: .4; cursor: default; }
 @media (max-width: 640px) { .klavesnice { grid-template-columns: 1fr; } }
+
+/* ---------- otočení telefonu ---------- */
+.obrazovka.otoc { background: rgba(20,22,29,.94); gap: 14px; z-index: 5; }
+.otoc svg { width: min(46vw, 210px); fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .otoc .sipka { stroke: var(--zluta); }
+.otoc g { transform-origin: 60px 60px; animation: otoc 2.6s cubic-bezier(.6,0,.2,1) infinite; } .otoc rect { fill: rgba(255,59,48,.85); }
+.otoc .radek { justify-content: center; margin-top: 10px; } .obrazovka.otoc h2 { font-size: clamp(40px, 11vw, 64px); } .obrazovka.otoc .podtitul { display: block; margin: 0; }
+@keyframes otoc { 0%, 18% { transform: none; } 52%, 86% { transform: rotate(90deg); } 100% { transform: none; } }
+body.klid .otoc g { animation: none; transform: rotate(90deg); }
 
 /* méně pohybu: třídu přidává pohodli.js podle volby hráče nebo systému */
 body.klid #cary, body.klid .prechod { display: none; }

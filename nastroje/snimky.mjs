@@ -38,6 +38,8 @@ if (volby.mista) for (const m of volby.mista.split(',')) {
 }
 if (volby.mista) { console.log(chyby.length ? chyby.join('\n') : 'konzole bez chyb'); await b.close(); srv.close(); process.exit(); }
 await hraj(4.5); await foto('3-rovinka');
+// na dotyku nesmí tlačítka nic zakrývat, ani neviditelného
+for (const x of await s.evaluate(() => [...document.querySelectorAll('.dotyk:not([hidden]) button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && !e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }).map((e) => e.dataset.dotyk))) chyby.push('zakryté dotykové tlačítko ' + x);
 if (JEN?.includes('predjeti')) { await doPrvku('.predjeti.ukaz', 40); await foto('35-predjeti'); }
 for (let i = 0, n = 4; i < 900 && n < 8; i++) { await hraj(1 / 20); if (await s.evaluate((n) => { const a = window.__smyk.ja.auto; return [a.drift && a.stupen >= 1, a.nitroJede && a.rychlost > 60, a.drift && a.stupen >= 2, a.turbo > 0.5 && a.turboSila >= 1][n - 4]; }, n)) { await foto(`${n}-` + ['drift', 'nitro', 'superdrift', 'turbo'][n - 4]); n++; await hraj(1.2); } }
 await hraj(5); await foto('8-jizda');
