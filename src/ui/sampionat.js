@@ -1,6 +1,5 @@
 // Obrazovky šampionátu: stav poháru v menu, výsledky závodu s body, průběžné pořadí a stupně vítězů.
 import { t, casText } from '../texty.js';
-import { el } from './hud.js';
 import { karta } from './vyberTrati.js';
 import { medaile } from './medaile.js';
 
@@ -8,12 +7,6 @@ const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 export const zavodZ = (n, z) => t('zavodZ').replace('{n}', n).replace('{z}', z);
 const misto = (n) => t('misto').replace('{}', n);
 const jmeno = (r) => `<i style="--b:${css(r.barva)}"></i>${r.jmeno}`;
-
-/** Krátký nápis před startem: kolikátý závod a kde se jede. */
-export function vytvorUvod(koren) {
-  const e = el('<div class="uvod" aria-hidden="true"><b></b><span></span></div>'); koren.append(e);
-  return (nahore, dole) => { e.firstChild.textContent = nahore; e.lastChild.textContent = dole; e.classList.remove('ukaz'); void e.offsetWidth; e.classList.add('ukaz'); };
-}
 
 /** Rozjetý pohár v menu: první tři a hráč, i když je hůř. */
 export function panelSampionatu(tab, kolikaty, zavodu, obtiznost) {

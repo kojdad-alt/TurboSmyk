@@ -1,54 +1,64 @@
 // Jízda na čas: hráč sám na trati, zapisuje se jeho nejlepší kolo a při dalším kole jede proti němu jako duch.
+// Druhý duch, v barvě kovu, ukazuje tempo na nejbližší medaili, kterou hráč ještě nemá.
 import { ROZJEZD } from '../jadro/zavod.js';
 import { novyZaznam, nactiDucha, otiskTrati } from '../jadro/duch.js';
-import { casyMedaili, medaileZa } from '../jadro/medaile.js';
+import { casyMedaili, medaileZa, duchNaCas } from '../jadro/medaile.js';
 import { MEDAILE } from '../data/medaile.js';
 import { TRATE } from '../data/trate.js';
 import { vytvorDucha3d } from '../kresleni/duch3d.js';
 import { vytvorHudNaCas, panelNaCas, vysledkyNaCas } from '../ui/nacas.js';
-import { medaile, BARVA_MEDAILE } from '../ui/medaile.js';
+import { medaile, BARVA_MEDAILE, KOV_DUCHA } from '../ui/medaile.js';
 import { t, casText } from '../texty.js';
 
 /** @param h společné věci z main.js: {scena, hud, zvuk, nacti, uloz, postavModel(jezdec), slavit()} */
 export function vytvorNaCas(h) {
-  const duch3d = vytvorDucha3d(h.scena), hudCas = vytvorHudNaCas(h.hud.koren);
-  let trat, zavod, ja, casy, duch, zapis, kolo, pred, mapa;
+  const vlastni3d = vytvorDucha3d(h.scena), medaile3d = vytvorDucha3d(h.scena), hudCas = vytvorHudNaCas(h.hud.koren);
+  const naMape = [{ x: 0, z: 0, barva: 'rgba(120,205,255,.8)' }, { x: 0, z: 0, barva: '' }];
+  let trat, zavod, ja, casy, duch, cil, zapis, kolo, pred;
   const zaznam = (tr) => { const z = h.nacti('cas.' + tr.id, null); return nactiDucha(z, tr) ? z : null; };
   /** Nejlepší kolo na trati bez rozbalování ducha; po přestavbě trati starý čas neplatí. */
   const cas = (id) => { const z = h.nacti('cas.' + id, null), def = TRATE.find((x) => x.id === id); return z && z.otisk === otiskTrati(def) ? z.cas : 0; };
 
   function nasad(z) {
-    duch = nactiDucha(z, trat); zavod.rekord = duch?.cas ?? Infinity; zavod.duch = null;
-    if (duch) duch3d.model(h.postavModel(z.jezdec ?? {})); else duch3d.skryj();
-    hudCas.cil(casy, medaileZa(duch?.cas, casy));
+    duch = nactiDucha(z, trat); zavod.rekord = duch?.cas ?? Infinity;
+    const ma = medaileZa(duch?.cas, casy); cil = ma < 3 ? duchNaCas(trat, casy[ma]) : null;
+    vlastni3d.skryj(); medaile3d.skryj();
+    if (duch) vlastni3d.model(h.postavModel(z.jezdec ?? {}));
+    if (cil) { medaile3d.model(h.postavModel({ typ: ja.typ?.id })); medaile3d.barva(KOV_DUCHA[ma + 1]); naMape[1].barva = KOV_DUCHA[ma + 1]; }
+    hudCas.cil(casy, ma);
+    return ma;
   }
 
   return {
     id: 'cas', sam: true, rozjezd: ROZJEZD,
     start(z, jezdec, tr) {
-      zavod = z; ja = jezdec; trat = tr; casy = casyMedaili(tr, MEDAILE); zapis = null; kolo = 0; mapa = { x: 0, z: 0 };
+      zavod = z; ja = jezdec; trat = tr; casy = casyMedaili(tr, MEDAILE); zapis = null; kolo = 0;
       z.rezim = 'cas';
       const minuly = zaznam(tr); pred = minuly?.cas ?? 0;
-      nasad(minuly);
+      const ma = nasad(minuly); z.popisek = ma < 3 ? `${t('dozen' + (ma + 1))}: ${casText(casy[ma])}` : `${t('dozenSebe')}: ${casText(pred)}`;
     },
     /** Po každém kroku fyziky. */
     krokJadra() {
       if (ja.nejDal !== kolo) {
         const cas = ja.kola.at(-1);
         if (kolo > 0) dojel(cas);
-        kolo = ja.nejDal; zapis = novyZaznam(ja.casKola); duch3d.zablikej();
+        kolo = ja.nejDal; zapis = novyZaznam(ja.casKola); vlastni3d.zablikej(); medaile3d.zablikej();
       }
       if (!ja.cil) zapis?.krok(ja.auto);
     },
     kresli(vja, oko, dt, jede) {
-      if (!duch || !kolo || ja.cil) { duch3d.skryj(); zavod.duch = null; hudCas.rozdil(null); return; }
+      if (!kolo || ja.cil) { vlastni3d.skryj(); medaile3d.skryj(); zavod.duchove = null; hudCas.rozdil(null); return; }
       if (!jede) return;
-      const m = duch3d.krok(duch, ja.casKola, vja, oko, dt); mapa.x = m.x; mapa.z = m.z; zavod.duch = mapa;
-      hudCas.rozdil(ja.casKola - duch.casNaDraze(ja.ujeto - (kolo - 1) * trat.delka));
+      zavod.duchove = naMape.filter((m, i) => {
+        const d = i ? cil : duch; if (!d) return false;
+        const p = (i ? medaile3d : vlastni3d).krok(d, ja.casKola, vja, oko, dt); m.x = p.x; m.z = p.z; return true;
+      });
+      // dokud hráč nemá vlastní čas, měří se s duchem na medaili
+      hudCas.rozdil(ja.casKola - (duch ?? cil).casNaDraze(ja.ujeto - (kolo - 1) * trat.delka));
     },
     /** Hlášky o kolech si režim říká sám, proti uloženému rekordu, ne jen proti dnešní jízdě. */
     udalost: (u) => u.typ === 'kolo' || u.typ === 'cil',
-    konec() { duch3d.skryj(); },
+    konec() { vlastni3d.skryj(); medaile3d.skryj(); },
     vysledky: () => ({ html: vysledkyNaCas({ kola: ja.kola, nej: ja.nejKolo, pred, casy }) }),
     menu: (tr) => ({ panel: panelNaCas(casyMedaili(tr, MEDAILE), cas(tr.id)), rekord: cas, znacka: (id) => { const m = medaileZa(cas(id), MEDAILE[id]?.casy ?? []); return m ? medaile(m, 'naKarte') : ''; } }),
   };

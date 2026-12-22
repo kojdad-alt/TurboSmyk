@@ -7,7 +7,7 @@ const VERT = 'varying vec3 vN; varying vec3 vV; void main() { vec4 p = modelView
 const FRAG = `uniform vec3 barva; uniform float sila; varying vec3 vN; varying vec3 vV;
 void main() {
   float hrana = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.6);
-  gl_FragColor = vec4(mix(barva, vec3(0.86, 0.97, 1.0), 0.15 + 0.85 * hrana), sila * (0.42 + 0.5 * hrana));
+  gl_FragColor = vec4(mix(barva, vec3(1.0), 0.06 + 0.6 * hrana), sila * (0.5 + 0.45 * hrana));
   #include <colorspace_fragment>
 }`;
 
@@ -29,8 +29,8 @@ function slij(koren) {
   return g;
 }
 
-export function vytvorDucha3d(scena) {
-  const koren = new T.Group(), barva = { value: new T.Color(0x3fb4ff) }, sila = { value: 0 };
+export function vytvorDucha3d(scena, odstin = 0x3fb4ff) {
+  const koren = new T.Group(), barva = { value: new T.Color(odstin) }, sila = { value: 0 };
   const hloubka = new T.MeshBasicMaterial({ colorWrite: false, transparent: true }), vzhled = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { barva, sila }, transparent: true, depthWrite: false });
   const a = new T.Mesh(new T.BufferGeometry(), hloubka), b = new T.Mesh(a.geometry, vzhled);
   a.renderOrder = 4; b.renderOrder = 5; a.frustumCulled = b.frustumCulled = false;
@@ -39,6 +39,7 @@ export function vytvorDucha3d(scena) {
   let ukaz = 0;
   return {
     /** Převezme tvar z hotového modelu auta, ten už pak není potřeba. */
+    barva(b) { barva.value.set(b); },
     model(auto) { a.geometry.dispose(); a.geometry = b.geometry = slij(auto.koren); auto.zahod(); ukaz = 0; },
     skryj() { koren.visible = false; ukaz = 0; },
     /** Zmizí a pomalu se zase objeví: na startovní čáře skočí zpátky k hráči. */

@@ -1,6 +1,6 @@
 // Medaile za čas na kolo. Hranice vycházejí z kol, která na prázdné trati zajede počítačový řidič.
 import { novyZavod, krokZavodu, DT, ROZJEZD } from './zavod.js';
-import { otiskTrati } from './duch.js';
+import { novyZaznam, nactiDucha, otiskTrati } from './duch.js';
 
 export const BRONZ = 1, STRIBRO = 2, ZLATO = 3;
 
@@ -13,6 +13,28 @@ export function koloRidice(trat, um) {
     nej = Math.min(nej, z.jezdci[0].nejKolo);
   }
   return nej;
+}
+
+/** Zajede letmé kolo a vrátí jeho záznam pro ducha; `kazdyKrok` dostane po každém kroku jezdce. */
+export function zajedKolo(trat, um = 0.9, kazdyKrok) {
+  const z = novyZavod({ trat, kol: 3, rozjezd: ROZJEZD, jezdci: [{ um }] }), j = z.jezdci[0];
+  let zapis = null;
+  for (let i = 0; i < 300 / DT; i++) {
+    const pred = j.nejDal; krokZavodu(z);
+    if (pred === 2 && j.nejDal === 3) return { ...zapis.hotovo(j.kola[1]), otisk: otiskTrati(trat.def) };
+    if (pred === 1 && j.nejDal === 2) zapis = novyZaznam(j.casKola);   // první kolo ještě chytá rychlost
+    if (zapis) { zapis.krok(j.auto); kazdyKrok?.(j); }
+  }
+  return null;
+}
+
+let nahrane = { otisk: '', zaznam: null };
+/** Duch, který má kolo přesně za `cas`: jízda počítače, jen přehraná o trochu rychleji nebo pomaleji. */
+export function duchNaCas(trat, cas) {
+  const otisk = otiskTrati(trat.def);
+  if (nahrane.otisk !== otisk) nahrane = { otisk, zaznam: zajedKolo(trat) };
+  const d = nactiDucha(nahrane.zaznam, trat), k = d ? d.cas / cas : 1;
+  return d && { cas, misto: (t, cil) => d.misto(t * k, cil), casNaDraze: (s) => d.casNaDraze(s) / k };
 }
 
 const naDesetinu = (s) => Math.round(s * 10) / 10;

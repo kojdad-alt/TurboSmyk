@@ -55,7 +55,7 @@ export function vytvorHud(koren) {
       if (!a.drift) { nabI.style.setProperty('--v', a.vak.toFixed(3)); nab.style.setProperty('--barva', 'var(--vzduch)'); }
       pro.hidden = j.protismer < 0.8;
       mx.clearRect(0, 0, 360, 360); mx.drawImage(pozadi, 0, 0);
-      if (z.duch) { mx.beginPath(); mx.arc(...M(z.duch.x, z.duch.z), 11, 0, 7); mx.fillStyle = 'rgba(190,230,255,.55)'; mx.fill(); mx.lineWidth = 4; mx.strokeStyle = '#fff'; mx.stroke(); }
+      for (const d of z.duchove ?? []) { mx.beginPath(); mx.arc(...M(d.x, d.z), 11, 0, 7); mx.fillStyle = d.barva; mx.fill(); mx.lineWidth = 4; mx.strokeStyle = '#fff'; mx.stroke(); }
       for (const o of [...z.jezdci].sort((x, y) => (x === j) - (y === j))) { const [x, y] = M(o.auto.x, o.auto.z), r = o === j ? 14 : 10; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fillStyle = css(o.barva); mx.fill(); mx.lineWidth = o === j ? 6 : 3; mx.strokeStyle = o === j ? '#fff' : '#14161d'; mx.stroke(); }
     },
   };
