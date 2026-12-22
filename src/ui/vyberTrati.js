@@ -19,13 +19,13 @@ function obrys(def) {
   return v;
 }
 
-/** @param rekord {(id:string) => number} nejlepší kolo na trati, 0 = ještě žádné */
-export function kartyTrati(vybrana, rekord) {
+/** @param rekord {(id:string) => number} nejlepší kolo na trati, 0 = ještě žádné @param znacka {(id:string) => string} obrázek do rohu karty */
+export function kartyTrati(vybrana, rekord, znacka = () => '') {
   const km = (d) => (d / 1000).toFixed(1).replace('.', t('desetinna')) + ' km';
   return `<div class="trate"><span>${t('trat')}</span><div class="pas" role="group" aria-label="${t('trat')}" data-skupina>${TRATE.map((def) => {
     const o = obrys(def), P = PROSTREDI[def.prostredi] ?? PROSTREDI.louka, r = rekord(def.id);
     return `<button class="karta" data-akce="trat" data-hodnota="${def.id}" aria-pressed="${def.id === vybrana}" style="--nebe:${css(P.obloha[1])};--obzor:${css(P.obloha[2])};--zem:${css(P.zem[0])}">
-      ${o.svg}<b>${t('trat_' + def.id)}</b><small><i>${km(o.delka)}</i><i>${r ? casText(r) : t('bezRekordu')}</i></small></button>`;
+      ${o.svg}${znacka(def.id)}<b>${t('trat_' + def.id)}</b><small><i>${km(o.delka)}</i><i>${r ? casText(r) : t('bezRekordu')}</i></small></button>`;
   }).join('')}</div></div>`;
 }
 

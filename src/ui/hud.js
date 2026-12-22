@@ -41,14 +41,16 @@ export function vytvorHud(koren) {
     cislo(text) { const e = q('.cislo'); e.textContent = text; znova(e); },
     krok(z, j) {
       const a = j.auto;
+      if (h.dataset.rezim !== (z.rezim ?? '')) h.dataset.rezim = z.rezim ?? '';
       if (j.poradi !== minule) { napis(porB, String(j.poradi)); if (minule) { por.classList.remove('zmena'); void por.offsetWidth; por.classList.add('zmena'); } minule = j.poradi; }
-      napis(porS, '/' + z.jezdci.length); napis(cas, casText(z.cas)); napis(kolo, `${t('kolo')} ${j.kolo}/${z.kol}`); napis(nej, j.nejKolo < Infinity ? `${t('nejKolo')} ${casText(j.nejKolo)}` : '');
+      napis(porS, '/' + z.jezdci.length); napis(cas, casText(z.rezim !== 'cas' ? z.cas : j.nejDal ? j.casKola : 0)); napis(kolo, `${t('kolo')} ${j.kolo}/${z.kol}`); const nejK = z.rekord ?? j.nejKolo; napis(nej, nejK < Infinity ? `${t(z.rekord ? 'rekord' : 'nejKolo')} ${casText(nejK)}` : '');
       napis(rych, String(Math.round(Math.abs(a.rychlost) * 3.9)));
       nitro.style.setProperty('--v', a.nitro.toFixed(3));
       nab.classList.toggle('vidi', !!a.drift);
       const od = a.stupen ? STUPNE[a.stupen - 1] : 0, po = STUPNE[a.stupen] ?? a.naboj; nabI.style.setProperty('--v', a.stupen === 3 ? 1 : ((a.naboj - od) / (po - od || 1)).toFixed(3)); nab.style.setProperty('--barva', STUPEN_BARVA[Math.min(3, a.stupen + 1)]);
       pro.hidden = j.protismer < 0.8;
       mx.clearRect(0, 0, 360, 360); mx.drawImage(pozadi, 0, 0);
+      if (z.duch) { mx.beginPath(); mx.arc(...M(z.duch.x, z.duch.z), 11, 0, 7); mx.fillStyle = 'rgba(190,230,255,.55)'; mx.fill(); mx.lineWidth = 4; mx.strokeStyle = '#fff'; mx.stroke(); }
       for (const o of [...z.jezdci].sort((x, y) => (x === j) - (y === j))) { const [x, y] = M(o.auto.x, o.auto.z), r = o === j ? 14 : 10; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fillStyle = css(o.barva); mx.fill(); mx.lineWidth = o === j ? 6 : 3; mx.strokeStyle = o === j ? '#fff' : '#14161d'; mx.stroke(); }
     },
   };
