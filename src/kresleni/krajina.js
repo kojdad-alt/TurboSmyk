@@ -147,11 +147,12 @@ function porost(trat, P, vyska, h, r) {
       L.setColorAt(i, c.set(barva).multiplyScalar(0.88 + r() * 0.24));
     });
     L.castShadow = K.castShadow = true; L.receiveShadow = true;
+    L.userData.ozdoba = K.userData.ozdoba = true;   // na nižší kvalitě se kreslí jen část (kvalita.js)
     sk.add(L, K);
   });
   const S = new T.InstancedMesh(new T.DodecahedronGeometry(1, 0), mat({ color: P.kamen }), kameny.length);
   kameny.forEach(([x, y, z], i) => { const s = 0.5 + r() * 1.6; o.position.set(x, y + s * 0.2, z); o.rotation.set(r() * 3, r() * 3, r() * 3); o.scale.set(s, s * 0.7, s); o.updateMatrix(); S.setMatrixAt(i, o.matrix); });
-  S.castShadow = true;
+  S.castShadow = S.userData.ozdoba = true;
   sk.add(S);
   return sk;
 }

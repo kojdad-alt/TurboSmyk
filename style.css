@@ -154,7 +154,6 @@ body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
 @media (max-height: 560px) { .obrazovka.menu .pata { max-width: 44%; font-size: 13px; } .karta svg { height: 62px; } .karta b { font-size: 14px; padding: 5px 10px 0; } .karta small { font-size: 12px; padding: 1px 10px 5px; } .karta { width: 138px; } .pas { padding-top: 6px; padding-bottom: 8px; } }
 @media (max-height: 560px) { .obrazovka.menu { gap: 8px; } .obrazovka.menu h1 { font-size: 44px; } .obrazovka.menu h1 br, .rezimy p, .obrazovka.menu .radek:has(.barva) > span { display: none; } .obrazovka.menu h1 span { margin-left: .16em; } .rezimy .cudl { min-height: 42px; padding-block: .3em; } .casHlava h2 { font-size: 52px; } .vysl-cas { gap: 12px !important; } .casSloupce .tab td { padding-block: .28em; } }
 @media (max-aspect-ratio: 1/1) { .vyberAuta { position: static; } .vyberAuta p { width: 62vw; } .trate { position: static; margin: auto calc(-5vw - var(--vpravo)) 0 calc(-5vw - var(--vlevo)); } .trate { order: 1; } .volby { order: 2; } .pata { order: 3; } .pata .tip { display: none; } }
-@media (prefers-reduced-motion: reduce) { #cary, .prechod { display: none; } .hlaska.ukaz, .cislo.ukaz { animation-duration: 1.2s; animation-timing-function: linear; } }
 
 /* ---------- souboje: odstupy, předjetí, čas kola ---------- */
 .souboje { left: calc(26px + var(--vlevo)); top: calc(26px + clamp(56px, 11vmin, 104px) + var(--hore)); display: grid; gap: 5px; font-size: clamp(15px, 2.4vmin, 19px); font-weight: 600; line-height: 1.15; }

@@ -27,6 +27,7 @@ const hraj = (sek, vstup) => s.evaluate(async (sek, vstup) => {
 /** Hraje po kouskách, dokud se ve hře neobjeví prvek, a počká na konec jeho náběhu. */
 const doPrvku = async (vyber, nejdyl) => { for (let i = 0; i < nejdyl * 5; i++) { if (await s.evaluate((v) => !!document.querySelector(v), vyber)) { await new Promise((r) => setTimeout(r, 420)); return; } await hraj(0.2); } };
 await s.evaluate(() => { for (let i = 0; i < 40; i++) window.__smyk.krok(1 / 60); }); await foto('1-menu');
+await s.evaluate(() => { const H = window.__smyk; H.akce.nastaveni(); document.querySelector('[data-stranka=obraz]').click(); H.krok(1 / 60); }); await foto('1-nastaveni'); await s.evaluate(() => window.__smyk.nast.zavri());
 await s.evaluate(() => window.__smyk.akce.zavodit()); await hraj(1.4); await foto('2-start');
 if (volby.mista) for (const m of volby.mista.split(',')) {
   await s.evaluate((m) => { const { ja, trat } = window.__smyk, b = trat.bod(m - 32); Object.assign(ja.auto, { x: b.x, y: b.y, z: b.z, vy: 0, smer: b.smer, pohyb: b.smer, rychlost: 40, drift: 0, misto: trat.najdi(b.x, b.z, Math.round((((m - 32) + trat.delka) % trat.delka) / trat.krok)) }); }, +m);

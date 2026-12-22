@@ -1,4 +1,9 @@
 export default {
+  jmenoJazyka: 'Čeština', nastaveni: 'Nastavení', hotovo: 'Hotovo', stranka_zvuk: 'Zvuk', stranka_obraz: 'Obraz', zapnuto: 'Zapnuto', vypnuto: 'Vypnuto',
+  nast_zvuk: 'Zvuk', nast_hlasMotor: 'Motor', nast_hlasEfekty: 'Efekty', nast_hlasHudba: 'Hudba',
+  nast_kvalita: 'Kvalita', kvalita_auto: 'Auto', kvalita_nizka: 'Nízká', kvalita_stredni: 'Střední', kvalita_vysoka: 'Vysoká', kvalitaTed: 'Hra si vybrala',
+  kvalitaPopis_nizka: 'Bez stínů, pro slabší počítače', kvalitaPopis_stredni: 'Jemnější stíny, míň stromů', kvalitaPopis_vysoka: 'Ostrý obraz a plný les',
+  nast_otresy: 'Otřesy kamery', otresy_0: 'Žádné', otresy_pul: 'Slabé', otresy_1: 'Plné', nast_klid: 'Méně pohybu', klidPopis: 'Vypne náklon, čáry a skoky kamery',
   podtitul: 'Driftuj. Nabij turbo. Uleť jim.', zavodit: 'Závodit', pokracovat: 'Pokračovat', znovu: 'Znovu', menu: 'Menu', pauza: 'Pauza',
   kolo: 'Kolo', cas: 'Čas', nejKolo: 'Nejlepší kolo', poradi: 'Pořadí', posledniKolo: 'POSLEDNÍ KOLO!', noveNej: 'Nové nejrychlejší kolo!', raketa: 'RAKETOVÝ START!', jed: 'JEĎ!', protismer: 'PROTISMĚR',
   stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VÍTĚZSTVÍ!', cil: 'CÍL', ty: 'Ty', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brzda',
