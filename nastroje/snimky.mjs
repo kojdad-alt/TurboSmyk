@@ -3,6 +3,7 @@
 //   → menu a několik okamžiků závodu, vypíše chyby z konzole. Celý závod trvá pár sekund, mezi snímky se nekreslí.
 //   --dotaz      přidá se do adresy (např. --dotaz=jazyk=en)
 //   --mista      místo celého závodu vyfotí jízdu kolem zadaných metrů trati (např. --mista=120,480,900), hodí se na ladění tratí
+//   --vykon      místo snímků projede kolo na každé trati (za sucha a kde prší i v dešti) a hlídá limity z AGENTS.md
 //   --nastaveni  JSON, který se před startem uloží jako nastavení hráče (např. --nastaveni='{"trat":"slunecna","barva":2}')
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const koren = path.resolve(import.meta.dirname, '..'), volby = Object.fromEntries(process.argv.filter((a) => a.startsWith('--')).map((a) => a.slice(2).split(/=(.*)/s))), [kam = 'snimky', w = 1280, h = 720] = process.argv.slice(2).filter((a) => !a.startsWith('--')), JEN = volby.jen?.split(',');
@@ -24,6 +25,15 @@ const hraj = (sek, vstup) => s.evaluate(async (sek, vstup) => {
   H.ovl.cti = () => vstup ?? (H.zavod.stav === 'odpocet' ? { plyn: H.zavod.odpocet < 1.1 ? 1 : 0, brzda: 0, zatac: 0, drift: false, nitro: false } : ridSoupere(H.rid, H.ja.auto, H.trat, H.zavod.cas, 1, { objekty: H.zavod.objekty, auta: H.zavod.jezdci.map((j) => j.auto) }));
   const kresli = H.r.render, n = Math.max(1, Math.round(sek * 60)); H.r.render = () => {}; for (let i = 0; i < n - 1; i++) H.krok(1 / 60); H.r.render = kresli; H.krok(1 / 60);
 }, sek, vstup);
+if ('vykon' in volby) {
+  const { TRATE } = await import('../src/data/trate.js'); let dobre = true;
+  for (const d of TRATE) for (const pocasi of d.prsi ? ['sucho', 'dest'] : ['sucho']) {
+    const v = await s.evaluate((trat, pocasi) => { const H = window.__smyk; Object.assign(H.nastaveni, { trat, pocasi }); H.rid = null; const od = performance.now(); H.akce.zavodit(); H.krok(1 / 60); H.r.getContext().finish(); return { priprava: Math.round(performance.now() - od), volani: 0, troj: 0 }; }, d.id, pocasi);
+    for (let i = 0; i < 400 && await s.evaluate(() => window.__smyk.ja.nejDal < 2); i++) { await hraj(0.2); const x = await s.evaluate(() => window.__smyk.r.info.render); v.volani = Math.max(v.volani, x.calls); v.troj = Math.max(v.troj, x.triangles); }
+    const ok = v.volani <= 200 && v.troj <= 250000; dobre &&= ok; console.log(`${ok ? 'ok ' : 'MOC'} ${d.id.padEnd(9)} ${pocasi.padEnd(5)} ${v.volani} volání, ${v.troj} trojúhelníků, příprava ${v.priprava} ms`);
+  }
+  console.log(chyby.length ? chyby.join('\n') : 'konzole bez chyb'); await b.close(); srv.close(); process.exit(dobre && !chyby.length ? 0 : 1);
+}
 /** Hraje po kouskách, dokud se ve hře neobjeví prvek, a počká na konec jeho náběhu. */
 const doPrvku = async (vyber, nejdyl) => { for (let i = 0; i < nejdyl * 5; i++) { if (await s.evaluate((v) => !!document.querySelector(v), vyber)) { await new Promise((r) => setTimeout(r, 420)); return; } await hraj(0.2); } };
 await s.evaluate(() => { for (let i = 0; i < 40; i++) window.__smyk.krok(1 / 60); }); await foto('1-menu');
