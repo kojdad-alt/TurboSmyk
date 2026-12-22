@@ -85,7 +85,7 @@ const akce = {
   menu() { naStart(); stav = 'menu'; otoceni.hlidej(false); hud.ukaz(false); zvuk.ticho(); ukazMenu(); },
   trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); vymenTrat(); },
   rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); if (idTrati() !== trat.id) vymenTrat(); },
-  vRezimu(h) { const o = rezimy.vyber(nastaveni.rezim).akce?.(h); if (o === 'menu') ukazMenu(['vRezimu', h]); else if (o) obr.vlastni(o); },
+  vRezimu(h) { const o = rezimy.vyber(nastaveni.rezim).akce?.(h); if (o === 'menu') { ukazMenu(['vRezimu', h]); if (idTrati() !== trat.id) vymenTrat(); } else if (o) obr.vlastni(o); },
   znovu() { if (stav === 'menu' || stav === 'garaz' || nast.otevrene || (rezim.jednou && zavod.stav === 'cil')) return; akce.zavodit(); uvod.konec(); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },

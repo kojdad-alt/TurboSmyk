@@ -5,7 +5,7 @@ import { TRATE } from '../data/trate.js';
 import { auto } from '../data/auta.js';
 import { BARVY_AUT } from '../kresleni/barvy.js';
 import { postavPodium } from '../kresleni/podium.js';
-import { zavodZ, panelSampionatu, tlacitkoZahodit, pasZavodu, vysledkyZavodu, poradiSampionatu, konecSampionatu } from '../ui/sampionat.js';
+import { zavodZ, panelSampionatu, pasZavodu, vysledkyZavodu, poradiSampionatu, konecSampionatu } from '../ui/sampionat.js';
 import { medaile } from '../ui/medaile.js';
 import { t } from '../texty.js';
 
@@ -69,9 +69,8 @@ export function vytvorSampionat(h) {
       const pohary = h.nacti('pohary', {}), zavody = (bezi() ? s.trate : novySampionat({ trate: id, souperi: [] }).trate).map((x) => ({ def: TRATE.find((d) => d.id === x) }));
       if (bezi()) { const ja = s.jezdci.findIndex((j) => j.hrac); s.zavody.forEach((m, i) => { zavody[i].misto = m[ja]; zavody[i].body = bodyZa(m[ja]); }); }
       return {
-        karty: pasZavodu(zavody, bezi() ? s.zavody.length : 0), tlacitko: t(bezi() ? 'pokracovat' : 'zacitSampionat'),
-        panel: bezi() ? panelSampionatu(poradi(), kolikaty(), s.trate.length, s.obtiznost) : undefined,
-        vedle: bezi() ? tlacitkoZahodit(ptaSe) : '',
+        karty: pasZavodu(zavody, bezi() ? s.zavody.length : 0), tlacitko: bezi() ? t('pokracovat') : undefined,
+        panel: bezi() ? panelSampionatu(poradi(), kolikaty(), s.trate.length, s.obtiznost, ptaSe) : undefined,
         znackaObtiznosti: (o) => (pohary[o] <= 3 ? medaile(4 - pohary[o], 'uTextu') : ''),
       };
     },

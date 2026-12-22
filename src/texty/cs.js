@@ -20,7 +20,7 @@ export default {
   medaile1: 'Bronz', medaile2: 'Stříbro', medaile3: 'Zlato', medaileZa: 'Medaile za nejlepší kolo', tvojeKolo: 'Tvoje nejlepší kolo', mamZlato: 'Zlato je tvoje', dozen1: 'Dožeň bronz', dozen2: 'Dožeň stříbro', dozen3: 'Dožeň zlato', dozenSebe: 'Dožeň sám sebe', prvniCas: 'První čas je zapsaný. Příště pojedeš proti svému duchovi.', novyRekord: 'Nový rekord!',
   chybi1: 'Na bronz chybí', chybi2: 'Na stříbro chybí', chybi3: 'Na zlato chybí', vsechnyMedaile: 'Máš zlato. Teď už zbývá jen porazit sám sebe.',
   misto: '{}. místo',
-  rezim_sampionat: 'Šampionát', popis_sampionat: 'Všechny tratě za sebou, stejní soupeři, body za umístění. Pokračovat můžeš kdykoli.', jed_sampionat: 'Začít šampionát', zacitSampionat: 'Začít šampionát', zavodZ: 'Závod {n} z {z}', zavodyPoharu: 'Závody šampionátu',
+  rezim_sampionat: 'Šampionát', popis_sampionat: 'Všechny tratě za sebou, stejní soupeři, body za umístění. Pokračovat můžeš kdykoli.', jed_sampionat: 'Začít', zavodZ: 'Závod {n} z {z}', zavodyPoharu: 'Závody šampionátu',
   bodu: 'b.', zacitZnovu: 'Začít znovu', opravduZnovu: 'Opravdu zahodit?', prubeznePoradi: 'Průběžné pořadí', konecnePoradi: 'Konečné pořadí', dalsiTrat: 'Další trať', dalsiZavod: 'Další závod', stupneVitezu: 'Stupně vítězů',
   sampion: 'ŠAMPION!', sampionVeta: 'Celý šampionát je tvůj, máš {b}', poharBere: 'Vyhrává {kdo}, ty máš {b}', novySampionat: 'Nový šampionát',
   bezWebgl: 'Tvůj prohlížeč neumí 3D grafiku (WebGL). Zkus Chrome, Edge nebo Firefox.',
