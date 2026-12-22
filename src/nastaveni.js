@@ -10,6 +10,7 @@ export const VOLBY = {
   kvalita: { vychozi: 'auto', z: ['auto', 'nizka', 'stredni', 'vysoka'] },
   autoStupen: { vychozi: 0, od: 0, do: 9 },   // kam až se minule snížila automatická kvalita
   otresy: { vychozi: 1, z: [0, 0.5, 1] },
+  vibrace: { vychozi: true, z: [true, false] },
   klavesy: { vychozi: null, over: platneKlavesy },   // null = výchozí klávesy
   klid: { vychozi: null, z: [null, true, false] },   // null = podle nastavení systému
 };

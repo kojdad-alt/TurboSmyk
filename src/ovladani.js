@@ -9,7 +9,8 @@ const SMERY = { plyn: [0, -1], brzda: [0, 1], vlevo: [-1, 0], vpravo: [1, 0] };
 export function vytvorOvladani(akce = {}) {
   const drzi = new Set(), dotyk = new Set(), JEDNOU = new Set(['kamera', 'pauza', 'znovu', 'zvuk']);
   let klavesy = {}; pri('klavesy', (m) => { klavesy = podleKodu(m ?? VYCHOZI_KLAVESY); drzi.clear(); });
-  let padPredtim = [], padSmer = '', padZa = 0;
+  let zdroj = '', padPredtim = [], padSmer = '', padZa = 0;
+  addEventListener('keydown', () => { zdroj = 'klavesy'; }, true); addEventListener('pointerdown', (e) => { zdroj = e.pointerType; }, true);
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
     const kod = sjednot(e.code), co = klavesy[kod], smer = SMERY[SIPKY[kod] ?? co];
@@ -41,7 +42,7 @@ export function vytvorOvladani(akce = {}) {
     koren.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  const pad = () => [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected);
+  const pad = () => { const p = [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected); if (p && (p.buttons.some((b) => b.pressed) || p.axes.some((o) => Math.abs(o) > 0.4))) zdroj = 'pad'; return p; };
   /** Vrátí funkci, která řekne, jestli bylo tlačítko stisknuté právě teď. */
   const stisky = (p) => { const ted = p.buttons.map((b) => b.pressed), pred = padPredtim; padPredtim = ted; return (i) => ted[i] && !pred[i]; };
 
@@ -54,6 +55,7 @@ export function vytvorOvladani(akce = {}) {
       if (smer !== padSmer) { padSmer = smer; padZa = 0.38; if (smer) akce.posun?.(...SMERY[smer]); } else if (smer && (padZa -= dt) <= 0) { padZa = 0.13; akce.posun?.(...SMERY[smer]); }
       if (novy(0)) akce.stisk?.(); else if (novy(9)) akce.start?.(); else if (novy(1)) akce.pauza?.();
     },
+    /** Gamepad, který hráč právě používá, a jestli místo něj hraje prstem. */ pad: () => { const p = pad(); return zdroj === 'pad' ? p : null; }, dotykem: () => zdroj === 'touch',
     pripojDotyk, dotykovy: matchMedia('(pointer: coarse)').matches,
     zpet: () => drzi.has('zpet'),
     cti() {
