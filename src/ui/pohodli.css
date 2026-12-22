@@ -31,7 +31,7 @@ input[type="range"]::-moz-range-track { height: 10px; transform: skewX(-18deg); 
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 30px; margin-top: -10px; background: #fff; border: 0; border-radius: 0; }
 input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #fff; border: 0; border-radius: 0; transform: skewX(-18deg); }
 
-@media (max-height: 560px) { .obrazovka.nast { gap: 8px; } .obrazovka.nast .cudl.hlavni { font-size: 20px !important; } .nradky { gap: 0; min-height: 0; } .nradek { min-height: 47px; } }
+@media (max-height: 560px) { .obrazovka.nast { gap: 8px; } .obrazovka.nast .cudl.hlavni { font-size: 20px !important; } .nradky { gap: 0; min-height: calc(100vh - 200px); } .nradek { min-height: 47px; } }
 @media (max-width: 900px) { .obrazovka.nast { background: linear-gradient(90deg, rgba(20,22,29,.93) 0, rgba(20,22,29,.86) 60%, rgba(20,22,29,.5)); } }
 @media (max-width: 640px) { .obrazovka.nast { background: rgba(20,22,29,.9); } .nradek { grid-template-columns: 1fr; } .nradek.posuvnik { grid-template-columns: 1fr 52px; } .nradek.posuvnik .nazev { grid-column: 1 / -1; margin-bottom: -10px; } }
 .klavesnice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 30px; margin-top: 6px; }
@@ -42,6 +42,19 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #
 #ui .cudl.nabira { background: var(--zluta); color: var(--cerna); }
 .klavesnice > .cudl { justify-self: start; font-size: 15px !important; padding: .4em 1em; margin-top: 4px; } .cudl:disabled { opacity: .4; cursor: default; }
 @media (max-width: 640px) { .klavesnice { grid-template-columns: 1fr; } }
+
+/* ---------- posuvník a náklon místo šipek ---------- */
+.volant { display: none; }
+.dotyk[data-rizeni="posuvnik"] .sip, .dotyk[data-rizeni="naklon"] .sip { display: none; }
+.dotyk[data-rizeni="posuvnik"] .volant { display: block; position: absolute; left: calc(20px + var(--vlevo)); bottom: calc(var(--okraj) + var(--dole)); width: calc(var(--tl) * 2.35); height: calc(var(--tl) * .9); pointer-events: auto; touch-action: none; isolation: isolate; }
+.dotyk[data-rizeni="posuvnik"] .volant::before { content: ""; position: absolute; inset: 0; transform: skewX(-8deg); border: 3px solid rgba(255,255,255,.85); background: linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(255,255,255,.55) 0 calc(50% + 1.5px), transparent 0) rgba(12,14,20,.42); }
+.dotyk[data-rizeni="posuvnik"] .volant::after { content: ""; position: absolute; inset: -16px -14px; }
+.dotyk[data-rizeni="posuvnik"] .volant i { position: absolute; left: 50%; top: 9px; bottom: 9px; width: 30%; background: rgba(255,255,255,.86); transform: translateX(calc(-50% + var(--x, 0) * 108%)) skewX(-8deg); transition: transform .09s; }
+.volant.drzi i { background: var(--zluta) !important; transition: none !important; }
+.dotyk[data-rizeni="naklon"] .volant { display: block; position: absolute; left: 50%; bottom: calc(12px + var(--dole)); width: 150px; height: 12px; margin-left: -75px; transform: skewX(-18deg); background: rgba(12,14,20,.5); border: 2px solid rgba(255,255,255,.7); }
+.dotyk[data-rizeni="naklon"] .volant i { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 12px; margin-left: -6px; background: var(--zluta); transform: translateX(calc(var(--x, 0) * 67px)); }
+/* levá ruka má při náklonu volno, dostane velkou brzdu */
+.dotyk[data-rizeni="naklon"] .b { --sirka: var(--tl); right: auto; left: calc(20px + var(--vlevo)); bottom: calc(var(--okraj) + var(--dole)); font-size: 17px !important; }
 
 /* ---------- otočení telefonu ---------- */
 .obrazovka.otoc { background: rgba(20,22,29,.94); gap: 14px; z-index: 5; }

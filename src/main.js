@@ -30,6 +30,7 @@ import { propojNastaveni } from './pohodli.js';
 import { vytvorKvalitu } from './kresleni/kvalita.js';
 import { vytvorNastaveni } from './ui/nastaveni.js';
 import { vytvorVibrace } from './vibrace.js';
+import { vytvorVolant } from './ui/volant.js';
 import { celaObrazovka, vytvorOtoceni } from './ui/displej.js';
 
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
@@ -81,7 +82,7 @@ function rosta(jenHrac) {
 function naStart() { pripravTrat(idTrati()); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); prulet = -1; }
 
 const akce = {
-  zavodit() { zvuk.start(); pripravTrat(idTrati()); rosta(false); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); otoceni.hlidej(true); if (!TEST) uvod.spust(zavod, trat); },
+  zavodit() { zvuk.start(); pripravTrat(idTrati()); rosta(false); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); if (ovl.dotykovy) volant.povol(); otoceni.hlidej(true); if (!TEST) uvod.spust(zavod, trat); },
   menu() { naStart(); stav = 'menu'; otoceni.hlidej(false); hud.ukaz(false); zvuk.ticho(); ukazMenu(); },
   trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); vymenTrat(); },
   rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); if (idTrati() !== trat.id) vymenTrat(); },
@@ -104,13 +105,14 @@ const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
 /** V menu se mění trať: přes obraz přejede pruh a auto se pak objeví na novém startu. */
 function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); }); }
 function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); }
-const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), vibrace = vytvorVibrace(ovl), nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace });
+const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), vibrace = vytvorVibrace(ovl), volant = vytvorVolant(hud.dotyk, { bezCidla: () => { hud.hlaska(t('bezNaklonu')); nast.obnov(); } });
+const nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace, volant, dotykovy: ovl.dotykovy });
 propojNastaveni({ kamera, zvuk, kvalita });
 const otoceni = vytvorOtoceni(ui, { dotykovy: ovl.dotykovy, poNavratu: () => { if (stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); } });
 document.addEventListener('fullscreenchange', () => nast.obnov());
 const garaz = vytvorGaraz({ r, nastaveni, uloz, zvuk, obr }); Object.assign(akce, garaz.akce);
 const zpetDoMenu = akce.menu; akce.menu = () => (stav === 'garaz' ? prechod(() => { garaz.zavri(); zpetDoMenu(); }) : zpetDoMenu());
-ovl.pripojDotyk(hud.dotyk); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
+ovl.pripojDotyk(hud.dotyk); ovl.pripojVolant(volant.zatac); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
 
 function udalosti() {
@@ -196,5 +198,5 @@ function smycka(ted) {
   kvalita.snimek(dt); krok(Math.min(0.1, dt));
 }
 akce.menu();
-if (TEST) window.__smyk = { krok, akce, ovl, uvod, nastaveni, get stav() { return stav; }, get zavod() { return zavod; }, get ja() { return ja; }, kamera, r, scena, kvalita, nast, get trat() { return trat; } };
+if (TEST) window.__smyk = { krok, akce, ovl, volant, uvod, nastaveni, get stav() { return stav; }, get zavod() { return zavod; }, get ja() { return ja; }, kamera, r, scena, kvalita, nast, get trat() { return trat; } };
 else requestAnimationFrame(smycka);

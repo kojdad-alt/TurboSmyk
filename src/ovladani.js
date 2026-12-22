@@ -9,7 +9,7 @@ const SMERY = { plyn: [0, -1], brzda: [0, 1], vlevo: [-1, 0], vpravo: [1, 0] };
 export function vytvorOvladani(akce = {}) {
   const drzi = new Set(), dotyk = new Set(), JEDNOU = new Set(['kamera', 'pauza', 'znovu', 'zvuk']);
   let klavesy = {}; pri('klavesy', (m) => { klavesy = podleKodu(m ?? VYCHOZI_KLAVESY); drzi.clear(); });
-  let zdroj = '', padPredtim = [], padSmer = '', padZa = 0;
+  let volant = null, zdroj = '', padPredtim = [], padSmer = '', padZa = 0;
   addEventListener('keydown', () => { zdroj = 'klavesy'; }, true); addEventListener('pointerdown', (e) => { zdroj = e.pointerType; }, true);
   addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement && e.target.type !== 'range') return;
@@ -56,12 +56,14 @@ export function vytvorOvladani(akce = {}) {
       if (novy(0)) akce.stisk?.(); else if (novy(9)) akce.start?.(); else if (novy(1)) akce.pauza?.();
     },
     /** Gamepad, který hráč právě používá, a jestli místo něj hraje prstem. */ pad: () => { const p = pad(); return zdroj === 'pad' ? p : null; }, dotykem: () => zdroj === 'touch',
+    /** Posuvník nebo náklon: funkce vrací -1 až 1, nebo null, když se řídí šipkami. */ pripojVolant(f) { volant = f; },
     pripojDotyk, dotykovy: matchMedia('(pointer: coarse)').matches,
     zpet: () => drzi.has('zpet'),
     cti() {
       const ma = (x) => drzi.has(x) || dotyk.has(x);
       const v = { plyn: ma('plyn') ? 1 : 0, brzda: ma('brzda') ? 1 : 0, zatac: (ma('vpravo') ? 1 : 0) - (ma('vlevo') ? 1 : 0), drift: ma('drift'), nitro: ma('nitro') };
       if (this.dotykovy && !v.brzda) v.plyn = 1;   // na dotyku se plyn drží sám
+      if (this.dotykovy && !v.zatac) v.zatac = volant?.() ?? 0;
       const p = pad();
       if (p) {
         const t = (i) => p.buttons[i]?.value ?? 0, osa = p.axes[0] ?? 0;
