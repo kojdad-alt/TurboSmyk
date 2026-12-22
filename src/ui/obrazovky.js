@@ -1,0 +1,37 @@
+// Menu, pauza a výsledky.
+import { t, casText } from '../texty.js';
+import { BARVY_AUT } from '../kresleni/barvy.js';
+import { el } from './hud.js';
+const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
+const cudl = (akce, text, dalsi = '') => `<button class="cudl ${dalsi}" data-akce="${akce}"><span>${text}</span></button>`;
+
+export function vytvorObrazovky(koren, akce, zvuk) {
+  let ted = null;
+  const ukaz = (html) => {
+    ted?.remove(); ted = null; if (!html) return null;
+    ted = el(html); koren.append(ted);
+    ted.addEventListener('click', (e) => { const b = e.target.closest('[data-akce]'); if (!b) return; zvuk.start(); zvuk.klik(); akce[b.dataset.akce]?.(b.dataset.hodnota, b); });
+    ted.querySelector('.hlavni')?.focus({ preventScroll: true });
+    return ted;
+  };
+  return {
+    zavri: () => ukaz(null), get otevrena() { return !!ted; }, potvrd: () => ted?.querySelector('.hlavni')?.click(),
+    menu(n, rekord, dotykovy) {
+      ukaz(`<section class="obrazovka menu"><header><h1>TURBO<br><span>SMYK</span></h1><p class="podtitul">${t('podtitul')}</p></header>
+        <div class="volby">
+          <div class="radek"><span>${t('barva')}</span>${BARVY_AUT.map((b, i) => `<button class="barva" data-akce="barva" data-hodnota="${i}" style="--b:${css(b)}" aria-pressed="${i === n.barva}" aria-label="${t('barva')} ${i + 1}"></button>`).join('')}</div>
+          <div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${t(o)}</span></button>`).join('')}</div>
+          ${cudl('zavodit', t('zavodit'), 'hlavni')}
+        </div>
+        <footer class="pata"><p>${t('trat_' + n.trat)} · ${t('rekord')}: ${rekord ? casText(rekord) : t('zadny')}</p><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : t('napoveda')}</p></footer></section>`);
+    },
+    oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); },
+    pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('zvuk', `${t('zvuk')}: ${zvuk.ztlumeno ? '✕' : '✓'}`)}</div></div></section>`); },
+    vysledky(v, rekord) {
+      const ja = v.find((x) => x.jezdec.hrac);
+      ukaz(`<section class="obrazovka stred vysl"><h2>${ja.poradi === 1 ? t('vyhra') : `${t('cil')} · ${ja.poradi}.`}</h2>${rekord ? `<p class="podtitul" style="color:var(--zluta)">${t('noveNej')} ${casText(ja.nejKolo)}</p>` : ''}
+        <table class="tab"><tbody>${v.map((x) => `<tr class="${x.jezdec.hrac ? 'ja' : ''}"><td>${x.poradi}.</td><td><i style="--b:${css(x.jezdec.barva)}"></i>${x.jezdec.jmeno}</td><td>${x.odhad ? '~' : ''}${casText(x.cas)}</td></tr>`).join('')}</tbody></table>
+        <div class="radek" style="justify-content:center">${cudl('znovu', t('znovu'), 'hlavni')}${cudl('menu', t('menu'))}</div></section>`);
+    },
+  };
+}
