@@ -126,7 +126,7 @@ function udalosti() {
     if (u.typ === 'smyk' && u.jezdec === ja) smyk.udalost(u);
     if (u.typ === 'odpocet') { hud.cislo(u.cislo); zvuk.odpocet(); }
     if (u.typ === 'start') { hud.cislo(t('jed')); zvuk.zelena(); vibrace.udalost(u); }
-    if (u.typ === 'raketa') { hud.hlaska(t('raketa'), 'var(--zluta)'); kamera.kopnout(1); }
+    if (u.typ === 'raketa') { hud.hlaska(t('raketa'), 'var(--zluta)', 0.75); kamera.kopnout(1); }
     if (u.typ === 'kolo' && u.jezdec === ja && !ja.cil) { if (u.posledni) { hud.hlaska(t('posledniKolo'), 'var(--zluta)'); zvuk.posledni(); } else { if (u.nejlepsi) hud.hlaska(t('noveNej'), 'var(--zluta)'); zvuk.kolo(); } }
     if (u.typ === 'cil' && u.jezdec === ja) { zvuk.cil(ja.poradi === 1); efekty.konfety(trat.bod(3)); hud.hlaska(ja.poradi === 1 ? t('vyhra') : t('misto').replace('{}', ja.poradi), 'var(--zluta)'); }
   }
