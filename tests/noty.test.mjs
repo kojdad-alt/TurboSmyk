@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nota, akord, takt, rozepis, podMelodii, polozAkord, frekvence } from '../src/jadro/noty.js';
 import { SKLADBY, RYTMY } from '../src/data/skladby.js';
+import { TRATE } from '../src/data/trate.js';
 
 test('noty a akordy se čtou správně', () => {
   assert.equal(nota('A4'), 69); assert.equal(nota('C#5'), 73); assert.equal(nota('Bb4'), 70);
@@ -19,6 +20,8 @@ test('akord se vejde do oktávy a druhý hlas ladí s akordem', () => {
     assert.ok(d <= 73 && d >= 64);
   }
 });
+
+test('každá trať odkazuje na existující skladbu', () => { for (const t of TRATE) assert.ok(!t.hudba || SKLADBY[t.hudba], t.id); });
 
 for (const [id, s] of Object.entries(SKLADBY)) {
   test(`skladba ${id}: melodie drží tóninu i akordy`, () => {

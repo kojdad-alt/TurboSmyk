@@ -8,7 +8,8 @@ const cesta = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bi
 const b = await puppeteer.launch({ executablePath: cesta, headless: true, args: ['--mute-audio'] }), s = await b.newPage();
 s.on('pageerror', (e) => console.log('CHYBA', e.message)); await s.goto(`http://localhost:${srv.address().port}/`);
 fs.mkdirSync(kam, { recursive: true });
-const NALADY = [['menu', 42, 0, false, false], ['start', 7, 0, false, false], ['zavod', 14, 0.15, false, false], ['zavod', 65, 1, false, false], ['zavod', 14, 1, true, false], ['zavod', 14, 1, false, true]];
+const NALADY = [['menu', 42, 0, false, false], ['start', 7, 0, false, false], ['zavod', 14, 0.15, false, false], ['zavod', 14, 1, false, false], ['zavod', 14, 1, true, false], ['zavod', 14, 1, false, true],
+  ...['neon', 'slunce', 'divocina'].flatMap((s) => [[s, 14, 0.15, false, false], [s, 14, 1, false, false], [s, 14, 1, true, false]])];
 for (const [id, sek, rychlost, nitro, posledni] of NALADY) {
   const jm = `${id}${rychlost ? '-' + rychlost : ''}${nitro ? '-nitro' : ''}${posledni ? '-posledni' : ''}`; if (jen && !jm.includes(jen)) continue;
   const v = await s.evaluate(async (id, sek, rychlost, nitro, posledni) => {
