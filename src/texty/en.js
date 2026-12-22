@@ -15,6 +15,7 @@ export default {
   kolo: 'Lap', cas: 'Time', nejKolo: 'Best lap', poradi: 'Position', posledniKolo: 'FINAL LAP!', noveNej: 'New fastest lap!', raketa: 'ROCKET START!', jed: 'GO!', protismer: 'WRONG WAY',
   stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VICTORY!', cil: 'FINISH', ty: 'You', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brake',
   rekord: 'Record', zadny: 'none yet', barva: 'Colour', obtiznost: 'Rivals', lehka: 'Chill', stredni: 'Racers', tezka: 'Legends',
+  radaRaketa: 'Rocket start: hit the throttle just after the 1', radaRaketaDotyk: 'Rocket start: grab Drift just after the 1',
   napovedaDotyk: 'Throttle is automatic. Steer on the left, drift and nitro on the right.',
   tip: 'Hold the drift through a corner until the sparks change colour. Blue, orange, purple: the longer, the bigger the turbo.', zvuk: 'Sound', trat_slunecna: 'Sunny Loop', trat_mesto: 'Neon Night', nacitam: 'Starting engines…',
   stranka_hra: 'Game', nast_pocasi: 'Weather', pocasi_nahodne: 'Random', pocasi_sucho: 'Dry', pocasi_dest: 'Rain', pocasiPopis: 'Wet roads are slippery. Applies from the next race.', mokro: 'Rain, slippery road',

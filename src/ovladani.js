@@ -62,7 +62,8 @@ export function vytvorOvladani(akce = {}) {
     cti() {
       const ma = (x) => drzi.has(x) || dotyk.has(x);
       const v = { plyn: ma('plyn') ? 1 : 0, brzda: ma('brzda') ? 1 : 0, zatac: (ma('vpravo') ? 1 : 0) - (ma('vlevo') ? 1 : 0), drift: ma('drift'), nitro: ma('nitro') };
-      if (this.dotykovy && !v.brzda) v.plyn = 1;   // na dotyku se plyn drží sám
+      // na dotyku se plyn drží sám, jen při odpočtu ho nahrazuje drift nebo nitro, jinak by nešel raketový start
+      if (this.dotykovy && !v.brzda && (!akce.odpocet?.() || v.drift || v.nitro)) v.plyn = 1;
       if (this.dotykovy && !v.zatac) v.zatac = volant?.() ?? 0;
       const p = pad();
       if (p) {

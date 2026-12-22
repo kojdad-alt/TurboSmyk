@@ -16,6 +16,8 @@ Klávesy si můžeš změnit v Nastavení, záložka Ovládání.
 
 Přejezd šipek na trati dá krátké turbo, modrý kanystr dolije nitro a za chvíli se vrátí. Drž se vteřinu těsně za soupeřem a vzduchový vak tě vtáhne dopředu.
 
+**Raketový start:** plyn zmáčkni až chvilku po jedničce, na mobilu místo plynu chytni Drift.
+
 Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím déle vydržíš, tím větší turbo dostaneš po puštění. Za smyk jsou i body: drifty krátce po sobě zvedají násobič, náraz do svodidla ho shodí. Rekord se pamatuje pro každou trať.
 
 ## Na plochu a bez internetu
