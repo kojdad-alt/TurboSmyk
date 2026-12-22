@@ -3,13 +3,15 @@
 import { t, jazyk, JAZYKY, zmenJazyk } from '../texty.js';
 import { nastaveni, zmen, chceKlid } from '../nastaveni.js';
 import { el } from './hud.js';
+import { radekKlaves } from './klavesy.js';
 
 const posuvnik = (klic, dalsi) => ({ typ: 'posuvnik', klic, ...dalsi });
 /** moznosti: [hodnota, klíč textu] */
 const volba = (klic, moznosti, dalsi) => ({ typ: 'volba', klic, moznosti, ...dalsi });
 export const ANO_NE = [[true, 'zapnuto'], [false, 'vypnuto']];
 
-/** h = { zvuk, kvalita }; `kdyz` řádek schová, `cti` přečte hodnotu, která se neukládá přímo, `po` je ukázka po změně. */
+/** h = { zvuk, kvalita }; `kdyz` řádek schová, `cti` přečte hodnotu, která se neukládá přímo, `po` je ukázka po změně.
+ *  Řádek typu „vlastni“ má svoje `html()` a `klik(tlacitko, prekresli)`. */
 export const STRANKY = {
   zvuk: [
     { typ: 'volba', klic: 'zvuk', moznosti: ANO_NE, cti: (h) => !h.zvuk.ztlumeno, zapis: (h, v) => { if (v === h.zvuk.ztlumeno) h.zvuk.prepni(); } },
@@ -20,10 +22,12 @@ export const STRANKY = {
     volba('otresy', [[0, 'otresy_0'], [0.5, 'otresy_pul'], [1, 'otresy_1']]),
     volba('klid', ANO_NE, { cti: chceKlid, poznamka: () => t('klidPopis') }),
   ],
+  ovladani: [radekKlaves],
 };
 let stranka = 'zvuk';
 
 const radek = (r, i, h) => {
+  if (r.typ === 'vlastni') return `<div data-vlastni="${i}">${r.html(h)}</div>`;
   const v = r.cti ? r.cti(h) : nastaveni[r.klic], nazev = t('nast_' + r.klic), pozn = r.poznamka ? `<small data-poznamka="${i}">${r.poznamka(h)}</small>` : '';
   const kus = r.typ === 'posuvnik'
     ? `<input type="range" min="0" max="100" step="10" value="${v}" data-i="${i}" aria-label="${nazev}" style="--v:${v}%"><output>${v} %</output>`
@@ -42,8 +46,9 @@ export function vytvorNastaveni(koren, h) {
       <nav class="zalozky" role="tablist">${Object.keys(STRANKY).map((s) => `<button class="cudl" role="tab" data-stranka="${s}" aria-selected="${s === stranka}" aria-pressed="${s === stranka}"><span>${t('stranka_' + s)}</span></button>`).join('')}</nav>
       <div class="nradky">${radky().map((r, i) => radek(r, i, h)).join('')}</div>
       <footer><button class="cudl hlavni" data-zpet><span>${t('hotovo')}</span></button></footer></section>`);
+    const posunuto = o?.querySelector('.nradky').scrollTop ?? 0;
     if (o) o.replaceWith(nove); else koren.append(nove);
-    o = nove;
+    o = nove; if (vyber) o.querySelector('.nradky').scrollTop = posunuto;
     o.addEventListener('click', klik); o.addEventListener('input', posun); o.addEventListener('change', pusteno);
     o.querySelector(vyber ?? `[data-stranka="${stranka}"]`)?.focus({ preventScroll: true });
   }
@@ -53,6 +58,7 @@ export function vytvorNastaveni(koren, h) {
     if ('zpet' in d) zavri();
     else if (d.stranka) { stranka = d.stranka; kresli(); }
     else if (d.jazyk) { zmenJazyk(d.jazyk); kresli(`[data-jazyk="${d.jazyk}"]`); }
+    else if (b.closest('[data-vlastni]')) radky()[b.closest('[data-vlastni]').dataset.vlastni].klik(b, kresli);
     else if (d.k) {
       const r = radky()[d.i], v = r.moznosti[d.k][0];
       if (r.zapis) r.zapis(h, v); else zmen(r.klic, v);

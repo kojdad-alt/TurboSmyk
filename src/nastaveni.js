@@ -1,7 +1,8 @@
 // Nastavení hráče na jednom místě. Kdokoli si hodnotu přečte z `nastaveni`, změní přes `zmen` a hlídá přes `pri`.
 // Ukládá se do `smyk.nastaveni` spolu s volbami z menu. Nová volba = nový záznam ve VOLBY.
+import { platneKlavesy } from './jadro/klavesy.js';
 
-/** Povolené hodnoty: `od`–`do` pro posuvník, `z` pro výběr. Co v uložených datech nesedí, vrátí se na `vychozi`. */
+/** Povolené hodnoty: `od`–`do` pro posuvník, `z` pro výběr, `over` pro cokoli jiného. Co v uložených datech nesedí, vrátí se na `vychozi`. */
 export const VOLBY = {
   hlasMotor: { vychozi: 80, od: 0, do: 100 },
   hlasEfekty: { vychozi: 80, od: 0, do: 100 },
@@ -9,6 +10,7 @@ export const VOLBY = {
   kvalita: { vychozi: 'auto', z: ['auto', 'nizka', 'stredni', 'vysoka'] },
   autoStupen: { vychozi: 0, od: 0, do: 9 },   // kam až se minule snížila automatická kvalita
   otresy: { vychozi: 1, z: [0, 0.5, 1] },
+  klavesy: { vychozi: null, over: platneKlavesy },   // null = výchozí klávesy
   klid: { vychozi: null, z: [null, true, false] },   // null = podle nastavení systému
 };
 

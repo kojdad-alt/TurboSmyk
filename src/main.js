@@ -75,7 +75,7 @@ const akce = {
   menu() { naStart(); stav = 'menu'; hud.ukaz(false); zvuk.ticho(); ukazMenu(); },
   trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); prechod(() => { if (stav === 'menu') { naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); } }); },
   rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); },
-  znovu() { if (stav === 'menu') return; akce.zavodit(); },
+  znovu() { if (stav === 'menu' || nast.otevrene) return; akce.zavodit(); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
   barva(h) { prulet = -1; nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },

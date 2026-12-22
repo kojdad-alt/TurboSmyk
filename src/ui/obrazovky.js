@@ -2,6 +2,7 @@
 import { t, casText } from '../texty.js';
 import { BARVY_AUT } from '../kresleni/barvy.js';
 import { el } from './hud.js';
+import { napovedaKlaves } from './klavesy.js';
 import { kartyTrati, ozivKarty } from './vyberTrati.js';
 const css = (b) => '#' + (b >>> 0).toString(16).padStart(6, '0');
 const KOLO = '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="4"/><path stroke-width="4" d="M12 1v5m0 12v5M1 12h5m12 0h5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5m-15.6 0 3.5-3.5m8.6-8.6 3.5-3.5"/></svg>';
@@ -31,7 +32,7 @@ export function vytvorObrazovky(koren, akce, zvuk) {
         </div>
         <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶</span></button></div>
         ${kartyTrati(n.trat, R.rekord, R.znacka)}
-        <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : t('napoveda')}</p></footer></section>`);
+        <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : napovedaKlaves()}</p></footer></section>`);
       ozivKarty(ted, akce.trat);
       if (zaostri) ted.querySelector(`[data-akce="${zaostri[0]}"][data-hodnota="${zaostri[1]}"]`)?.focus({ preventScroll: true });
     },
