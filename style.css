@@ -61,8 +61,9 @@ h1 span { color: var(--cervena); }
 .radek > span { width: 100%; font-size: 14px; color: var(--seda); }
 .cudl { border: 0; cursor: pointer; background: rgba(255,255,255,.13); padding: .62em 1.15em; font-weight: 600; font-size: 17px !important; transform: skewX(-12deg); transition: background .12s, transform .12s; min-height: 44px; }
 .cudl > * { display: inline-block; transform: skewX(12deg); }
-.cudl:hover, .cudl:focus-visible { background: rgba(255,255,255,.28); }
-.cudl:focus-visible, .barva:focus-visible { outline: 3px solid var(--zluta); outline-offset: 3px; }
+.cudl:hover, body.klavesami .cudl:focus { background: rgba(255,255,255,.28); }
+.cudl:focus, .barva:focus { outline: none; }
+body.klavesami .obrazovka :focus { outline: 3px solid var(--zluta); outline-offset: 3px; }
 .cudl:active { transform: skewX(-12deg) scale(.96); }
 #ui .cudl[aria-pressed="true"] { background: var(--bila); color: var(--cerna); }
 .cudl.hlavni { background: var(--cervena); font-size: clamp(24px, 4.6vmin, 38px) !important; font-weight: 700; font-style: italic; padding: .42em 1.4em; }

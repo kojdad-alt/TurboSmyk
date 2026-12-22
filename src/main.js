@@ -13,6 +13,7 @@ import { vytvorOvladani } from './ovladani.js';
 import { vytvorZvuk } from './zvuk.js';
 import { vytvorHud } from './ui/hud.js';
 import { vytvorObrazovky } from './ui/obrazovky.js';
+import { vytvorPohyb } from './ui/pohyb.js';
 import { t } from './texty.js';
 
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
@@ -58,14 +59,16 @@ const akce = {
   menu() { pripravTrat(nastaveni.trat); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); stav = 'menu'; hud.ukaz(false); zvuk.ticho(); obr.menu(nastaveni, nacti('rekord.' + nastaveni.trat, 0), ovl.dotykovy); },
   znovu() { if (stav === 'menu') return; akce.zavodit(); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
-  pauza() { if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
+  pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
   barva(h) { nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },
   obtiznost(h) { nastaveni.obtiznost = h; uloz('nastaveni', nastaveni); obr.oznac('obtiznost', h); },
   kamera() { if (stav !== 'zavod') return; kamera.pohled = (kamera.pohled + 1) % POHLEDY.length; nastaveni.pohled = kamera.pohled; uloz('nastaveni', nastaveni); kamera.reset(); },
   zvuk() { zvuk.prepni(); if (stav === 'pauza') obr.pauza(); },
   potvrd() { if (obr.otevrena && document.activeElement?.closest?.('.obrazovka') == null) obr.potvrd(); },
-  jede: () => stav === 'zavod',
+  jede: () => stav === 'zavod' && !obr.otevrena,
+  vNabidce: () => obr.otevrena, posun: (dx, dy) => pohyb.posun(dx, dy), stisk: () => pohyb.stisk(), start: () => obr.potvrd(),
 };
+const pohyb = vytvorPohyb(ui);
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce);
 ovl.pripojDotyk(hud.dotyk); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
@@ -97,6 +100,7 @@ function udalosti() {
 let vstup = {};
 function krok(dt) {
   cas += dt;
+  if (obr.otevrena) ovl.nabidka(dt);
   if (stav === 'zavod') {
     vstup = ovl.cti(); zbytek = Math.min(zbytek + dt, 0.1);
     while (zbytek >= DT) { stare = zavod.jezdci.map((j) => ({ x: j.auto.x, y: j.auto.y, z: j.auto.z, smer: j.auto.smer, pohyb: j.auto.pohyb })); krokZavodu(zavod, vstup); udalosti(); zbytek -= DT; }
