@@ -173,4 +173,4 @@ body.klavesami .obrazovka .karta:focus { outline-offset: 4px; }
 @keyframes predjeti { 0% { opacity: 0; transform: translateY(-18px) skewX(-12deg); } 12%, 82% { opacity: 1; transform: skewX(-12deg); } 100% { opacity: 0; transform: translateY(-10px) skewX(-12deg); } }
 @keyframes mezicas { 0% { opacity: 0; transform: translateY(14px); } 9%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (max-height: 560px) { .souboje { left: calc(134px + var(--vlevo)); top: calc(17px + var(--hore)); font-size: 14px; gap: 3px; } .predjeti { left: calc(132px + var(--vlevo)); top: calc(57px + var(--hore)); translate: 0 0; font-size: 15px; } }
-@media (max-aspect-ratio: 1/1) { body.dotykovy .souboje { top: calc(31% + var(--hore)); } }
+@media (max-aspect-ratio: 1/1) { body.dotykovy .souboje { top: 31%; } body.dotykovy .predjeti { top: 38%; } }
