@@ -35,6 +35,11 @@ export function vytvorKameru(pomer) {
       k.fov += (fov - k.fov) * tlum(5, dt);
       k.updateProjectionMatrix();
     },
+    /** Nízký průlet nad tratí (ukázka trati v menu). Bere průměr několika bodů, aby zatáčky neškubaly. */
+    prulet(trat, s) {
+      const prumer = (od, dy) => { let x = 0, y = 0, z = 0; for (let i = 0; i < 5; i++) { const b = trat.bod(s + od + i * 9); x += b.x / 5; y += b.y / 5; z += b.z / 5; } return [x, y + dy, z]; };
+      k.position.set(...prumer(-18, 5.6)); cil.set(...prumer(26, 1.6)); k.lookAt(cil); k.fov = 62; k.updateProjectionMatrix(); smer = null;
+    },
     /** Oblet kolem auta: menu a cíl. */
     oblet(a, cas, dal = 7.5, vys = 2.6, stred = 0.8) {
       k.position.set(a.x + Math.sin(cas) * dal, a.y + vys, a.z + Math.cos(cas) * dal); cil.set(a.x, a.y + stred, a.z); k.lookAt(cil); k.fov = 48; k.updateProjectionMatrix(); smer = null;

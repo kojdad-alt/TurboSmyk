@@ -37,7 +37,9 @@ export function vytvorPohyb(koren) {
       if (!document.body.classList.contains('klavesami')) { vyber(ted); return; }
       if (dx && ted.type === 'range') { if (dx > 0) ted.stepUp(); else ted.stepDown(); ted.dispatchEvent(new Event('input', { bubbles: true })); return; }
       const jine = prvky(o).filter((e) => e !== ted);
-      vyber(jine[nejblizsi(ted.getBoundingClientRect(), jine.map((e) => e.getBoundingClientRect()), dx, dy)]);
+      const cil = jine[nejblizsi(ted.getBoundingClientRect(), jine.map((e) => e.getBoundingClientRect()), dx, dy)], sk = cil?.closest('[data-skupina]');
+      // do skupiny (třeba tratě) se vstupuje na to, co je v ní právě vybrané
+      if (cil) vyber(sk && !sk.contains(ted) ? sk.querySelector('[aria-pressed="true"]') ?? cil : cil); else if (dx && ted.closest('[data-skupina]')) vyber(o.querySelector('.hlavni'));
     },
     /** Zmáčkne vybraný prvek; když není vybraný žádný, hlavní tlačítko obrazovky. */
     stisk() { const o = obrazovka(), e = document.activeElement; (o?.contains(e) && e !== o ? e : o?.querySelector('.hlavni'))?.click(); },
