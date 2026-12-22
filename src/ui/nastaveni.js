@@ -29,6 +29,9 @@ export const STRANKY = {
     volba('vibrace', ANO_NE, { poznamka: () => t('vibracePopis'), po: (h) => h.vibrace.ukazka() }),
     radekKlaves,
   ],
+  hra: [
+    volba('pocasi', [['nahodne', 'pocasi_nahodne'], ['sucho', 'pocasi_sucho'], ['dest', 'pocasi_dest']], { poznamka: () => t('pocasiPopis') }),
+  ],
 };
 let stranka = 'zvuk';
 

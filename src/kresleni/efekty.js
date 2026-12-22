@@ -58,11 +58,12 @@ export function vytvorEfekty(scena, slabe = false) {
   const kour = new Castice(scena, slabe ? 90 : 260, new T.IcosahedronGeometry(0.5, 1), new T.MeshBasicMaterial({ transparent: true, opacity: 0.2, depthWrite: false }));
   const jiskry = new Castice(scena, slabe ? 60 : 180, new T.BoxGeometry(0.07, 0.07, 0.2), new T.MeshBasicMaterial({ toneMapped: false }));
   const stopy = new Stopy(scena, slabe ? 700 : 2200);
-  let casovac = 0, prach = 0xb99b6b;
+  const sprej = new Castice(scena, slabe ? 140 : 460, new T.IcosahedronGeometry(0.5, 0), new T.MeshBasicMaterial({ transparent: true, opacity: 0.12, depthWrite: false }));
+  let vodaDo = 0, casovac = 0, prach = 0xb99b6b;
   const R = () => Math.random() - 0.5;
   return {
     /** Jaká část částic se kreslí (0–1), řídí to kvalita. */
-    set podil(p) { kour.podil = jiskry.podil = p; },
+    set podil(p) { kour.podil = jiskry.podil = sprej.podil = p; },
     /** Co se zvedá od kol mimo silnici: hlína, sníh, voda. */
     prach(b = 0xb99b6b) { prach = b; },
     /** Volá se jednou za snímek pro každé auto. */
@@ -84,6 +85,16 @@ export function vytvorEfekty(scena, slabe = false) {
     sebrano(o) { for (let i = 0; i < 18; i++) { const u = i / 18 * 6.28; jiskry.pust(o.x, o.y + 1.2, o.z, Math.sin(u) * 6, 2 + Math.random() * 5, Math.cos(u) * 6, 0.35 + Math.random() * 0.25, 1.8, 0.3, 13, i % 3 ? 0x35c3ff : 0xffffff); } },
     dopad(a) { for (let i = 0; i < 14; i++) { const u = i / 14 * 6.28; kour.pust(a.x + Math.sin(u), a.y + 0.2, a.z + Math.cos(u), Math.sin(u) * 7, 0.6, Math.cos(u) * 7, 0.5, 0.5, 1.6, 0, 0xe9edf3); } },
     konfety(p, n = 140) { for (let i = 0; i < n; i++) jiskry.pust(p.x + R() * 14, p.y + 7 + Math.random() * 3, p.z + R() * 4, R() * 9, 3 + Math.random() * 5, R() * 9, 1.6 + Math.random(), 2, 1.4, 5, [0xff3b30, 0xffc400, 0x22c55e, 0x1e90ff, 0xc75cff][i % 5]); },
-    krok(dt) { casovac++; kour.krok(dt); jiskry.krok(dt); },
+    /** Voda od kol na mokré silnici. Za hráčovým autem je níž a mizí dřív, aby nezakryla výhled. */
+    voda(a, moje) {
+      if (a.veVzduchu > 0.05 || a.rychlost < 12) return;
+      vodaDo = casovac + 90;
+      const s = Math.sin(a.smer), c = Math.cos(a.smer), r = a.rychlost, sila = Math.min(1, (r - 12) / 40);
+      for (const k of [-0.85, 0.85]) if (Math.random() < 0.3 + sila * 0.7) {
+        const t = 0.2 + Math.random() * 0.55;
+        sprej.pust(a.x + c * k - s * 1.7 + R() * 0.3, a.y + 0.2, a.z - s * k - c * 1.7 + R() * 0.3, s * r * t + c * k * 1.6 + R() * 2, (moje ? 0.7 : 1.6) + Math.random() * (moje ? 0.9 : 2.2) * sila, c * r * t - s * k * 1.6 + R() * 2, moje ? 0.3 : 0.5 + Math.random() * 0.35, 0.35, moje ? 0.75 : 1.55, 2.2, 0xe6edf4);
+      }
+    },
+    krok(dt) { casovac++; kour.krok(dt); jiskry.krok(dt); sprej.m.visible = casovac < vodaDo; if (sprej.m.visible) sprej.krok(dt); },
   };
 }

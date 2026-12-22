@@ -5,7 +5,7 @@ import { vytvorHudbu, omezovac } from './hudba.js';
 export function vytvorZvuk() {
   const hudba = vytvorHudbu();
   const sbernice = {}, hlasitosti = { motor: 1, efekty: 1 };
-  let ukazkaDo = 0;
+  let ukazkaDo = 0, dest = null;
   let ctx = null, hlas, motor, ztlumeno = localStorage.getItem('smyk.ticho') === '1';
   const sum = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
   let sumB;
@@ -57,6 +57,12 @@ export function vytvorZvuk() {
       na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.16 + (a.mimo && r > 5 ? 0.12 : 0) + (a.vak ?? 0) * 0.22 + (a.vakTah > 0 ? 0.16 : 0)); na(motor.vitr.sf.frequency, 700 + (a.vak ?? 0) * 1500 + (a.vakTah > 0 ? 1300 : 0)); na(motor.nitro.sg.gain, a.nitroJede ? 0.13 : a.turbo > 0 ? 0.07 : 0);
     },
     ticho() { if (ctx) for (const g of [motor.g, motor.guma.sg, motor.vitr.sg, motor.nitro.sg]) na(g.gain, 0, 0.1); },
+    /** Šum deště; 0 = neprší. Volá se každý snímek, mění se jen když je co. */
+    dest(sila) {
+      if (!ctx || (!dest && !sila)) return;
+      if (!dest) { const s = ctx.createBufferSource(), a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = sumB; s.loop = true; a.type = 'highpass'; a.frequency.value = 900; b.type = 'lowpass'; b.frequency.value = 5200; g.gain.value = 0; s.connect(a).connect(b).connect(g).connect(sbernice.efekty); s.start(); dest = { g, ted: 0 }; }
+      if (dest.ted !== sila) { dest.ted = sila; na(dest.g.gain, sila * 0.055, 0.5); }
+    },
     nitro: () => { [740, 988, 1319].forEach((f, i) => ton(f, 0.13, { typ: 'triangle', hl: 0.2, za: i * 0.055 })); rana(0.22, 5200, 0.12); },
     /** Vtažení vakem: vzduch zhoustne a pustí. */
     vak: () => { rana(0.65, 6200, 0.34); ton(150, 0.45, { typ: 'sine', hl: 0.22, do: 520 }); },
