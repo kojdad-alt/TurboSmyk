@@ -20,7 +20,7 @@ const naDesetinu = (s) => Math.round(s * 10) / 10;
 export function spocitejMedaile(trat) {
   const nej = Math.min(...[1, 0.9, 0.75].map((um) => koloRidice(trat, um)));
   if (!Number.isFinite(nej)) return null;
-  return { otisk: otiskTrati(trat.def), casy: [1.2, 1.06, 0.985].map((x) => naDesetinu(nej * x)) };
+  return { otisk: otiskTrati(trat.def), casy: [1.28, 1.1, 1].map((x) => naDesetinu(nej * x)) };
 }
 
 const pocitane = new Map();

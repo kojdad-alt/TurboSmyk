@@ -43,7 +43,7 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
     return z;
   }
   z.cas += dt;
-  const h = hrac(z);
+  const h = hrac(z), okoli = { auta: z.jezdci.map((j) => j.auto) };
   for (const j of z.jezdci) {
     j.auto.udalosti.length = 0;
     let v;
@@ -53,7 +53,7 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
       // guma: kdo je daleko před hráčem trochu ubere, kdo je daleko za ním přidá
       const naskok = h && !j.hrac ? j.ujeto - h.ujeto : 0;
       const tahoun = omez(1 - naskok * 0.0007, 0.9, 1.07);
-      v = ridSoupere(j.ridic, j.auto, z.trat, z.cas, tahoun);
+      v = ridSoupere(j.ridic, j.auto, z.trat, z.cas, tahoun, okoli);
       if (j.cil) v = { ...v, plyn: Math.min(v.plyn, 0.45), nitro: false, drift: false };
     }
     krokAuta(j.auto, v, z.trat, dt);

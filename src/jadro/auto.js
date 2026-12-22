@@ -10,6 +10,11 @@ export const KRUHY = { posun: 1.12, polomer: 1.04 };
 export const STUPNE = [0.65, 1.45, 2.5];
 export const TURBO = [0, 0.7, 1.25, 2.0];
 
+/** Zatáčení v driftu (rad/s): základ a o kolik ho volant utáhne nebo povolí. */
+export const DRIFT = { zaklad: 1.02, volant: 0.72 };
+/** Jak ochotně zatáčí auto bez driftu při dané rychlosti (rad/s na plný volant). */
+export const zataceniPri = (T, r) => T.zataceni * omez(r / 11, 0, 1) * (1 - 0.42 * omez(r / T.max, 0, 1));
+
 export const ZAKLAD = {
   id: 'zaklad', max: 58, zrychleni: 27, brzdy: 46, zataceni: 1.75, prilnavost: 9, driftPrilnavost: 3.3, vaha: 1,
 };
@@ -64,11 +69,8 @@ export function krokAuta(a, vstup, trat, dt) {
   // --- zatáčení
   let toc;
   if (a.drift) {
-    toc = a.drift * (T.driftToceni ?? 1) * (1.02 + 0.72 * zat * a.drift) * (0.75 + 0.25 * hladce(15, 40, r));
-  } else {
-    const nabeh = omez(r / 11, 0, 1), vRychlosti = 1 - 0.42 * omez(r / T.max, 0, 1);
-    toc = zat * T.zataceni * nabeh * vRychlosti * (a.rychlost < 0 ? -1 : 1);
-  }
+    toc = a.drift * (T.driftToceni ?? 1) * (DRIFT.zaklad + DRIFT.volant * zat * a.drift) * (0.75 + 0.25 * hladce(15, 40, r));
+  } else toc = zat * zataceniPri(T, r) * (a.rychlost < 0 ? -1 : 1);
   if (!zem) toc *= 0.35;
   a.smer = uhel(a.smer - (toc + a.rotace) * dt);
   a.rotace -= a.rotace * tlum(7, dt);

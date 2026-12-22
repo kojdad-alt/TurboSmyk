@@ -1,41 +1,61 @@
-// Řidič soupeře: míří na bod před sebou, hlídá rychlost do zatáčky, v prudkých driftuje a na rovinkách pouští nitro.
-import { omez, uhel, nahoda } from './matika.js';
+// Řidič soupeře: vede auto po stopě, hlídá rychlost do zatáčky, v prudkých driftuje a na rovinkách pouští nitro.
+import { omez, uhel, nahoda, hladce, michej } from './matika.js';
+import { DRIFT, zataceniPri } from './auto.js';
 
-/** @param um 0..1: jak dobrý řidič je (rychlost v zatáčkách, přesnost, práce s nitrem) */
+/** @param um 0..1: jak dobrý řidič je (rychlost v zatáčkách, přesnost, práce s driftem a nitrem) */
 export function novySouper(um = 0.7, seminko = 1) {
   const r = nahoda(seminko);
-  return { um, linka: (r() - 0.5) * 6, faze: r() * 6, chyba: 0, zaseknuty: 0, couva: 0, driftDo: 0 };
+  return { um, linka: (r() - 0.5) * 6, faze: r() * 6, zaseknuty: 0, couva: 0 };
 }
 
-export function ridSoupere(o, a, trat, cas, tahoun = 1) {
-  const m = a.misto ?? trat.najdi(a.x, a.z), v = Math.max(8, a.rychlost);
-  // nejprudší zatáčka na příštích metrech (co mám ještě čas ubrzdit)
-  let nej = 0, kde = 0;
-  for (let d = 4; d < 18 + v * 1.25; d += 5) {
-    const k = trat.bod(m.s + d).krivost;
-    if (Math.abs(k) > Math.abs(nej)) { nej = k; kde = d; }
+/** Kudy objet auta přede mnou: posune zamýšlený bok na tu stranu, kde je víc místa (nebo kde už skoro jsem). */
+function objed(a, m, bok, auta, trat, pul) {
+  let nejbliz = Infinity;
+  for (const b of auta) {
+    if (b === a || !b.misto) continue;
+    const d = ((b.misto.s - m.s + trat.delka * 1.5) % trat.delka) - trat.delka / 2, dohani = a.rychlost - b.rychlost;
+    if (d < 1.5 || d > 9 + Math.max(0, dohani) * 1.3 || d > nejbliz || Math.abs(b.misto.bok - bok) > 2.7 || dohani < -3) continue;
+    nejbliz = d;
+    const vedle = m.bok - b.misto.bok, strana = Math.abs(vedle) > 0.8 ? Math.sign(vedle) : -Math.sign(b.misto.bok) || 1;
+    bok = b.misto.bok + strana * 2.9;
+    if (Math.abs(bok) > pul + 0.8) bok = b.misto.bok - strana * 2.9;
+  }
+  return bok;
+}
+
+/** @param okoli {{auta?:object[]}} ostatní auta, kterým se má vyhnout */
+export function ridSoupere(o, a, trat, cas, tahoun = 1, okoli = null) {
+  const m = a.misto ?? trat.najdi(a.x, a.z), T = a.typ, v = Math.max(8, a.rychlost);
+  // co je přede mnou: nejprudší místo a rychlost, na kterou se dá do každého místa včas ubrzdit
+  // slabší řidič ubírá dřív a na rovince nejde úplně naplno; auto, které se hůř stáčí, musí do zatáčky pomaleji
+  const ostre = T.driftToceni ?? 1, toceni = (0.84 + 0.82 * o.um) * tahoun * (0.6 * ostre + 0.4 * T.zataceni / 1.75);
+  let nej = 0, kde = 0, smi = o.um > 0.9 ? 999 : T.max * (0.81 + 0.2 * o.um) * tahoun, brzy = 0;
+  const K = (d) => trat.vzorky[(Math.round((m.s + d) / trat.krok) + trat.pocet) % trat.pocet].krivost;
+  for (let d = 2; d < 16 + v * 1.4; d += 4) {
+    // průměr přes kus trati: krátkou zatáčku auto uřízne, takže není tak ostrá, jak vypadá
+    const k = (K(d - 5) + K(d + 3) + K(d + 11)) / 3, q = Math.abs(k);
+    if (q > Math.abs(nej) * 1.05) { nej = k; kde = d; }
+    if (d < v * 0.4 && q > Math.abs(brzy)) brzy = k;
+    if (q > 0.004) smi = Math.min(smi, Math.sqrt((toceni * (1 / q + 3)) ** 2 + 2 * T.brzdy * 0.6 * Math.max(0, d - 5)));
   }
   // stopa: před zatáčkou ven, v ní dovnitř (kladná křivost = vlevo, kladný bok = vlevo)
   const pul = m.sirka / 2 - 2.6, sila = omez(Math.abs(nej) * 45, 0, 1);
-  const dovnitr = Math.sign(nej) * pul * (kde < v * 0.55 ? 0.75 : -0.45) * sila;
+  const dovnitr = Math.sign(nej) * pul * michej(-0.5, 0.72, hladce(v * 0.95, v * 0.4, kde)) * sila;
   const vlnka = Math.sin(cas * 0.5 + o.faze) * (1 - o.um) * 2.2;
-  const cil = trat.bod(m.s + 7 + v * 0.42, omez(dovnitr + o.linka * (1 - sila * 0.6) + vlnka, -pul, pul));
-  // v driftu míří kapota schválně dovnitř, rozhoduje proto hlavně směr pohybu
-  const odchylka = uhel(Math.atan2(cil.x - a.x, cil.z - a.z) - a.pohyb - uhel(a.smer - a.pohyb) * (a.drift ? 0.12 : 0.45));
-  let zatac = omez(-odchylka * 2.6, -1, 1);
+  let bok = omez(dovnitr + o.linka * (1 - sila * 0.6) + vlnka, -pul, pul);
+  if (okoli?.auta) bok = omez(objed(a, m, bok, okoli.auta, trat, pul), -pul - 0.8, pul + 0.8);
+  const vyhled = 7 + v * 0.4, cil = trat.bod(m.s + vyhled, bok);
+  // o kolik musí dráha za vteřinu zatočit, aby auto cílem projelo (kladně vpravo)
+  const odchylka = uhel(Math.atan2(cil.x - a.x, cil.z - a.z) - a.pohyb), chci = -2 * Math.sin(omez(odchylka, -1.5, 1.5)) * v / Math.max(6, Math.hypot(cil.x - a.x, cil.z - a.z));
 
-  // auto, které se hůř stáčí, musí do zatáčky pomaleji
-  const toceni = (1.18 + 0.34 * o.um) * tahoun * (0.45 + 0.55 * a.typ.zataceni / 1.75);
-  const doZatacky = Math.abs(nej) > 0.004 ? toceni / Math.abs(nej) : 999;
-  const brzdna = Math.max(0, kde - 6);
-  const smi = Math.sqrt(doZatacky ** 2 + 2 * a.typ.brzdy * 0.55 * brzdna);
-  let plyn = a.rychlost < smi ? 1 : 0, brzda = a.rychlost > smi + 4 ? 0.8 : 0;
+  // drift: jen když obyčejné zatáčení nestačí a zatáčka už je tady; pustí se, až když je potřeba jet skoro rovně
+  const grip = zataceniPri(T, v), kam = Math.sign(chci);
+  let drift = a.drift !== 0;
+  if (!drift) drift = o.um > 0.28 && !a.mimo && a.rychlost > 24 && Math.abs(brzy) * v > grip * 0.86 && Math.abs(chci) > grip * 0.6 && kam === -Math.sign(brzy);
+  else if (chci * a.drift < 0.22 || (Math.abs(brzy) * v < 0.42 && a.stupen > 0)) drift = false;
+  const zatac = omez(a.drift && drift ? a.drift * (chci * a.drift / ostre - DRIFT.zaklad) / DRIFT.volant : drift ? kam : chci / grip, -1, 1);
 
-  const chceDrift = Math.abs(nej) * v > 0.95 && kde < v * 0.5 && a.rychlost > 24 && !a.mimo;
-  if (chceDrift && !a.drift && Math.sign(-nej) === Math.sign(zatac) && Math.abs(zatac) > 0.3) o.driftDo = cas + 0.35 + 1.4 * o.um;
-  let drift = cas < o.driftDo && (a.drift === 0 || Math.abs(nej) * v > 0.55);
-  if (a.drift && Math.sign(zatac) !== a.drift && Math.abs(odchylka) > 0.25) drift = false;
-
+  const plyn = a.rychlost < smi || (a.turbo > 0 && smi > T.max * 0.8) ? 1 : 0, brzda = a.rychlost > smi + 7 ? 0.8 : 0;
   const nitro = o.um > 0.35 && a.nitro > 0.3 * (1.3 - o.um) && Math.abs(nej) < 0.008 && !a.mimo && a.rychlost > 25;
 
   // zaseknutí u zdi: chvíli couvat a zatočit zpátky k ose
