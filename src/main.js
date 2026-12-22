@@ -4,6 +4,8 @@ import { vytvorTrat } from './jadro/trat.js';
 import { novyZavod, krokZavodu, vysledky, DT } from './jadro/zavod.js';
 import { uhel, michej } from './jadro/matika.js';
 import { TRATE } from './data/trate.js';
+import { AUTA, auto } from './data/auta.js';
+import { SOUPERI } from './data/souperi.js';
 import { postavKrajinu } from './kresleni/krajina.js';
 import { postavAuto } from './kresleni/auto3d.js';
 import { vytvorEfekty, BARVY_STUPNU } from './kresleni/efekty.js';
@@ -21,9 +23,8 @@ import { t } from './texty.js';
 const ui = document.getElementById('ui'), platno = document.getElementById('platno'), cary = document.getElementById('cary');
 const uloz = (k, v) => { try { localStorage.setItem('smyk.' + k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
 const nacti = (k, v) => { try { return JSON.parse(localStorage.getItem('smyk.' + k)) ?? v; } catch { return v; } };
-const nastaveni = { barva: 0, obtiznost: 'stredni', trat: TRATE[0].id, pohled: 0, rezim: 'zavod', ...nacti('nastaveni', {}) };
+const nastaveni = { auto: AUTA[0].id, barva: 0, obtiznost: 'stredni', trat: TRATE[0].id, pohled: 0, rezim: 'zavod', ...nacti('nastaveni', {}) };
 const UM = { lehka: [0.5, 0.4, 0.32, 0.22, 0.12], stredni: [0.78, 0.68, 0.58, 0.46, 0.34], tezka: [1, 0.94, 0.88, 0.8, 0.7] };
-const JMENA = ['Bára', 'Kvido', 'Mates', 'Žofka', 'Šimon', 'Ema', 'Vilda'];
 
 let r;
 try { r = new T.WebGLRenderer({ canvas: platno, antialias: true, powerPreference: 'high-performance' }); } catch { ui.innerHTML = `<section class="obrazovka stred"><p>${t('bezWebgl')}</p></section>`; throw new Error('WebGL není'); }
@@ -38,7 +39,7 @@ const rozmer = () => { r.setPixelRatio(hustota); r.setSize(innerWidth, innerHeig
 addEventListener('resize', rozmer); rozmer();
 
 let stav = 'menu', trat, svet, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
-const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva).koren, slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)) });
+const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, { typ: j.typ }).koren, slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)) });
 
 function pripravTrat(id) {
   if (trat?.id === id) return;
@@ -47,13 +48,13 @@ function pripravTrat(id) {
   svet = postavKrajinu(scena, trat); hud.trat(trat);
 }
 function rosta(jenHrac) {
-  modely.forEach((m) => scena.remove(m.koren)); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
+  modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
   const barvy = BARVY_AUT.filter((_, i) => i !== nastaveni.barva), sem = (Math.random() * 1e6) | 0;
-  const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => ({ jmeno: JMENA[(sem + i) % JMENA.length], um, barva: barvy[i % barvy.length] }));
-  const jezdci = [...soup, { jmeno: t('ty'), hrac: true, barva: BARVY_AUT[nastaveni.barva] }];
+  const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { jmeno: s.jmeno, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
+  const jezdci = [...soup, { jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto), barva: BARVY_AUT[nastaveni.barva] }];
   zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd });
   ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat);
-  modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { cislo: j.hrac ? 1 : i + 2 }); scena.add(m.koren); return m; });
+  modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { typ: j.typ.id, cislo: j.hrac ? 1 : i + 2 }); scena.add(m.koren); return m; });
   stare = zavod.jezdci.map((j) => ({ ...j.auto })); zbytek = 0; poCili = 0; ukazano = false; kamera.reset();
 }
 
@@ -69,6 +70,7 @@ const akce = {
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
   barva(h) { prulet = -1; nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },
+  auto(h) { const i = AUTA.indexOf(auto(nastaveni.auto)); nastaveni.auto = AUTA[(i + +h + AUTA.length) % AUTA.length].id; uloz('nastaveni', nastaveni); naStart(); modely.at(-1).skok(); obr.auto(nastaveni.auto); },
   obtiznost(h) { nastaveni.obtiznost = h; uloz('nastaveni', nastaveni); obr.oznac('obtiznost', h); },
   kamera() { if (stav !== 'zavod') return; kamera.pohled = (kamera.pohled + 1) % POHLEDY.length; nastaveni.pohled = kamera.pohled; uloz('nastaveni', nastaveni); kamera.reset(); },
   zvuk() { zvuk.prepni(); if (stav === 'pauza') obr.pauza(); },

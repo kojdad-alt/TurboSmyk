@@ -19,6 +19,17 @@ Drž drift, dokud jiskry nezmění barvu: modrá, oranžová, fialová. Čím d�
 - **Závod:** pět soupeřů, tři obtížnosti.
 - **Na čas:** prázdná trať a tři letmá kola. Nejlepší kolo se zapíše a příště jede proti tobě jako průsvitný duch. Za rychlá kola je bronz, stříbro a zlato.
 
+## Auta
+
+| Auto | Čím vyniká |
+|---|---|
+| Cvrček | hodný hatchback na první závody |
+| Srnec | rallye speciál, zkratka přes trávu ho nezpomalí |
+| Blecha | lehká bugina s nejlepším výjezdem ze zatáček |
+| Medojed | rychlý na rovince, v driftu nejširší skluz |
+| Břitva | klín s nejvyšší rychlostí a přilnavostí, turbo nabíjí pomalu |
+| Bochník | pekařská dodávka: těžká, ale turbo nabíjí jako nikdo |
+
 ## Pro vývojáře
 
 Hra nemá žádné sestavování, stačí složku pustit přes libovolný webový server.
@@ -26,6 +37,7 @@ Hra nemá žádné sestavování, stačí složku pustit přes libovolný webov�
 - `src/jadro/`: fyzika, tratě, soupeři a pravidla závodu. Bez grafiky, běží i v Node.
 - `src/kresleni/`: svět, auta a efekty v three.js. Všechny modely vznikají v kódu.
 - `src/data/trate.js`: tratě jako seznam bodů. Nová trať je jen nový záznam.
+- `src/data/auta.js` a `modely.js`: jízdní vlastnosti a recept na vzhled každého auta. Po změně pusť `node nastroje/vyvazeni.mjs`.
 - `npm test`: testy jádra, `node nastroje/trat.mjs`: přehled zatáček, `node nastroje/medaile.mjs`: přepočítá časy na medaile (po změně trati nebo fyziky).
 - `src/hudba.js` a `src/data/skladby.js`: hudba hraná syntetizérem, noty jsou text. `node nastroje/hudba.mjs snimky` ji vykreslí do WAV a změří.
 

@@ -43,7 +43,7 @@ export function vytvorZvuk() {
     /** Motor podle rychlosti: „převody“ dělají klesání otáček, i když auto žádnou převodovku nemá. */
     motor(a, plyn) {
       if (!ctx) return;
-      const r = Math.abs(a.rychlost), prev = [0, 12, 24, 37, 50, 90], i = Math.max(0, prev.findIndex((x) => x > r) - 1), v = (r - prev[i]) / (prev[i + 1] - prev[i] || 1), ot = 48 + (0.35 + 0.65 * v) * 92 + i * 9 + (a.nitroJede || a.turbo > 0 ? 22 : 0);
+      const r = Math.abs(a.rychlost), prev = [0, 12, 24, 37, 50, 90], i = Math.max(0, prev.findIndex((x) => x > r) - 1), v = (r - prev[i]) / (prev[i + 1] - prev[i] || 1), ot = (48 + (0.35 + 0.65 * v) * 92 + i * 9 + (a.nitroJede || a.turbo > 0 ? 22 : 0)) * (a.typ.hlas ?? 1);
       for (const { o, nas } of motor.osc) na(o.frequency, ot * nas, 0.04);
       na(motor.f.frequency, 320 + plyn * 900 + r * 14); na(motor.g.gain, 0.075 + plyn * 0.06);
       na(motor.guma.sg.gain, a.veVzduchu < 0.05 && r > 9 && !a.mimo ? omez(Math.abs(a.smyk) - 0.12, 0, 0.5) * 0.42 : 0); na(motor.guma.sf.frequency, 780 + r * 7 + Math.abs(a.smyk) * 250);

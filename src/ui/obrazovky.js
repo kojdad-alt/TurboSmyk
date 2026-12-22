@@ -26,11 +26,13 @@ export function vytvorObrazovky(koren, akce, zvuk) {
           <div class="panel">${R.panel ?? `<div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${t(o)}</span></button>`).join('')}</div>`}</div>
           ${cudl('zavodit', t('jed_' + n.rezim), 'hlavni')}
         </div>
+        <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶</span></button></div>
         ${kartyTrati(n.trat, R.rekord, R.znacka)}
         <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : t('napoveda')}</p></footer></section>`);
       ozivKarty(ted, akce.trat);
       if (zaostri) ted.querySelector(`[data-akce="${zaostri[0]}"][data-hodnota="${zaostri[1]}"]`)?.focus({ preventScroll: true });
     },
+    auto(id) { const p = ted?.querySelector('.vyberAuta p'); if (p) p.innerHTML = `<b>${t('auto_' + id)}</b><small>${t('popisAuta_' + id)}</small>`; },
     /** Překreslí jen vlastní nastavení režimu, třeba po výběru jiné trati. */
     panel(html) { const p = ted?.querySelector('.panel'); if (p && html) p.innerHTML = html; },
     oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); },

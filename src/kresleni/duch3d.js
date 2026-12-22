@@ -15,12 +15,14 @@ void main() {
 function slij(koren) {
   const p = [], n = [], v = new T.Vector3(), nm = new T.Matrix3();
   koren.updateMatrixWorld(true);
-  const zpet = koren.matrixWorld.clone().invert(), m = new T.Matrix4();
+  const zpet = koren.matrixWorld.clone().invert(), m = new T.Matrix4(), kus = new T.Matrix4();
   koren.traverseVisible((o) => {
     if (!o.isMesh || o.material.blending === T.AdditiveBlending) return;
     const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, gp = g.attributes.position, gn = g.attributes.normal;
-    m.multiplyMatrices(zpet, o.matrixWorld); nm.getNormalMatrix(m);
-    for (let i = 0; i < gp.count; i++) { v.fromBufferAttribute(gp, i).applyMatrix4(m); p.push(v.x, v.y, v.z); v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); }
+    for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
+      m.multiplyMatrices(zpet, o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, kus); m.multiply(kus); } nm.getNormalMatrix(m);
+      for (let i = 0; i < gp.count; i++) { v.fromBufferAttribute(gp, i).applyMatrix4(m); p.push(v.x, v.y, v.z); v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize(); n.push(v.x, v.y, v.z); }
+    }
   });
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
