@@ -78,6 +78,8 @@ export function vytvorEfekty(scena, slabe = false) {
     },
     vybuch(a, barva, n = 26) { for (let i = 0; i < n; i++) jiskry.pust(a.x - Math.sin(a.smer) * 2, a.y + 0.5, a.z - Math.cos(a.smer) * 2, R() * 16, 2 + Math.random() * 6, R() * 16, 0.4 + Math.random() * 0.25, 1.5, 0.3, 14, barva); },
     naraz(a, sila) { for (let i = 0; i < Math.min(24, 4 + sila); i++) jiskry.pust(a.x + R() * 2, a.y + 0.6, a.z + R() * 2, R() * 14, 2 + Math.random() * 5, R() * 14, 0.3 + Math.random() * 0.3, 1, 0.2, 18, 0xffd166); },
+    /** Sebraný kanystr: modrá sprška na místě, kde stál. */
+    sebrano(o) { for (let i = 0; i < 18; i++) { const u = i / 18 * 6.28; jiskry.pust(o.x, o.y + 1.2, o.z, Math.sin(u) * 6, 2 + Math.random() * 5, Math.cos(u) * 6, 0.35 + Math.random() * 0.25, 1.8, 0.3, 13, i % 3 ? 0x35c3ff : 0xffffff); } },
     dopad(a) { for (let i = 0; i < 14; i++) { const u = i / 14 * 6.28; kour.pust(a.x + Math.sin(u), a.y + 0.2, a.z + Math.cos(u), Math.sin(u) * 7, 0.6, Math.cos(u) * 7, 0.5, 0.5, 1.6, 0, 0xe9edf3); } },
     konfety(p, n = 140) { for (let i = 0; i < n; i++) jiskry.pust(p.x + R() * 14, p.y + 7 + Math.random() * 3, p.z + R() * 4, R() * 9, 3 + Math.random() * 5, R() * 9, 1.6 + Math.random(), 2, 1.4, 5, [0xff3b30, 0xffc400, 0x22c55e, 0x1e90ff, 0xc75cff][i % 5]); },
     krok(dt) { casovac++; kour.krok(dt); jiskry.krok(dt); },

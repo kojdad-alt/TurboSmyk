@@ -57,6 +57,7 @@ export function vytvorZvuk() {
       na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.16 + (a.mimo && r > 5 ? 0.12 : 0)); na(motor.nitro.sg.gain, a.nitroJede ? 0.13 : a.turbo > 0 ? 0.07 : 0);
     },
     ticho() { if (ctx) for (const g of [motor.g, motor.guma.sg, motor.vitr.sg, motor.nitro.sg]) na(g.gain, 0, 0.1); },
+    nitro: () => { [740, 988, 1319].forEach((f, i) => ton(f, 0.13, { typ: 'triangle', hl: 0.2, za: i * 0.055 })); rana(0.22, 5200, 0.12); },
     odpocet: () => ton(440, 0.22, { hl: 0.22 }), zelena: () => ton(880, 0.6, { hl: 0.25 }),
     stupen: (s) => { ton([0, 620, 820, 1080][s], 0.14, { typ: 'triangle', hl: 0.28, do: [0, 760, 1040, 1500][s] }); },
     turbo: (s) => { rana(0.5, 3200, 0.3); ton(180 + s * 60, 0.4, { typ: 'sawtooth', hl: 0.13, do: 620 + s * 160 }); },

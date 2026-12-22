@@ -36,10 +36,10 @@ function zVektoru(a, vx, vz) {
 }
 
 /** Zapálí turbo (z driftu, startu nebo šipky na trati). */
-export function zapalTurbo(a, sekund, stupen = 1) {
+export function zapalTurbo(a, sekund, stupen = 1, zdroj = 'drift') {
   a.turbo = Math.max(a.turbo, sekund);
   a.turboSila = Math.max(a.turboSila, stupen);
-  a.udalosti.push({ typ: 'turbo', stupen });
+  a.udalosti.push({ typ: 'turbo', stupen, zdroj });
 }
 
 /**
