@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { vytvorTrat } from '../src/jadro/trat.js';
 import { TRATE } from '../src/data/trate.js';
+import { noveAuto, krokAuta } from '../src/jadro/auto.js';
 
 for (const def of TRATE) {
   test(`trať ${def.id}: uzavřená, plynulá a sjízdná`, () => {
@@ -36,4 +37,29 @@ test('město: pod mostem i na mostě se auto drží svého patra', () => {
     let i = t.vzorky.indexOf(sada[0]);
     for (const v of sada) { const m = t.najdi(v.x, v.z, i); assert.ok(patro(m.y), `výška ${m.y}`); i = m.i; }
   }
+});
+
+const zkusebni = (dal) => vytvorTrat({ id: 'z', sirka: 16, okraj: 8, body: [[0, 0], [0, 100], [0, 200], [0, 300], [200, 500], [400, 300], [400, 0], [200, -300], [0, -200], [0, -100]], ...dal });
+
+test('můstek vystřelí auto do vzduchu a to zase dopadne', () => {
+  const t = zkusebni({ skoky: [{ bod: 1, delka: 24, vyska: 2 }] }), a = noveAuto(undefined, t.bod(20)), hrana = t.sBodu(1);
+  a.rychlost = 55;
+  let vzduch = 0, dopad = 0, nej = 0;
+  for (let i = 0; i < 60 * 6; i++) {
+    krokAuta(a, { plyn: 1, brzda: 0, zatac: 0, drift: false, nitro: true }, t, 1 / 60);
+    vzduch = Math.max(vzduch, a.veVzduchu); nej = Math.max(nej, a.y);
+    if (a.udalosti.some((u) => u.typ === 'dopad')) dopad ||= a.misto.s;
+    a.udalosti.length = 0;
+  }
+  assert.ok(vzduch > 0.4, `ve vzduchu ${vzduch.toFixed(2)} s`);
+  assert.ok(nej > 2.3, `nejvýš ${nej.toFixed(1)} m`);
+  assert.ok(dopad > hrana + 15 && dopad < hrana + 90, `dopad ${dopad.toFixed(0)}, hrana ${hrana.toFixed(0)}`);
+});
+
+test('úsek s užší krajnicí posune svodidla a přechod je plynulý', () => {
+  const t = zkusebni({ useky: [{ od: 1, do: 2, typ: 'most', okraj: 1.5 }] }), v = t.vzorky, i = Math.round(150 / t.krok);
+  assert.equal(v[i].usek, 'most'); assert.equal(v[i].okraj, 1.5); assert.equal(v[Math.round(30 / t.krok)].okraj, 8);
+  for (let k = 0; k < t.pocet; k++) assert.ok(Math.abs(v[k].okraj - v[(k + 1) % t.pocet].okraj) < 1.6);
+  const a = noveAuto(undefined, t.bod(110));
+  for (let k = 0; k < 60; k++) { krokAuta(a, { plyn: 1, brzda: 0, zatac: 1, drift: false, nitro: false }, t, 1 / 60); assert.ok(Math.abs(a.misto.bok) <= a.misto.sirka / 2 + a.misto.okraj + 0.01); }
 });

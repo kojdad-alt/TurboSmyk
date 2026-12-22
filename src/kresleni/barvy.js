@@ -15,5 +15,13 @@ export const PROSTREDI = {
     cara: 0xc9d0ee, obrubnik: [0xd1286a, 0xd9dcf2], svodidlo: [0x2c3048, 0x363b57],
     stromy: [], listi: [], kmen: 0, kamen: 0, kopcovitost: 0, mraky: 0,
   },
+  poust: {
+    obloha: ['#3f5cc0', '#c7879c', '#ffdda6'], mlha: 0xf6c296, mlhaOd: 180, mlhaDo: 860,
+    slunce: 0xffcf96, slunceSila: 3.9, slunceSmer: [0.62, 0.44, 0.68], nebe: 0xd3c6f2, zemOdraz: 0xd39a6a, okolni: 1.75,
+    zem: [0xe2b27a, 0xd9a66b, 0xeabd86], kopce: [0xcf8450, 0xc47646, 0xdb9860], krajnice: 0xecc890, asfalt: [0x625a60, 0x6b6267],
+    cara: 0xfff2da, obrubnik: [0xd9472b, 0xfff0d8], svodidlo: [0xfff0d8, 0xd9472b],
+    stromy: ['kaktus', 'kaktus', 'ker'], listi: [0x5c8f3f, 0x4d8246, 0x7a9a45, 0xc9a94a], kmen: 0x7a5236, kamen: 0xb5603a, kopcovitost: 13, mraky: 9, mrak: 0xf6b99c,
+    porost: 330, sit: 9, strecha: 0x169a9a, most: { bok: 0x8a5531, bok2: 0x9b6238, pilir: 0x6f4427, opera: 0xb9562f, deska: [0xa9713f, 0x9a6435], tloustka: 0.8, roztec: 7, rozkrok: 3.2, sila: 0.42, vzpery: true },
+  },
 };
 export const BARVY_AUT = [0xff3b30, 0x1e90ff, 0xffc400, 0x22c55e, 0xb14bff, 0xff7a1a, 0x13c4c4, 0xf8f9fb];
