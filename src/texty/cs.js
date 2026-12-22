@@ -1,0 +1,9 @@
+export default {
+  podtitul: 'Driftuj. Nabij turbo. Uleť jim.', zavodit: 'Závodit', pokracovat: 'Pokračovat', znovu: 'Znovu', menu: 'Menu', pauza: 'Pauza',
+  kolo: 'Kolo', cas: 'Čas', nejKolo: 'Nejlepší kolo', poradi: 'Pořadí', posledniKolo: 'POSLEDNÍ KOLO!', noveNej: 'Nové nejrychlejší kolo!', raketa: 'RAKETOVÝ START!', jed: 'JEĎ!', protismer: 'PROTISMĚR',
+  stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VÍTĚZSTVÍ!', cil: 'CÍL', ty: 'Ty', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brzda',
+  rekord: 'Rekord', zadny: 'zatím žádný', barva: 'Barva auta', obtiznost: 'Soupeři', lehka: 'Pohoda', stredni: 'Závodníci', tezka: 'Legendy',
+  napoveda: 'Šipky nebo WASD = řízení · Mezerník = drift · Shift = nitro · C = kamera · P = pauza', napovedaDotyk: 'Plyn drží sám. Zatáčej vlevo, vpravo máš drift a nitro.',
+  tip: 'Drž drift v zatáčce, dokud jiskry nezmění barvu. Modrá, oranžová, fialová: čím déle, tím větší turbo.', zvuk: 'Zvuk', trat_slunecna: 'Slunečná smyčka', nacitam: 'Startuju motory…',
+  bezWebgl: 'Tvůj prohlížeč neumí 3D grafiku (WebGL). Zkus Chrome, Edge nebo Firefox.',
+};

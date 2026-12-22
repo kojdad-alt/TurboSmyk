@@ -1,0 +1,55 @@
+// Všechny zvuky se počítají za běhu (WebAudio), hra nestahuje žádné nahrávky.
+import { omez } from './jadro/matika.js';
+
+export function vytvorZvuk() {
+  let ctx = null, hlas, motor, ztlumeno = localStorage.getItem('smyk.ticho') === '1';
+  const sum = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+  let sumB;
+
+  function start() {
+    if (ctx) { ctx.resume(); return; }
+    const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return;
+    ctx = new A(); hlas = ctx.createGain(); hlas.gain.value = ztlumeno ? 0 : 0.8;
+    const komp = ctx.createDynamicsCompressor(); hlas.connect(komp).connect(ctx.destination);
+    sumB = sum();
+    // motor: dvě pily a obdélník přes dolní propust; pneumatiky a vítr = filtrovaný šum
+    const g = ctx.createGain(), f = ctx.createBiquadFilter(); g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 1.2; f.connect(g).connect(hlas);
+    const osc = [['sawtooth', 1, 0.5], ['square', 0.5, 0.35], ['sawtooth', 1.503, 0.22]].map(([typ, nas, hl]) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = typ; og.gain.value = hl; o.connect(og).connect(f); o.start(); return { o, nas }; });
+    const sumak = (typ, fr, q) => { const s = ctx.createBufferSource(), sf = ctx.createBiquadFilter(), sg = ctx.createGain(); s.buffer = sumB; s.loop = true; sf.type = typ; sf.frequency.value = fr; sf.Q.value = q; sg.gain.value = 0; s.connect(sf).connect(sg).connect(hlas); s.start(); return { sf, sg }; };
+    motor = { g, f, osc, guma: sumak('bandpass', 950, 5), vitr: sumak('lowpass', 700, 0.5), nitro: sumak('bandpass', 1900, 0.8) };
+  }
+
+  const na = (p, v, t = 0.05) => p.setTargetAtTime(v, ctx.currentTime, t);
+  function ton(fr, delka, { typ = 'square', hl = 0.2, do: doFr = fr, za = 0 } = {}) {
+    if (!ctx) return; const t = ctx.currentTime + za, o = ctx.createOscillator(), g = ctx.createGain(); o.type = typ; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, doFr), t + delka);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(hl, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + delka); o.connect(g).connect(hlas); o.start(t); o.stop(t + delka + 0.05);
+  }
+  function rana(delka, fr, hl) {
+    if (!ctx) return; const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime; s.buffer = sumB; f.type = 'lowpass'; f.frequency.setValueAtTime(fr, t); f.frequency.exponentialRampToValueAtTime(90, t + delka);
+    g.gain.setValueAtTime(hl, t); g.gain.exponentialRampToValueAtTime(0.001, t + delka); s.connect(f).connect(g).connect(hlas); s.start(t, Math.random()); s.stop(t + delka);
+  }
+
+  return {
+    start,
+    get ztlumeno() { return ztlumeno; },
+    prepni() { ztlumeno = !ztlumeno; localStorage.setItem('smyk.ticho', ztlumeno ? '1' : '0'); if (ctx) na(hlas.gain, ztlumeno ? 0 : 0.8); return ztlumeno; },
+    /** Motor podle rychlosti: „převody“ dělají klesání otáček, i když auto žádnou převodovku nemá. */
+    motor(a, plyn) {
+      if (!ctx) return;
+      const r = Math.abs(a.rychlost), prev = [0, 12, 24, 37, 50, 90], i = Math.max(0, prev.findIndex((x) => x > r) - 1), v = (r - prev[i]) / (prev[i + 1] - prev[i] || 1), ot = 48 + (0.35 + 0.65 * v) * 92 + i * 9 + (a.nitroJede || a.turbo > 0 ? 22 : 0);
+      for (const { o, nas } of motor.osc) na(o.frequency, ot * nas, 0.04);
+      na(motor.f.frequency, 320 + plyn * 900 + r * 14); na(motor.g.gain, 0.075 + plyn * 0.06);
+      na(motor.guma.sg.gain, a.veVzduchu < 0.05 && r > 9 && !a.mimo ? omez(Math.abs(a.smyk) - 0.12, 0, 0.5) * 0.42 : 0); na(motor.guma.sf.frequency, 780 + r * 7 + Math.abs(a.smyk) * 250);
+      na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.16 + (a.mimo && r > 5 ? 0.12 : 0)); na(motor.nitro.sg.gain, a.nitroJede ? 0.13 : a.turbo > 0 ? 0.07 : 0);
+    },
+    ticho() { if (ctx) for (const g of [motor.g, motor.guma.sg, motor.vitr.sg, motor.nitro.sg]) na(g.gain, 0, 0.1); },
+    odpocet: () => ton(440, 0.22, { hl: 0.22 }), zelena: () => ton(880, 0.6, { hl: 0.25 }),
+    stupen: (s) => { ton([0, 620, 820, 1080][s], 0.14, { typ: 'triangle', hl: 0.28, do: [0, 760, 1040, 1500][s] }); },
+    turbo: (s) => { rana(0.5, 3200, 0.3); ton(180 + s * 60, 0.4, { typ: 'sawtooth', hl: 0.13, do: 620 + s * 160 }); },
+    naraz: (s) => rana(0.28, 900, omez(s / 26, 0.08, 0.6)), dopad: () => rana(0.2, 420, 0.4),
+    kolo: () => { [660, 880].forEach((f, i) => ton(f, 0.16, { typ: 'triangle', hl: 0.24, za: i * 0.1 })); },
+    posledni: () => { [660, 660, 990].forEach((f, i) => ton(f, 0.15, { hl: 0.16, za: i * 0.13 })); },
+    cil: (vyhra) => { (vyhra ? [523, 659, 784, 1047, 784, 1047] : [440, 392, 349, 392]).forEach((f, i) => ton(f, 0.28, { typ: 'triangle', hl: 0.28, za: i * 0.13 })); },
+    klik: () => ton(520, 0.07, { typ: 'triangle', hl: 0.16, do: 720 }),
+  };
+}
