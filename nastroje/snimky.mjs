@@ -23,7 +23,11 @@ const foto = (n) => (JEN && !JEN.includes(n.split('-')[1]) ? null : s.screenshot
 const hraj = (sek, vstup) => s.evaluate(async (sek, vstup) => {
   const H = window.__smyk, { novySouper, ridSoupere } = await import('/src/jadro/souper.js'); H.rid ??= novySouper(0.9, 3);
   H.ovl.cti = () => vstup ?? (H.zavod.stav === 'odpocet' ? { plyn: H.zavod.odpocet < 1.1 ? 1 : 0, brzda: 0, zatac: 0, drift: false, nitro: false } : ridSoupere(H.rid, H.ja.auto, H.trat, H.zavod.cas, 1, { objekty: H.zavod.objekty, auta: H.zavod.jezdci.map((j) => j.auto) }));
-  const kresli = H.r.render, n = Math.max(1, Math.round(sek * 60)); H.r.render = () => {}; for (let i = 0; i < n - 1; i++) H.krok(1 / 60); H.r.render = kresli; H.krok(1 / 60);
+  const kresli = H.r.render, n = Math.max(1, Math.round(sek * 60)); H.r.render = () => {};
+  // hlášky v HUD musí běžet podle času hry, jinak by se na snímcích překrývalo, co se ve hře nikdy nepotká
+  const hlasky = (s) => { for (const a of document.querySelector('.hud').getAnimations({ subtree: true })) { a.pause(); a.currentTime += s * 1000; if (a.currentTime >= a.effect.getComputedTiming().endTime) a.finish(); } };
+  for (let i = 1; i < n; i++) { H.krok(1 / 60); if (i % 6 === 0) hlasky(0.1); }
+  H.r.render = kresli; H.krok(1 / 60); hlasky((n - Math.floor((n - 1) / 6) * 6) / 60);
 }, sek, vstup);
 if ('vykon' in volby) {
   const { TRATE } = await import('../src/data/trate.js'); let dobre = true;
@@ -35,7 +39,7 @@ if ('vykon' in volby) {
   console.log(chyby.length ? chyby.join('\n') : 'konzole bez chyb'); await b.close(); srv.close(); process.exit(dobre && !chyby.length ? 0 : 1);
 }
 /** Hraje po kouskách, dokud se ve hře neobjeví prvek, a počká na konec jeho náběhu. */
-const doPrvku = async (vyber, nejdyl) => { for (let i = 0; i < nejdyl * 5; i++) { if (await s.evaluate((v) => !!document.querySelector(v), vyber)) { await new Promise((r) => setTimeout(r, 420)); return; } await hraj(0.2); } };
+const doPrvku = async (vyber, nejdyl) => { for (let i = 0; i < nejdyl * 5; i++) { if (await s.evaluate((v) => !!document.querySelector(v), vyber)) { await hraj(0.42); return; } await hraj(0.2); } };
 await s.evaluate(() => { for (let i = 0; i < 40; i++) window.__smyk.krok(1 / 60); }); await foto('1-menu');
 await s.evaluate(() => { const H = window.__smyk; H.akce.nastaveni(); document.querySelector('[data-stranka=obraz]').click(); H.krok(1 / 60); }); await foto('1-nastaveni'); await s.evaluate(() => window.__smyk.nast.zavri());
 if (!JEN || JEN.includes('garaz')) { await s.evaluate(() => window.__smyk.akce.garaz()); await s.waitForFunction(() => window.__smyk.stav === 'garaz' && document.querySelector('.prechod').className === 'prechod'); await s.evaluate(() => { for (let i = 0; i < 50; i++) window.__smyk.krok(1 / 60); }); await foto('15-garaz'); await s.evaluate(() => window.__smyk.akce.menu()); await s.waitForFunction(() => window.__smyk.stav === 'menu'); }
