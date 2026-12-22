@@ -38,7 +38,8 @@ export function vytvorHud(koren) {
       cesta(); c.strokeStyle = 'rgba(12,14,20,.8)'; c.lineWidth = 24; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 13; c.stroke();
       const s = tr.vzorky[0], a = M(s.x + s.nx * 14, s.z + s.nz * 14), b = M(s.x - s.nx * 14, s.z - s.nz * 14); c.strokeStyle = '#ff3b30'; c.lineWidth = 8; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke();
     },
-    hlaska(text, barva = '#fff') { const e = q('.hlaska'); e.textContent = text; e.style.setProperty('--barva', barva); znova(e); },
+    /** @param za za kolik vteřin se má ukázat, když je na jejím místě zrovna něco jiného */
+    hlaska(text, barva = '#fff', za = 0) { const e = q('.hlaska'); e.textContent = text; e.style.setProperty('--barva', barva); e.style.animationDelay = za + 's'; znova(e); },
     stupen(s) { this.hlaska(t('stupen' + s), STUPEN_BARVA[s]); },
     /** Bliknutí ukazatele nitra po sebrání kanystru. */
     nitro() { const e = q('.lista.nitro'); znova(e); znova(nitroT); },
