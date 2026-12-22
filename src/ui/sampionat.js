@@ -9,11 +9,11 @@ const misto = (n) => t('misto').replace('{}', n);
 const jmeno = (r) => `<i style="--b:${css(r.barva)}"></i>${r.jmeno}`;
 
 /** Rozjetý pohár v menu: první tři a hráč, i když je hůř. */
-export function panelSampionatu(tab, kolikaty, zavodu, obtiznost) {
+export function panelSampionatu(tab, kolikaty, zavodu, obtiznost, potvrdit) {
   const radky = tab.filter((r) => r.poradi <= 3 || r.hrac).map((r) => `<li class="${r.hrac ? 'ja' : ''}"><b>${r.poradi}.</b><span>${jmeno(r)}</span><em>${r.body}</em></li>`).join('');
-  return `<div class="pohar"><p><b>${zavodZ(kolikaty, zavodu)}</b> · ${t(obtiznost)}</p><ol>${radky}</ol></div>`;
+  return `<div class="pohar"><p><b>${zavodZ(kolikaty, zavodu)}</b> · ${t(obtiznost)}</p><ol>${radky}</ol>
+    <button class="cudl" data-akce="vRezimu" data-hodnota="zahodit"><span>${t(potvrdit ? 'opravduZnovu' : 'zacitZnovu')}</span></button></div>`;
 }
-export const tlacitkoZahodit = (potvrdit) => `<button class="cudl" data-akce="vRezimu" data-hodnota="zahodit"><span>${t(potvrdit ? 'opravduZnovu' : 'zacitZnovu')}</span></button>`;
 
 /** Pás závodů místo výběru trati. @param zavody {{def, misto?:number, body?:number}[]} v pořadí, jak se jedou */
 export const pasZavodu = (zavody, ted) => `<div class="trate"><span>${t('zavodyPoharu')}</span><div class="pas">${zavody.map((z, i) =>

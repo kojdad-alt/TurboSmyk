@@ -27,7 +27,7 @@ export function vytvorObrazovky(koren, akce, zvuk) {
         <div class="volby">
           <div class="rezimy"><div class="radek">${R.seznam.map((r) => `<button class="cudl" data-akce="rezim" data-hodnota="${r}" aria-pressed="${r === n.rezim}"><span>${t('rezim_' + r)}</span></button>`).join('')}</div><p>${t('popis_' + n.rezim)}</p></div>
           <div class="panel">${R.panel ?? `<div class="radek"><span>${t('obtiznost')}</span>${['lehka', 'stredni', 'tezka'].map((o) => `<button class="cudl" data-akce="obtiznost" data-hodnota="${o}" aria-pressed="${o === n.obtiznost}"><span>${R.znackaObtiznosti?.(o) ?? ''}${t(o)}</span></button>`).join('')}</div>`}</div>
-          <div class="radek vedle">${cudl('zavodit', R.tlacitko ?? t('jed_' + n.rezim), 'hlavni')}${cudl('garaz', t('garaz'), 'doGaraze')}${R.vedle ?? ''}${ikonka('nastaveni', KOLO, t('nastaveni'))}${umiCelou() ? ikonka('cela', ROHY, t('nast_cela'), 'jenIkona') : ''}</div>
+          <div class="radek vedle">${cudl('zavodit', R.tlacitko ?? t('jed_' + n.rezim), 'hlavni')}${cudl('garaz', t('garaz'), 'doGaraze')}${ikonka('nastaveni', KOLO, t('nastaveni'))}${umiCelou() ? ikonka('cela', ROHY, t('nast_cela'), 'jenIkona') : ''}</div>
         </div>
         <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀&#xFE0E;</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶&#xFE0E;</span></button></div>
         ${R.karty ?? kartyTrati(n.trat, R.rekord, R.znacka)}

@@ -20,7 +20,7 @@ export default {
   medaile1: 'Bronze', medaile2: 'Silver', medaile3: 'Gold', medaileZa: 'Medals for your best lap', tvojeKolo: 'Your best lap', mamZlato: 'Gold is yours', dozen1: 'Chase bronze', dozen2: 'Chase silver', dozen3: 'Chase gold', dozenSebe: 'Chase yourself', prvniCas: 'First time on the board. Next time you race your ghost.', novyRekord: 'New record!',
   chybi1: 'To bronze', chybi2: 'To silver', chybi3: 'To gold', vsechnyMedaile: 'You have gold. Now only you are left to beat.',
   misto: 'P{}',
-  rezim_sampionat: 'Championship', popis_sampionat: 'Every track in a row, the same rivals, points for each finish. Come back to it any time.', jed_sampionat: 'Start championship', zacitSampionat: 'Start championship', zavodZ: 'Race {n} of {z}', zavodyPoharu: 'Championship races',
+  rezim_sampionat: 'Championship', popis_sampionat: 'Every track in a row, the same rivals, points for each finish. Come back to it any time.', jed_sampionat: 'Start', zavodZ: 'Race {n} of {z}', zavodyPoharu: 'Championship races',
   bodu: 'pts', zacitZnovu: 'Start over', opravduZnovu: 'Really discard it?', prubeznePoradi: 'Standings', konecnePoradi: 'Final standings', dalsiTrat: 'Next track', dalsiZavod: 'Next race', stupneVitezu: 'Podium',
   sampion: 'CHAMPION!', sampionVeta: 'The whole championship is yours with {b}', poharBere: '{kdo} wins, you scored {b}', novySampionat: 'New championship',
   bezWebgl: 'Your browser does not support 3D graphics (WebGL). Try Chrome, Edge or Firefox.',
