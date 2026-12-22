@@ -69,6 +69,8 @@ export function postavObjekty(koren, trat) {
   const o3 = new T.Object3D(), vel = nitra.map(() => 1);
   koren.add(sipky.koren, M, K);
   return {
+    /** Při vyhlášení výsledků by kanystr stál kameře přímo před objektivem. */
+    ukaz(ano) { M.visible = K.visible = ano; },
     /** @param stav objekty z jádra závodu, ve stejném pořadí jako ty, podle kterých se stavělo */
     krok(stav, cas, dt) {
       sipky.krok(cas);

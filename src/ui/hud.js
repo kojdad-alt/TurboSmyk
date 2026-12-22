@@ -57,7 +57,9 @@ export function vytvorHud(koren) {
       pro.hidden = j.protismer < 0.8;
       mx.clearRect(0, 0, 360, 360); mx.drawImage(pozadi, 0, 0);
       for (const d of z.duchove ?? []) { mx.beginPath(); mx.arc(...M(d.x, d.z), 11, 0, 7); mx.fillStyle = d.barva; mx.fill(); mx.lineWidth = 4; mx.strokeStyle = '#fff'; mx.stroke(); }
-      for (const o of [...z.jezdci].sort((x, y) => (x === j) - (y === j))) { const [x, y] = M(o.auto.x, o.auto.z), r = o === j ? 14 : 10; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fillStyle = css(o.barva); mx.fill(); mx.lineWidth = o === j ? 6 : 3; mx.strokeStyle = o === j ? '#fff' : '#14161d'; mx.stroke(); }
+      for (const o of [...z.jezdci].sort((x, y) => (x === j) - (y === j))) { const [x, y] = M(o.auto.x, o.auto.z), r = o === j ? 14 : 10; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fillStyle = css(o.barva); mx.strokeStyle = '#14161d';
+        if (o === j) { mx.lineWidth = 18; mx.stroke(); mx.strokeStyle = '#fff'; }   // tmavý okraj: i bílé auto je na bílé trati vidět
+        mx.fill(); mx.lineWidth = o === j ? 7 : 3; mx.stroke(); }
     },
   };
 }
