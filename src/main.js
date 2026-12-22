@@ -45,7 +45,9 @@ const rozmer = () => { r.setPixelRatio(kvalita.hustota); r.setSize(innerWidth, i
 addEventListener('resize', rozmer); rozmer();
 
 let stav = 'menu', trat, svet, objekty, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
-const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, { typ: j.typ }).koren, slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)) });
+const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, { typ: j.typ, cislo: j.cislo }), slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)),
+  nastaveni, zavodit: () => prechod(() => akce.zavodit()), konfety: (p) => efekty.konfety(p), podium() { stav = 'podium'; modely.forEach((m) => scena.remove(m.koren)); zvuk.ticho(); } });
+const idTrati = () => rezimy.vyber(nastaveni.rezim).trat?.() ?? nastaveni.trat;
 
 const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
 
@@ -59,23 +61,24 @@ function rosta(jenHrac) {
   modely.forEach((m) => { scena.remove(m.koren); m.zahod(); }); rezim.konec?.(); rezim = jenHrac ? {} : rezimy.vyber(nastaveni.rezim);
   const barvy = BARVY_AUT.filter((_, i) => i !== nastaveni.barva), sem = (Math.random() * 1e6) | 0;
   const soup = jenHrac || rezim.sam ? [] : UM[nastaveni.obtiznost].map((um, i) => { const s = SOUPERI[(sem + i) % SOUPERI.length]; return { jmeno: s.jmeno, typ: auto(s.typ), um, barva: barvy[i % barvy.length] }; });
-  const jezdci = [...soup, { jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto), barva: BARVY_AUT[nastaveni.barva] }];
+  const jezdci = [...(!jenHrac && rezim.souperi?.(soup) || soup), { jmeno: t('ty'), hrac: true, typ: auto(nastaveni.auto), barva: BARVY_AUT[nastaveni.barva] }];
   zavod = novyZavod({ trat, kol: trat.def.kol ?? 3, jezdci, seminko: sem, rozjezd: rezim.rozjezd });
   ja = zavod.jezdci.at(-1); rezim.start?.(zavod, ja, trat);
-  modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { typ: j.typ.id, cislo: j.hrac ? 1 : i + 2 }); scena.add(m.koren); return m; });
+  modely = zavod.jezdci.map((j, i) => { const m = postavAuto(j.barva, { typ: j.typ.id, cislo: j.hrac ? 1 : (j.cislo ?? i) + 2 }); scena.add(m.koren); return m; });
   kvalita.auta(modely);
   stare = zavod.jezdci.map((j) => ({ ...j.auto })); zbytek = 0; poCili = 0; ukazano = false; kamera.reset();
 }
 
 /** Auto na startu vybrané trati: pozadí menu. */
-function naStart() { pripravTrat(nastaveni.trat); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); prulet = -1; }
+function naStart() { pripravTrat(idTrati()); rosta(true); const v = trat.bod(4); Object.assign(ja.auto, { x: v.x, y: v.y, z: v.z, smer: v.smer }); stare = zavod.jezdci.map((j) => ({ ...j.auto })); prulet = -1; }
 
 const akce = {
-  zavodit() { zvuk.start(); pripravTrat(nastaveni.trat); rosta(false); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); },
+  zavodit() { zvuk.start(); pripravTrat(idTrati()); rosta(false); stav = 'zavod'; obr.zavri(); hud.ukaz(true, ovl.dotykovy); },
   menu() { naStart(); stav = 'menu'; hud.ukaz(false); zvuk.ticho(); ukazMenu(); },
-  trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); prechod(() => { if (stav === 'menu') { naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); } }); },
-  rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); },
-  znovu() { if (stav === 'menu' || nast.otevrene) return; akce.zavodit(); },
+  trat(id) { if (id === nastaveni.trat) return; nastaveni.trat = id; uloz('nastaveni', nastaveni); obr.oznac('trat', id); vymenTrat(); },
+  rezim(h) { nastaveni.rezim = h; uloz('nastaveni', nastaveni); ukazMenu(['rezim', h]); if (idTrati() !== trat.id) vymenTrat(); },
+  vRezimu(h) { const o = rezimy.vyber(nastaveni.rezim).akce?.(h); if (o === 'menu') ukazMenu(['vRezimu', h]); else if (o) obr.vlastni(o); },
+  znovu() { if (stav === 'menu' || nast.otevrene || (rezim.jednou && zavod.stav === 'cil')) return; akce.zavodit(); },
   pokracovat() { stav = 'zavod'; obr.zavri(); },
   pauza() { if (pohyb.zpet()) return; if (stav === 'zavod' && zavod.stav !== 'cil') { stav = 'pauza'; zvuk.ticho(); obr.pauza(); } else if (stav === 'pauza') akce.pokracovat(); },
   barva(h) { prulet = -1; nastaveni.barva = +h; uloz('nastaveni', nastaveni); obr.oznac('barva', h); ja.barva = BARVY_AUT[+h]; modely.at(-1).barva(ja.barva); modely.at(-1).skok(); },
@@ -89,6 +92,8 @@ const akce = {
   vNabidce: () => obr.otevrena, posun: (dx, dy) => pohyb.posun(dx, dy), stisk: () => pohyb.stisk(), start: () => pohyb.hlavni(),
 };
 const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
+/** V menu se mění trať: přes obraz přejede pruh a auto se pak objeví na novém startu. */
+function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); }); }
 function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); }
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), nast = vytvorNastaveni(ui, { zvuk, kvalita });
 propojNastaveni({ kamera, zvuk, kvalita });
@@ -136,13 +141,15 @@ function krok(dt) {
   const hraje = stav === 'zavod' || stav === 'menu', vja = videt.at(-1), ddt = stav === 'pauza' ? 0 : dt;
   if (hraje) zavod.jezdci.forEach((j, i) => { modely[i].krok(videt[i], j.hrac && !j.cil ? vstup.brzda > 0 : j.auto.rychlost < 30 && zavod.stav !== 'odpocet', ddt, cas); if (stav === 'zavod') efekty.auto(j, ddt, Math.hypot(j.auto.x - ja.auto.x, j.auto.z - ja.auto.z) < 80); });
   efekty.krok(ddt);
-  if (stav === 'menu' && prulet >= 0) { kamera.prulet(trat, prulet); const konec = trat.delka - 60, pred = prulet; prulet += ddt * 42; if (pred <= konec && prulet > konec) prechod(() => { prulet = -1; }); }
+  const oko = rezim.oko?.(kamera.k, cas);
+  if (oko) { /* stupně vítězů: kameru vede režim */ }
+  else if (stav === 'menu' && prulet >= 0) { kamera.prulet(trat, prulet); const konec = trat.delka - 60, pred = prulet; prulet += ddt * 42; if (pred <= konec && prulet > konec) prechod(() => { prulet = -1; }); }
   else if (stav === 'menu') kamera.oblet(vja, cas * 0.28 + 2.4, innerWidth > innerHeight ? 7.6 : 9.5);
   else if (zavod.stav === 'cil' && poCili > 1.2) kamera.oblet(vja, cas * 0.5, 8.4, 2.8);
   else kamera.krok(vja, ddt, cas, ovl.zpet());
   if (stav === 'menu') posunMenu();
   modely.at(-1).koren.visible = !(stav === 'zavod' && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
-  rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, vja, kamera.k, videt); objekty.krok(zavod.objekty, cas, ddt);
+  rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? vja, kamera.k, videt); objekty.krok(zavod.objekty, cas, ddt);
   if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
@@ -157,7 +164,7 @@ function dokonci() {
   const klic = 'rekord.' + trat.id, stary = nacti(klic, 0), novy = Number.isFinite(ja.nejKolo) && (!stary || ja.nejKolo < stary);
   if (novy) uloz(klic, ja.nejKolo);
   zvuk.ticho(); kamera.k.clearViewOffset(); hud.ukaz(false);
-  if (rezim.vysledky) obr.vlastni(rezim.vysledky(), rezim.id); else obr.vysledky(vysledky(zavod), novy);
+  if (rezim.vysledky) obr.vlastni(rezim.vysledky()); else obr.vysledky(vysledky(zavod), novy);
 }
 
 // Když počítač nestíhá, ubere kvalita (viz kvalita.js), nikdy ne rychlost hry.

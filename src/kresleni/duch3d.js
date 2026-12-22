@@ -38,8 +38,8 @@ export function vytvorDucha3d(scena) {
   const M = { x: 0, y: 0, z: 0, smer: 0 }, N = { ...M };
   let ukaz = 0;
   return {
-    /** Převezme tvar z hotového modelu auta (ten se do scény nepřidává). */
-    model(auto) { a.geometry.dispose(); a.geometry = b.geometry = slij(auto); ukaz = 0; },
+    /** Převezme tvar z hotového modelu auta, ten už pak není potřeba. */
+    model(auto) { a.geometry.dispose(); a.geometry = b.geometry = slij(auto.koren); auto.zahod(); ukaz = 0; },
     skryj() { koren.visible = false; ukaz = 0; },
     /** Zmizí a pomalu se zase objeví: na startovní čáře skočí zpátky k hráči. */
     zablikej() { ukaz = 0; },
