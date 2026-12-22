@@ -132,7 +132,7 @@ function krok(dt) {
   else kamera.krok(vja, ddt, cas, ovl.zpet());
   if (stav === 'menu') posunMenu();
   modely.at(-1).koren.visible = !(stav === 'zavod' && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
-  rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, vja, kamera.k);
+  rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, vja, kamera.k, videt);
   if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);

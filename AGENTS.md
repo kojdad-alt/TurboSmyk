@@ -6,6 +6,7 @@
 - `src/kresleni/` jen čte stav jádra a kreslí. Nikdy ho nemění.
 - `src/ui/` je HTML a CSS nad plátnem. `src/main.js` všechno spojuje, drž ho krátký: novou věc dej do vlastního modulu a do `main.js` přidej jen pár řádků.
 - `src/data/` jsou tratě, auta a další obsah. Nový obsah má být nový záznam, ne nová větev v kódu.
+- Prostředí trati: barvy a světlo jsou záznam v `src/kresleni/barvy.js`, stavby navíc (mrakodrapy, tunel, déšť) moduly v `src/kresleni/prostredi/` zapsané v jeho `index.js`. Zvláštní kusy trati (most, tunel) jsou `useky` v datech trati. Trať doladíš přes `node nastroje/trat.mjs <id>` a `snimky.mjs --mista=120,480`.
 - Souřadnice: `x`, `z` půdorys, `y` výška, směr `h` míří na `(sin h, cos h)`. Kladný `bok` i kladná `krivost` znamenají vlevo. Vstup `zatac` je +1 vpravo.
 
 ## Pravidla
