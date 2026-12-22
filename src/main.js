@@ -20,6 +20,7 @@ import { vytvorHud } from './ui/hud.js';
 import { vytvorObrazovky } from './ui/obrazovky.js';
 import { vytvorOdstupy } from './ui/odstupy.js';
 import { vytvorUvod } from './uvod.js';
+import { vytvorSmyk } from './ui/smyk.js';
 import { vytvorPohyb } from './ui/pohyb.js';
 import { vytvorPrechod } from './ui/prechod.js';
 import { vytvorRezimy } from './rezimy.js';
@@ -54,6 +55,7 @@ const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) =>
 const idTrati = () => rezimy.vyber(nastaveni.rezim).trat?.() ?? nastaveni.trat;
 
 const TEST = new URLSearchParams(location.search).has('test'), uvod = vytvorUvod(ui, kamera);
+const smyk = vytvorSmyk({ hud, zvuk, nacti, uloz });
 const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
 
 function pripravTrat(id) {
@@ -110,6 +112,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 function udalosti() {
   for (const u of zavod.udalosti) {
     if (u.jezdec === ja && rezim.udalost?.(u)) continue;
+    if (u.typ === 'smyk' && u.jezdec === ja) smyk.udalost(u);
     if (u.typ === 'odpocet') { hud.cislo(u.cislo); zvuk.odpocet(); }
     if (u.typ === 'start') { hud.cislo(t('jed')); zvuk.zelena(); vibrace.udalost(u); }
     if (u.typ === 'raketa') { hud.hlaska(t('raketa'), 'var(--zluta)'); kamera.kopnout(1); }
@@ -162,6 +165,7 @@ function krok(dt) {
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, videt); objekty.krok(zavod.objekty, cas, ddt);
   if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
+  if (stav === 'zavod') smyk.krok(zavod, ja, dt);
   vak.krok(vja, ddt, stav === 'zavod' && !ja.cil, kamera.klid);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
   cary.style.setProperty('--rych', stav === 'zavod' ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
@@ -176,6 +180,7 @@ function dokonci() {
   if (novy) uloz(klic, ja.nejKolo);
   zvuk.ticho(); kamera.k.clearViewOffset(); hud.ukaz(false);
   if (rezim.vysledky) obr.vlastni(rezim.vysledky()); else obr.vysledky(vysledky(zavod), novy);
+  obr.pridej(smyk.vysledek(ja, trat.id));
 }
 
 // Když počítač nestíhá, ubere kvalita (viz kvalita.js), nikdy ne rychlost hry.

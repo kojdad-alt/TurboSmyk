@@ -41,6 +41,8 @@ export function vytvorObrazovky(koren, akce, zvuk) {
     pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('nastaveni', t('nastaveni'))}</div></div></section>`); },
     /** Obrazovka, kterou si skládá režim sám. @param tlacitka [akce, text, hodnota][], první je hlavní */
     vlastni({ html, trida = '', tlacitka = [['znovu', t('znovu')], ['menu', t('menu')]] }) { ukaz(`<section class="obrazovka stred vysl ${trida}">${html}<div class="radek" style="justify-content:center">${tlacitka.map(([a, x, hod], i) => `<button class="cudl ${i ? '' : 'hlavni'}" data-akce="${a}" data-hodnota="${hod ?? ''}"><span>${x}</span></button>`).join('')}</div></section>`); },
+    /** Přidá řádek do hotové obrazovky výsledků, nad tlačítka. */
+    pridej(html) { if (html) ted?.querySelector(':scope > .radek:last-child')?.before(el(html)); },
     vysledky(v, rekord) {
       const ja = v.find((x) => x.jezdec.hrac);
       ukaz(`<section class="obrazovka stred vysl"><h2>${ja.poradi === 1 ? t('vyhra') : `${t('cil')} · ${ja.poradi}.`}</h2>${rekord ? `<p class="podtitul" style="color:var(--zluta)">${t('noveNej')} ${casText(ja.nejKolo)}</p>` : ''}

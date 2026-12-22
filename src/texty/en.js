@@ -29,5 +29,6 @@ export default {
   auto_britva: 'Razor', popisAuta_britva: 'The fastest wedge on a straight. Hates grass.', auto_bochnik: 'Loaf', popisAuta_bochnik: 'Fresh bread delivery. Charges turbo like nobody else.',
   predchozi: 'Previous', dalsi: 'Next',
   vak: 'SLIPSTREAM!',
+  smykBody: 'Drift', smykPochvala1: 'Nice drift', smykPochvala2: 'GREAT DRIFT', smykPochvala3: 'DREAM DRIFT!', smykRozbity: 'Multiplier lost', smykNovy: 'New drift record!', smykNejRetez: 'best chain',
   trat: 'Track', bezRekordu: 'no record', desetinna: '.',
 };

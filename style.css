@@ -32,6 +32,19 @@ html, body { height: 100%; overflow: hidden; background: var(--cerna); color: va
 .lista.naboj { height: 9px; border: 0; background: rgba(12,14,20,.4); opacity: 0; transition: opacity .15s; }
 .lista.naboj.vidi { opacity: 1; }
 .lista.naboj i { background: var(--barva, #fff); }
+/* body za smyk: řetěz dole uprostřed, součet pod časem */
+.smykRetez { left: 50%; bottom: calc(20px + var(--dole)); translate: -50% 0; text-align: center; min-width: clamp(150px, 26vmin, 230px); padding: 7px 4px 9px; color: #fff; opacity: 0; transition: opacity .18s; font-variant-numeric: tabular-nums; }
+.smykRetez[data-stav="jede"], .smykRetez[data-stav="hotovo"], .smykRetez[data-stav="rozbity"] { opacity: 1; }
+.smykRetez::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(12,14,20,.5); transform: skewX(-12deg); }
+.smykRetez > div { display: flex; justify-content: center; align-items: baseline; gap: .3em; font-size: clamp(30px, 6.2vmin, 56px); font-weight: 700; font-style: italic; line-height: .95; letter-spacing: -.03em; }
+.smykRetez em { font-size: .7em; background: var(--barva, #fff); color: var(--cerna); padding: .04em .32em; transform: skewX(-12deg); text-shadow: none; } .smykRetez em:empty { display: none; } .smykRetez em.ukaz { animation: skok .3s; }
+.smykRetez > i { display: block; height: 5px; margin: 8px 14px 0; background: rgba(255,255,255,.18); transform: skewX(-18deg); } .smykRetez > i::after { content: ""; display: block; height: 100%; background: var(--barva, #fff); transform: scaleX(var(--v, 0)); transform-origin: 0 50%; }
+.smykRetez small { display: block; color: var(--barva, #fff); margin-top: 2px; font-size: clamp(16px, 2.8vmin, 24px); font-weight: 600; font-style: italic; }
+.smykRetez[data-stav="hotovo"] > i, .smykRetez[data-stav="rozbity"] > i { display: none; }
+.smykRetez[data-stav="hotovo"] > div { animation: skok .35s; } .smykRetez[data-stav="rozbity"] { --barva: #ff8a80 !important; animation: trhni .35s; }
+.prave .smykCelkem { display: block; } body.dotykovy .prave .smykCelkem { display: none; }
+.smykVysledek { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .2em .7em; font-size: clamp(15px, 2.5vmin, 21px); } .smykVysledek b { font-size: 1.5em; font-style: italic; font-weight: 700; font-variant-numeric: tabular-nums; } .smykVysledek small { font-size: .88em; opacity: .85; } .smykVysledek.novy b, .smykVysledek.novy small:last-child { color: var(--zluta); opacity: 1; }
+@keyframes trhni { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-4px); } }
 /* sebraný kanystr: ukazatel nitra poskočí */
 .lista.nitro.ukaz { animation: plni .45s; } .dotyk .n.ukaz { animation: skok .35s; }
 @keyframes plni { 30% { transform: skewX(-18deg) scale(1.06, 1.7); border-color: #fff; box-shadow: 0 0 22px #35c3ff; } }

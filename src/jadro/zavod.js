@@ -3,6 +3,7 @@ import { noveAuto, krokAuta, srazka, zapalTurbo, ZAKLAD } from './auto.js';
 import { novySouper, ridSoupere } from './souper.js';
 import { vytvorObjekty, krokObjekty } from './objekty.js';
 import { krokVaku } from './vak.js';
+import { novySmyk, krokSmyku } from './smykBody.js';
 import { omez } from './matika.js';
 
 export const DT = 1 / 60;
@@ -20,7 +21,7 @@ export function novyZavod(o) {
     const auto = noveAuto(j.typ ?? ZAKLAD, m);
     auto.misto = trat.najdi(m.x, m.z);
     return { ...j, i, auto, kolo: 1, ujeto: auto.misto.s - trat.delka, nejDal: 0, casKola: 0, nejKolo: Infinity, kola: [], cil: 0, poradi: i + 1,
-      protismer: 0, ridic: j.hrac ? null : novySouper(j.um ?? 0.7, seminko * 97 + i) };
+      protismer: 0, smykBody: novySmyk(), ridic: j.hrac ? null : novySouper(j.um ?? 0.7, seminko * 97 + i) };
   });
   return { trat, kol: o.kol ?? 3, jezdci, objekty: vytvorObjekty(trat), stav: 'odpocet', odpocet: 3.6, cas: 0, udalosti: [], plynVOdpoctu: 0 };
 }
@@ -89,6 +90,7 @@ export function krokZavodu(z, vstupHrace = NIC, dt = DT) {
     }
     j.kolo = omez(kolo, 1, z.kol);
   }
+  krokSmyku(z.jezdci, z.udalosti, dt);
   const serazeni = [...z.jezdci].sort((a, b) => (a.cil && b.cil ? a.cil - b.cil : a.cil ? -1 : b.cil ? 1 : b.ujeto - a.ujeto));
   serazeni.forEach((j, i) => { j.poradi = i + 1; });
   if (h?.cil && z.stav === 'jede') { z.stav = 'cil'; z.udalosti.push({ typ: 'konec', poradi: h.poradi }); }

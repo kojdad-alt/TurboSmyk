@@ -60,6 +60,8 @@ export function vytvorZvuk() {
     nitro: () => { [740, 988, 1319].forEach((f, i) => ton(f, 0.13, { typ: 'triangle', hl: 0.2, za: i * 0.055 })); rana(0.22, 5200, 0.12); },
     /** Vtažení vakem: vzduch zhoustne a pustí. */
     vak: () => { rana(0.65, 6200, 0.34); ton(150, 0.45, { typ: 'sine', hl: 0.22, do: 520 }); },
+    retez: (n) => { [0, 7].forEach((p, i) => ton(392 * 2 ** ((n * 2 + p) / 12), 0.12, { typ: 'triangle', hl: 0.2, za: i * 0.06 })); },
+    smykHotovo: (p) => { [0, 4, 7, 12].slice(0, 2 + p).forEach((x, i) => ton(523 * 2 ** (x / 12), 0.16, { typ: 'triangle', hl: 0.18, za: i * 0.07 })); },
     odpocet: () => ton(440, 0.22, { hl: 0.22 }), zelena: () => ton(880, 0.6, { hl: 0.25 }),
     stupen: (s) => { ton([0, 620, 820, 1080][s], 0.14, { typ: 'triangle', hl: 0.28, do: [0, 760, 1040, 1500][s] }); },
     turbo: (s) => { rana(0.5, 3200, 0.3); ton(180 + s * 60, 0.4, { typ: 'sawtooth', hl: 0.13, do: 620 + s * 160 }); },
