@@ -25,7 +25,7 @@ export function vytvorObrazovkuGaraze(obr, h) {
   const volba = (akce, hodnota, obsah, popis, trida = 'vzorek') => `<button class="${trida}" data-akce="${akce}" data-hodnota="${hodnota}" aria-label="${popis}">${obsah}</button>`;
   const o = obr.ukaz(`<section class="obrazovka garaz">
     <header class="gHlava"><button class="cudl" data-akce="menu" data-zpet><span>◀ ${t('menu')}</span></button><h2>${t('garaz')}</h2></header><div class="gMince" role="status"></div>
-    <div class="gAuto"><h3></h3><p></p><dl>${VLASTNOSTI.map((v) => `<dt>${t('vl_' + v)}</dt><dd data-vl="${v}"><i></i></dd>`).join('')}</dl></div>
+    <div class="gAuto"><h3></h3><p></p><dl>${VLASTNOSTI.map((v) => `<dt>${t('vl_' + v)}</dt><dd data-vl="${v}"><i></i><u></u></dd>`).join('')}</dl><small class="srovnani"></small></div>
     <div class="gVzhled">
       <div class="gRada barvy" role="group" aria-label="${t('barva')}"><span>${t('barva')}</span>${BARVY_AUT.map((b, i) => `<button class="barva" data-akce="barva" data-hodnota="${i}" style="--b:${css(b)}" aria-label="${t('barva')} ${i + 1}"></button>`).join('')}</div>
       <div class="gRada" role="group" aria-label="${t('kola')}"><span>${t('kola')}</span>${DRUHY_KOL.map((k, i) => volba('kola', k, ikonaKola(k), `${t('kola')} ${i + 1}`)).join('')}</div>
@@ -40,7 +40,7 @@ export function vytvorObrazovkuGaraze(obr, h) {
   for (const u of ['pointerup', 'pointercancel']) o.addEventListener(u, () => { tah = null; });
 
   return {
-    /** Přepíše jméno, vlastnosti, vybrané vzorky a hlavní tlačítko podle auta `id`. @param k {{mince:number, ma:(id:string) => boolean}} */
+    /** Přepíše jméno, vlastnosti, vybrané vzorky a hlavní tlačítko podle auta `id`. @param k {{mince:number, ma:(id:string) => boolean, jezdi:string}} jezdi = auto, se kterým se teď závodí */
     obnov(id, s, k) {
       const chybi = auto(id).cena - k.mince, b = q('.gDole .hlavni'), zamceno = !k.ma(id);
       o.classList.toggle('zamceno', zamceno); q('.gMince').innerHTML = stavMinci(k.mince);
@@ -48,7 +48,9 @@ export function vytvorObrazovkuGaraze(obr, h) {
       b.firstElementChild.innerHTML = !zamceno ? t('hotovo') : chybi <= 0 ? `${t('koupit')}${MINCE}${auto(id).cena}` : `${t('chybi')}${MINCE}${chybi}`;
       for (const a of AUTA) { const e = q(`.gKarta[data-hodnota="${a.id}"]`), m = k.ma(a.id); e.classList.toggle('zamcene', !m); e.classList.toggle('dostupne', !m && a.cena <= k.mince); e.querySelector('.cena').innerHTML = m ? '' : `${MINCE}${a.cena}`; }
       const v = vlastnosti(auto(id)); q('h3').textContent = t('auto_' + id); q('.gAuto p').textContent = t('popisAuta_' + id);
-      for (const k of VLASTNOSTI) q(`[data-vl="${k}"] i`).style.setProperty('--v', v[k].toFixed(3));
+      // u cizího auta značka ukazuje, jak je na tom to, se kterým hráč právě jezdí
+      const moje = vlastnosti(auto(k.jezdi)); o.classList.toggle('srovnava', k.jezdi !== id); q('.srovnani').textContent = `${t('tvojeAuto')}: ${t('auto_' + k.jezdi)}`;
+      for (const x of VLASTNOSTI) { const e = q(`[data-vl="${x}"]`); e.style.setProperty('--v', v[x].toFixed(3)); e.style.setProperty('--m', moje[x].toFixed(3)); e.classList.toggle('lepsi', v[x] > moje[x] + 0.02); }
       const lak = BARVY_AUT[s.barva]; o.style.setProperty('--lak', css(lak)); o.style.setProperty('--pruh', css(kontrast(lak)));
       oznac('autoGaraz', id); oznac('barva', s.barva); oznac('kola', s.kola); oznac('pruhy', s.pruhy);
       if (!o.dataset.ozivene) { o.dataset.ozivene = '1'; ozivKarty(o, h.vyber); }
