@@ -30,7 +30,7 @@ export function vytvorObrazovky(koren, akce, zvuk) {
         </div>
         <div class="vyberAuta"><button class="cudl" data-akce="auto" data-hodnota="-1" aria-label="${t('predchozi')}"><span>◀&#xFE0E;</span></button><p><b>${t('auto_' + n.auto)}</b><small>${t('popisAuta_' + n.auto)}</small></p><button class="cudl" data-akce="auto" data-hodnota="1" aria-label="${t('dalsi')}"><span>▶&#xFE0E;</span></button></div>
         ${R.karty ?? kartyTrati(n.trat, R.rekord, R.znacka)}
-        <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t('napovedaDotyk') : napovedaKlaves()}</p></footer></section>`);
+        <footer class="pata"><p class="tip">${t('tip')}</p><p>${dotykovy ? t(n.rizeni === 'naklon' ? 'napovedaNaklon' : 'napovedaDotyk') : napovedaKlaves()}</p></footer></section>`);
       ozivKarty(ted, akce.trat);
       if (zaostri) ted.querySelector(`[data-akce="${zaostri[0]}"][data-hodnota="${zaostri[1]}"]`)?.focus({ preventScroll: true });
     },

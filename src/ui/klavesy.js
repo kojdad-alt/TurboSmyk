@@ -4,6 +4,7 @@ import { nastaveni, zmen } from '../nastaveni.js';
 import { VYCHOZI_KLAVESY, prirad, smiSe, sjednot, nazevKlavesy } from '../jadro/klavesy.js';
 
 let rozlozeni = null; navigator.keyboard?.getLayoutMap?.().then((m) => { rozlozeni = m; }).catch(() => {});
+let maKlavesnici = false; addEventListener('keydown', () => { maKlavesnici = true; }, { once: true });
 const mapa = () => nastaveni.klavesy ?? VYCHOZI_KLAVESY;
 const nazev = (k) => nazevKlavesy(k, rozlozeni, t('mezernik'));
 
@@ -15,7 +16,7 @@ export function napovedaKlaves() {
 
 /** Řádek typu „vlastni“ pro obrazovku nastavení. */
 export const radekKlaves = {
-  typ: 'vlastni', klic: 'klavesy',
+  typ: 'vlastni', klic: 'klavesy', kdyz: (h) => !h.dotykovy || maKlavesnici,   // na telefonu se objeví, až k němu hráč klávesnici připojí
   html: () => `<div class="klavesnice"><p class="nazev">${t('klavesnice')}<small class="ceka" role="status">${t('klavesyPopis')}</small></p>
     ${Object.entries(mapa()).map(([a, k]) => `<div class="klavesa"><span>${t('klavesa_' + a)}</span>${k.map((x, i) => `<button class="cudl" data-klavesa="${a}" data-misto="${i}" aria-label="${t('klavesa_' + a)}: ${nazev(x) || t('nic')}"><span>${nazev(x) || '–'}</span></button>`).join('')}</div>`).join('')}
     <button class="cudl" data-vychozi ${nastaveni.klavesy ? '' : 'disabled'}><span>${t('vychoziKlavesy')}</span></button></div>`,

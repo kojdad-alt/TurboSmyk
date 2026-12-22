@@ -25,6 +25,7 @@ export const STRANKY = {
     volba('cela', ANO_NE, { kdyz: umiCelou, cti: jeCela, zapis: (h, v) => celaObrazovka(v) }),
   ],
   ovladani: [
+    volba('rizeni', [['tlacitka', 'riz_tlacitka'], ['posuvnik', 'riz_posuvnik'], ['naklon', 'riz_naklon']], { kdyz: (h) => h.dotykovy, poznamka: () => t('rizPopis_' + nastaveni.rizeni), po: (h) => h.volant.povol() }),
     volba('vibrace', ANO_NE, { poznamka: () => t('vibracePopis'), po: (h) => h.vibrace.ukazka() }),
     radekKlaves,
   ],
