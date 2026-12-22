@@ -20,6 +20,7 @@
 - Jazyk se přepíná za běhu. Text, který se sám nepřekresluje (třeba popisek v HUD), má `data-t="klíč"`. Pohybové efekty v CSS vypni pro `body.klid`.
 - Hromadné ozdoby (`InstancedMesh`) označ `userData.ozdoba = true`, nižší kvalita jich kreslí míň.
 - Hra funguje bez internetu (`sw.js`). Seznam souborů ani číslo verze se neudržuje, uloží se to, co se při startu opravdu načetlo. Proto se všechno načítá hned na začátku, žádné `import()` za běhu.
+- Zvuky musí být měkké a v pozadí: žádné vlny `square` a `sawtooth` nahlas, tóny pod 1 kHz, časté zvuky tiše a s brzdou proti opakování. Po změně spusť `node nastroje/zvuky.mjs`: „ostrost“ do 10 %, stálé zvuky pod −30 dB(A), jednorázové pod −20.
 - Uložená data mají předponu `smyk.` a stará uložená data se nesmí rozbít.
 - Za jízdy nealokovat v každém snímku velké objekty. Do 200 kreslicích volání a 250 tisíc trojúhelníků.
 
