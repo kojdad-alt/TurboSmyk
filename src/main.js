@@ -23,6 +23,7 @@ import { vytvorObrazovky } from './ui/obrazovky.js';
 import { vytvorOdstupy } from './ui/odstupy.js';
 import { vytvorUvod } from './uvod.js';
 import { vytvorPocasi } from './kresleni/pocasi.js';
+import { vytvorPreklad } from './kresleni/preklad.js';
 import { vyberPocasi } from './jadro/pocasi.js';
 import { vytvorSmyk } from './ui/smyk.js';
 import { vytvorPohyb } from './ui/pohyb.js';
@@ -58,11 +59,11 @@ addEventListener('resize', rozmer); rozmer();
 
 let stav = 'menu', trat, svet, objekty, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
 const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, j.cislo === 1 ? { ...garaz.vzhled(), ...j } : j), slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)),
-  nastaveni, zavodit: () => prechod(() => akce.zavodit()), konfety: (p) => efekty.konfety(p), podium() { stav = 'podium'; modely.forEach((m) => scena.remove(m.koren)); zvuk.ticho(); } });
+  nastaveni, zavodit: () => prechod(() => { akce.zavodit(); return preklad.hotovo(); }), konfety: (p) => efekty.konfety(p), podium() { stav = 'podium'; modely.forEach((m) => scena.remove(m.koren)); zvuk.ticho(); } });
 const idTrati = () => rezimy.vyber(nastaveni.rezim).trat?.() ?? nastaveni.trat;
 
 const TEST = new URLSearchParams(location.search).has('test'), uvod = vytvorUvod(ui, kamera);
-const pocasi = vytvorPocasi(scena, efekty, zvuk, slabe);
+const pocasi = vytvorPocasi(scena, efekty, zvuk, slabe), preklad = vytvorPreklad(r, scena, kamera.k);
 const smyk = vytvorSmyk({ hud, zvuk, nacti, uloz });
 const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
 
@@ -111,7 +112,7 @@ const akce = {
 };
 const pohyb = vytvorPohyb(ui), prechod = vytvorPrechod(ui);
 /** V menu se mění trať: přes obraz přejede pruh a auto se pak objeví na novém startu. */
-function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); }); }
+function vymenTrat() { prechod(() => { if (stav !== 'menu') return; naStart(); prulet = 40; obr.panel(rezimy.menu(nastaveni.rezim, trat).panel); return preklad.hotovo(); }); }
 function ukazMenu(zaostri) { obr.menu(nastaveni, ovl.dotykovy, rezimy.menu(nastaveni.rezim, trat), zaostri); kasa.doMenu(ui); }
 const obr = vytvorObrazovky(ui, akce, zvuk), ovl = vytvorOvladani(akce), vibrace = vytvorVibrace(ovl), volant = vytvorVolant(hud.dotyk, { bezCidla: () => { hud.hlaska(t('bezNaklonu')); nast.obnov(); } });
 const nast = vytvorNastaveni(ui, { zvuk, kvalita, vibrace, volant, dotykovy: ovl.dotykovy, offline }); offline.priZmene(() => nast.obnov());
@@ -157,6 +158,7 @@ function udalosti() {
 let vstup = {};
 function krok(dt) {
   if (otoceni.ceka) dt = 0;   // telefon na výšku: svět počká, než ho hráč otočí
+  if (preklad.bezi) dt = 0;   // trať se chystá za pruhem, svět na ni počká
   cas += dt;
   if (obr.otevrena) ovl.nabidka(dt);
   if (stav === 'garaz') { zvuk.hudba.podleHry('menu', zavod, ja, ukazano); garaz.krok(dt); return; }
@@ -186,7 +188,7 @@ function krok(dt) {
   vak.krok(vja, ddt, stav === 'zavod' && !ja.cil, kamera.klid);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
   cary.style.setProperty('--rych', stav === 'zavod' && !ukazano ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
-  r.render(scena, kamera.k);
+  if (!preklad.bezi) r.render(scena, kamera.k);
 }
 /** V menu posune obraz tak, aby auto nebylo schované za textem. */
 function posunMenu() { const w = innerWidth, h = innerHeight; if (w > h) kamera.k.setViewOffset(w, h, -w * 0.2, h * 0.09, w, h); else kamera.k.setViewOffset(w, h, 0, h * 0.21, w, h); }
@@ -208,6 +210,10 @@ function smycka(ted) {
   const dt = (ted - minule) / 1000; minule = ted;
   kvalita.snimek(dt); krok(Math.min(0.1, dt));
 }
-akce.menu();
+akce.menu(); document.getElementById('nacitani')?.remove();
 if (TEST) window.__smyk = { krok, akce, ovl, volant, uvod, nastaveni, get stav() { return stav; }, get zavod() { return zavod; }, get ja() { return ja; }, kamera, r, scena, kvalita, nast, get trat() { return trat; } };
-else { requestAnimationFrame(smycka); zapniOffline(); }
+else {
+  // nabídka je vidět hned a trať za ní se objeví, až bude nachystaná; po prvním snímku, aby překlad nezdržel ani ji
+  document.body.classList.add('chystaSe');
+  requestAnimationFrame(() => setTimeout(() => preklad.hotovo().then(() => { requestAnimationFrame(smycka); document.body.classList.remove('chystaSe'); zapniOffline(); })));
+}
