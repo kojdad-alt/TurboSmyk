@@ -15,6 +15,7 @@ import { vytvorOvladani } from './ovladani.js';
 import { vytvorZvuk } from './zvuk.js';
 import { vytvorHud } from './ui/hud.js';
 import { vytvorObrazovky } from './ui/obrazovky.js';
+import { vytvorOdstupy } from './ui/odstupy.js';
 import { vytvorPohyb } from './ui/pohyb.js';
 import { vytvorPrechod } from './ui/prechod.js';
 import { vytvorRezimy } from './rezimy.js';
@@ -40,6 +41,8 @@ addEventListener('resize', rozmer); rozmer();
 
 let stav = 'menu', trat, svet, zavod, modely = [], stare = [], ja, zbytek = 0, cas = 0, poCili = 0, ukazano = false, prulet = -1, rezim = {};
 const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) => postavAuto(j.barva, { typ: j.typ }).koren, slavit: () => efekty.konfety(trat.bod(ja.auto.misto.s + 22)) });
+
+const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
 
 function pripravTrat(id) {
   if (trat?.id === id) return;
@@ -131,6 +134,7 @@ function krok(dt) {
   modely.at(-1).koren.visible = !(stav === 'zavod' && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, vja, kamera.k);
   if (stav === 'zavod') { hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
+  if (stav === 'zavod') souboje.krok(zavod, ja);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
   cary.style.setProperty('--rych', stav === 'zavod' ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 ? 1 : 0.45)).toFixed(2) : 0);
   r.render(scena, kamera.k);
