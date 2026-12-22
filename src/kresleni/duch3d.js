@@ -7,7 +7,7 @@ const VERT = 'varying vec3 vN; varying vec3 vV; void main() { vec4 p = modelView
 const FRAG = `uniform vec3 barva; uniform float sila; varying vec3 vN; varying vec3 vV;
 void main() {
   float hrana = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.6);
-  gl_FragColor = vec4(mix(barva, vec3(1.0), 0.06 + 0.6 * hrana), sila * (0.5 + 0.45 * hrana));
+  gl_FragColor = vec4(mix(barva, vec3(1.0), 0.6 * hrana * hrana), sila * (0.6 + 0.35 * hrana));
   #include <colorspace_fragment>
 }`;
 
