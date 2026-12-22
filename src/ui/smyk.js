@@ -21,7 +21,7 @@ export function vytvorSmyk({ hud, zvuk, nacti, uloz }) {
     /** Událost jádra {druh: 'drift' | 'konec' | 'rozbity', body, nasobic}, která patří hráči. */
     udalost(u) {
       if (u.druh === 'drift') { drzi = 0; napis(nas, '×' + u.nasobic); e.style.setProperty('--barva', BARVA[u.nasobic]); nas.classList.remove('ukaz'); void nas.offsetWidth; nas.classList.add('ukaz'); if (u.nasobic > 1) zvuk.retez(u.nasobic); return; }
-      if (u.body < 60) { drzi = 0.01; return; }
+      if (u.body < 100) { drzi = 0.01; return; }
       const p = POCHVALA.filter((x) => u.body >= x).length, rozbity = u.druh === 'rozbity';
       napis(body, '+' + cislo(u.body)); napis(nas, ''); napis(slovo, rozbity ? t('smykRozbity') : p ? t('smykPochvala' + p) : '');
       trida(rozbity ? 'rozbity' : 'hotovo'); drzi = rozbity || p ? 1.5 : 0.9;
