@@ -21,6 +21,16 @@ test('akord se vejde do oktávy a druhý hlas ladí s akordem', () => {
   }
 });
 
+test('hudba zůstává klidným pozadím: pomalá, hluboká a s místy bez melodie', () => {
+  for (const [id, s] of Object.entries(SKLADBY)) {
+    const takty = rozepis(s), noty = takty.flatMap((t) => t.melodie);
+    assert.ok(s.tempo <= 120, `${id}: tempo ${s.tempo}`);
+    for (const n of noty) assert.ok(n.nota <= nota('D5'), `${id}: tón ${n.nota} je moc vysoko`);
+    assert.ok(takty.some((t) => !t.melodie.length), `${id}: chybí díl bez melodie`);
+    assert.ok(noty.length / takty.length <= 3, `${id}: moc not na takt`);
+  }
+});
+
 test('každá trať odkazuje na existující skladbu', () => { for (const t of TRATE) assert.ok(!t.hudba || SKLADBY[t.hudba], t.id); });
 
 for (const [id, s] of Object.entries(SKLADBY)) {
