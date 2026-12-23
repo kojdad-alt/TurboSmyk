@@ -62,7 +62,7 @@ const rezimy = vytvorRezimy({ scena, hud, zvuk, nacti, uloz, postavModel: (j) =>
   nastaveni, zavodit: () => prechod(() => { akce.zavodit(); return preklad.hotovo(); }), konfety: (p) => efekty.konfety(p), podium() { stav = 'podium'; modely.forEach((m) => scena.remove(m.koren)); zvuk.ticho(); } });
 const idTrati = () => rezimy.vyber(nastaveni.rezim).trat?.() ?? nastaveni.trat;
 
-const TEST = new URLSearchParams(location.search).has('test'), uvod = vytvorUvod(ui, kamera);
+const TEST = new URLSearchParams(location.search).has('test'), uvod = vytvorUvod(ui, kamera, { nacti, uloz });
 const pocasi = vytvorPocasi(scena, efekty, zvuk, slabe), preklad = vytvorPreklad(r, scena, kamera.k);
 const smyk = vytvorSmyk({ hud, zvuk, nacti, uloz });
 const souboje = vytvorOdstupy(hud.koren, zvuk, (id) => nacti('rekord.' + id, 0));
