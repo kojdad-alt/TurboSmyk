@@ -8,6 +8,9 @@ let maKlavesnici = false; addEventListener('keydown', () => { maKlavesnici = tru
 const mapa = () => nastaveni.klavesy ?? VYCHOZI_KLAVESY;
 const nazev = (k) => nazevKlavesy(k, rozlozeni, t('mezernik'));
 
+/** Klávesa, kterou má hráč na akci teď nastavenou. */
+export const klavesaAkce = (akce) => nazev(mapa()[akce].find(Boolean) ?? '');
+
 export function napovedaKlaves() {
   const m = mapa(), smer = ['plyn', 'vlevo', 'brzda', 'vpravo'], druhe = smer.map((a) => nazev(m[a][1])).join(''), prvni = (a) => nazev(m[a].find(Boolean) ?? '');
   const sipky = smer.every((a) => m[a][0].startsWith('Arrow')), rizeni = !sipky ? smer.map(prvni).join(' ') : druhe.length === 4 ? `${t('sipky')} ${t('nebo')} ${druhe}` : t('sipky');

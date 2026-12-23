@@ -15,6 +15,8 @@ export default {
   kolo: 'Kolo', nejKolo: 'Nejlepší kolo', posledniKolo: 'POSLEDNÍ KOLO!', noveNej: 'Nové nejrychlejší kolo!', raketa: 'RAKETOVÝ START!', jed: 'JEĎ!', protismer: 'PROTISMĚR',
   stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VÍTĚZSTVÍ!', cil: 'CÍL', ty: 'Ty', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brzda',
   rekord: 'Rekord', barva: 'Barva', obtiznost: 'Soupeři', lehka: 'Pohoda', stredni: 'Závodníci', tezka: 'Legendy',
+  radaJed: 'Plyn {plyn}, zatáčení {vlevo} {vpravo}', radaJedDotyk: 'Plyn drží sám, ty jen zatáčej', radaJedPad: 'Plyn RT, zatáčení levá páčka',
+  radaDrift: 'Zatáčka! Zatoč a drž {drift}, auto půjde do smyku', radaPust: 'Jiskry svítí: pusť {drift} a máš turbo', radaNitro: 'Rovinka! Drž {nitro} a auto vystřelí',
   radaRaketa: 'Raketový start: plyn zmáčkni až chvilku po jedničce', radaRaketaDotyk: 'Raketový start: Drift chytni až chvilku po jedničce',
   napovedaDotyk: 'Plyn drží sám. Zatáčej vlevo, vpravo máš drift a nitro.',
   tip: 'Drž drift v zatáčce, dokud jiskry nezmění barvu. Modrá, oranžová, fialová: čím déle, tím větší turbo.', zvuk: 'Zvuk', trat_slunecna: 'Slunečná smyčka', trat_mesto: 'Neonová noc', nacitam: 'Startuju motory…',

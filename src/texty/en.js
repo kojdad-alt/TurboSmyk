@@ -15,6 +15,8 @@ export default {
   kolo: 'Lap', nejKolo: 'Best lap', posledniKolo: 'FINAL LAP!', noveNej: 'New fastest lap!', raketa: 'ROCKET START!', jed: 'GO!', protismer: 'WRONG WAY',
   stupen1: 'Turbo', stupen2: 'Super turbo', stupen3: 'ULTRA TURBO', vyhra: 'VICTORY!', cil: 'FINISH', ty: 'You', kmh: 'km/h', nitro: 'Nitro', drift: 'Drift', brzda: 'Brake',
   rekord: 'Record', barva: 'Colour', obtiznost: 'Rivals', lehka: 'Chill', stredni: 'Racers', tezka: 'Legends',
+  radaJed: 'Throttle {plyn}, steer {vlevo} {vpravo}', radaJedDotyk: 'Throttle is automatic, just steer', radaJedPad: 'Throttle RT, steer with the left stick',
+  radaDrift: 'Corner! Steer and hold {drift} to slide', radaPust: 'Sparks are lit: let go of {drift} for a turbo', radaNitro: 'Straight ahead! Hold {nitro} for a burst of speed',
   radaRaketa: 'Rocket start: hit the throttle just after the 1', radaRaketaDotyk: 'Rocket start: grab Drift just after the 1',
   napovedaDotyk: 'Throttle is automatic. Steer on the left, drift and nitro on the right.',
   tip: 'Hold the drift through a corner until the sparks change colour. Blue, orange, purple: the longer, the bigger the turbo.', zvuk: 'Sound', trat_slunecna: 'Sunny Loop', trat_mesto: 'Neon Night', nacitam: 'Starting engines…',
