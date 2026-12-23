@@ -123,7 +123,7 @@ const otoceni = vytvorOtoceni(ui, { dotykovy: ovl.dotykovy, poNavratu: () => { i
 document.addEventListener('fullscreenchange', () => nast.obnov());
 const kasa = vytvorKasu({ nacti, uloz, zvuk, vybrane: nacti('nastaveni', {}).auto }), garaz = vytvorGaraz({ r, nastaveni, uloz, zvuk, obr, kasa }); Object.assign(akce, garaz.akce);
 const zpetDoMenu = akce.menu; akce.menu = () => (stav === 'garaz' ? prechod(() => { garaz.zavri(); zpetDoMenu(); }) : zpetDoMenu());
-const rada = vytvorRadu(hud.koren, { dotykovy: ovl.dotykovy, nacti, uloz });
+const rada = vytvorRadu(hud.koren, { ovl, nacti, uloz });
 ovl.pripojDotyk(hud.dotyk); ovl.pripojVolant(volant.zatac); hud.tlacitkoPauzy.addEventListener('click', akce.pauza);
 document.addEventListener('visibilitychange', () => { if (document.hidden && stav === 'zavod' && zavod.stav === 'jede') akce.pauza(); });
 
@@ -183,7 +183,7 @@ function krok(dt) {
   if (stav === 'menu') posunMenu();
   modely.at(-1).koren.visible = !(stav === 'zavod' && !uvod.bezi && POHLEDY[kamera.pohled].dal < 0 && poCili < 1.2);
   rezim.kresli?.(vja, kamera.k.position, dt, stav === 'zavod'); svet.krok(cas, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, oko ? [] : videt); objekty.krok(zavod.objekty, cas, ddt); objekty.ukaz(!ukazano && stav !== 'podium');
-  if (stav === 'zavod' && !ukazano) { rada.krok(zavod); hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
+  if (stav === 'zavod' && !ukazano) { if (!uvod.bezi) rada.krok(zavod, ja, dt); hud.krok(zavod, ja); zvuk.motor(ja.auto, vstup.plyn || 0); }
   if (stav === 'zavod') souboje.krok(zavod, ja);
   pocasi.krok(cas, ddt, trat, oko ?? (uvod.bezi ? uvod.stred : vja), kamera.k, videt, stav === 'zavod' && !uvod.bezi);
   if (stav === 'zavod') smyk.krok(zavod, ja, dt);

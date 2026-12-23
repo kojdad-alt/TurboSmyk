@@ -59,6 +59,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 30px; background: #
 .dotyk[data-rizeni="naklon"] .b { --sirka: var(--tl); right: auto; left: calc(20px + var(--vlevo)); bottom: calc(var(--okraj) + var(--dole)); font-size: 17px !important; }
 
 .rada { left: 50%; bottom: calc(18px + var(--dole)); translate: -50% 0; max-width: min(560px, 44vw); padding: .4em 1.1em; background: rgba(20,22,29,.78); border-left: 4px solid var(--zluta); font-size: clamp(15px, 2.5vmin, 20px); font-weight: 600; line-height: 1.25; text-align: center; text-shadow: none !important; }
+/* za jízdy je úplně dole počítadlo smyku */
+.rada[data-rada="drift"], .rada[data-rada="pust"], .rada[data-rada="nitro"] { bottom: calc(20px + clamp(76px, 13vmin, 118px) + var(--dole)); }
 /* na dotyku jsou dole tlačítka, rada je proto pod číslem odpočtu */
 body.dotykovy .rada { bottom: auto; top: calc(8% + max(110px, 30vmin) + 8px); max-width: 86vw; width: max-content; }
 
