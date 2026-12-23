@@ -189,7 +189,9 @@ function krok(dt) {
   if (stav === 'zavod') smyk.krok(zavod, ja, dt);
   vak.krok(vja, ddt, stav === 'zavod' && !ja.cil, kamera.klid);
   zvuk.hudba.podleHry(stav, zavod, ja, ukazano);
-  cary.style.setProperty('--rych', stav === 'zavod' && !ukazano ? (Math.max(0, ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
+  // čáry prohlížeč kreslí, až když jsou vidět, a napoprvé se přitom obraz na 0,2 s zasekne; při odpočtu to nevadí, v první zatáčce ano
+  const nejmin = zavod.stav === 'odpocet' ? 0.01 : 0;
+  cary.style.setProperty('--rych', stav === 'zavod' && !ukazano ? Math.max(nejmin, (ja.auto.rychlost - 52) / 34 * (ja.auto.nitroJede || ja.auto.turbo > 0 || ja.auto.vakTah > 0 ? 1 : 0.45)).toFixed(2) : 0);
   if (!preklad.bezi) r.render(scena, kamera.k);
 }
 /** V menu posune obraz tak, aby auto nebylo schované za textem. */
