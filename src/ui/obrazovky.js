@@ -3,7 +3,7 @@ import { t } from '../texty.js';
 import { el } from './hud.js';
 import { napovedaKlaves } from './klavesy.js';
 import { ROHY, umiCelou } from './displej.js';
-import { kartyTrati, ozivKarty } from './vyberTrati.js';
+import { kartyTrati, ozivKarty, srovnejKarty } from './vyberTrati.js';
 const KOLO = '<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="4"/><path stroke-width="4" d="M12 1v5m0 12v5M1 12h5m12 0h5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5m-15.6 0 3.5-3.5m8.6-8.6 3.5-3.5"/></svg>';
 const cudl = (akce, text, dalsi = '') => `<button class="cudl ${dalsi}" data-akce="${akce}"><span>${text}</span></button>`;
 /** Tlačítko s ikonou, na malém displeji se popisek schová. */
@@ -37,7 +37,7 @@ export function vytvorObrazovky(koren, akce, zvuk) {
     auto(id) { const p = ted?.querySelector('.vyberAuta p'); if (p) p.innerHTML = `<b>${t('auto_' + id)}</b><small>${t('popisAuta_' + id)}</small>`; },
     /** Překreslí jen vlastní nastavení režimu, třeba po výběru jiné trati. */
     panel(html) { const p = ted?.querySelector('.panel'); if (p && html) p.innerHTML = html; },
-    oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); },
+    oznac(akceJm, hodnota) { ted?.querySelectorAll(`[data-akce="${akceJm}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hodnota === String(hodnota)))); if (akceJm === 'trat' && ted) srovnejKarty(ted); },
     pauza() { ukaz(`<section class="obrazovka stred"><h2>${t('pauza')}</h2><div class="volby" style="justify-items:center">${cudl('pokracovat', t('pokracovat'), 'hlavni')}<div class="radek">${cudl('znovu', t('znovu'))}${cudl('menu', t('menu'))}${cudl('nastaveni', t('nastaveni'))}</div></div></section>`); },
     /** Obrazovka, kterou si skládá režim sám. @param tlacitka [akce, text, hodnota][], první je hlavní */
     vlastni({ html, trida = '', tlacitka = [['znovu', t('znovu')], ['menu', t('menu')]] }) { ukaz(`<section class="obrazovka stred vysl ${trida}">${html}<div class="radek" style="justify-content:center">${tlacitka.map(([a, x, hod], i) => `<button class="cudl ${i ? '' : 'hlavni'}" data-akce="${a}" data-hodnota="${hod ?? ''}"><span>${x}</span></button>`).join('')}</div></section>`); },
