@@ -1,4 +1,5 @@
 // Úvod závodu: tři krátké záběry na trať a startovní rošt, než začne odpočet. Závod během nich stojí.
+// Celý se ukáže jen napoprvé, na trati, kterou hráč už zná, zbude krátký záběr na rošt. Čekat pokaždé by brzdilo.
 // Přeskočí ho jakákoli klávesa, klepnutí nebo tlačítko gamepadu.
 import * as T from '../vendor/three.min.js';
 import { hladce, michej } from './jadro/matika.js';
@@ -26,7 +27,11 @@ function zabery(trat, zavod) {
   ];
 }
 
-export function vytvorUvod(koren, kamera) {
+/** Jak dlouho trvá rošt, když je to jediný záběr. */
+const ROST_SAM = 1.7;
+
+/** @param ulozeni {{nacti, uloz}} pamatuje si, které tratě už hráč viděl */
+export function vytvorUvod(koren, kamera, { nacti, uloz }) {
   const e = el(`<div class="uvodZavodu" hidden><div class="uvodText"><h2></h2><p></p></div><small>${t('preskocit')}</small></div>`);
   koren.append(e);
   const stred = new T.Vector3(), misto = new T.Vector3();
@@ -47,6 +52,8 @@ export function vytvorUvod(koren, kamera) {
     spust(zavod, tr) {
       konec(); if (kamera.klid) return;   // hráč si vybral méně pohybu
       trat = tr; plan = zabery(tr, zavod); cas = 0; bezi = true; pad = null;
+      const zname = nacti('uvody', []);
+      if (zname.includes(tr.id)) plan = [{ ...plan.at(-1), trva: ROST_SAM }]; else uloz('uvody', [...zname, tr.id]);
       const kol = zavod.kol, n = zavod.jezdci.length;
       e.querySelector('h2').textContent = t('trat_' + tr.id);
       e.querySelector('p').textContent = [zavod.popisek, `${kol} ${t(kol === 1 ? 'kol1' : kol < 5 ? 'kol2' : 'kol5')}`, n > 1 && `${n} ${t('jezdcu')}`, zavod.pocasi === 'dest' && t('mokro')].filter(Boolean).join(' · ');
