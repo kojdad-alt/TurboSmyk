@@ -39,6 +39,6 @@ Hra nemá žádné sestavování, stačí složku pustit přes libovolný webov�
 - `src/jadro/`: fyzika, tratě, soupeři a pravidla. Bez grafiky, běží i v Node. `npm test` pustí testy.
 - `src/kresleni/`: svět, auta a efekty v three.js. Všechny modely vznikají v kódu.
 - `src/data/`: tratě, auta, obtížnosti a skladby. Nová trať nebo auto je jen nový záznam.
-- `nastroje/`: `snimky.mjs` vyfotí hru a s `--vykon` změří kreslení, `obtiznost.mjs` ukáže, kolikátý dojede začátečník a kolikátý zkušený hráč, `vyvazeni.mjs` porovná auta, `medaile.mjs` po změně trati nebo fyziky přepočítá časy na medaile, `hudba.mjs` vykreslí hudbu do WAV.
+- `nastroje/`: `snimky.mjs` vyfotí hru a s `--vykon` změří kreslení, `obtiznost.mjs` ukáže, kolikátý dojede začátečník a kolikátý zkušený hráč, `vyvazeni.mjs` porovná auta, `medaile.mjs` po změně trati nebo fyziky přepočítá časy na medaile, `zvuky.mjs` změří hlasitost a ostrost zvuků i hudby a umí je uložit do WAV.
 
 Používá [three.js](https://threejs.org) (licence MIT, viz `vendor/LICENSE-three.txt`).

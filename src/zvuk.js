@@ -82,11 +82,11 @@ export function vytvorZvuk() {
     motor(a, plyn) {
       if (!ctx) return;
       const r = Math.abs(a.rychlost), prev = [0, 12, 24, 37, 50, 90], i = Math.max(0, prev.findIndex((x) => x > r) - 1), v = (r - prev[i]) / (prev[i + 1] - prev[i] || 1), hori = a.nitroJede || a.turbo > 0, t = ctx.currentTime, dt = t - motor.t;
-      if (dt > 0.03) { const zr = omez(((r - motor.r) / dt) / 18, 0, 1); motor.zatez += (Math.max(zr, hori ? 0.75 : 0) * (plyn ? 1 : 0.2) - motor.zatez) * Math.min(1, dt * 3.5); motor.r = r; motor.t = t; }
-      const Z = motor.zatez; na(motor.v.playbackRate, (0.95 + (0.3 + 0.7 * v) * 1.15 + i * 0.14 + (hori ? 0.25 : 0)) * (a.typ.hlas ?? 1), 0.07);
-      na(motor.f.frequency, 190 + Z * 480 + r * 2.2, 0.12); na(motor.g.gain, 0.042 + Z * 0.1, 0.15);
+      if (dt > 0.03) { const zr = omez(((r - motor.r) / dt) / 18, 0, 1); motor.zatez += (Math.max(zr, hori ? 0.4 : 0) * (plyn ? 1 : 0.2) - motor.zatez) * Math.min(1, dt * 3.5); motor.r = r; motor.t = t; }
+      const Z = motor.zatez; na(motor.v.playbackRate, (0.95 + (0.3 + 0.7 * v) * 1.15 + i * 0.14 + (hori ? 0.15 : 0)) * (a.typ.hlas ?? 1), 0.07);
+      na(motor.f.frequency, 190 + Z * 480 + r * 2.2, 0.12); na(motor.g.gain, 0.042 + Z * 0.066, 0.15);
       na(motor.guma.sg.gain, a.veVzduchu < 0.05 && r > 9 && !a.mimo ? omez(Math.abs(a.smyk) - 0.16, 0, 0.4) * 0.17 : 0, 0.1); na(motor.guma.sf.frequency, 520 + r * 3, 0.15);
-      na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.045 + (a.mimo && r > 5 ? 0.06 : 0) + (a.vak ?? 0) * 0.07 + (a.vakTah > 0 ? 0.06 : 0), 0.15); na(motor.vitr.sf.frequency, 420 + (a.vak ?? 0) * 500 + (a.vakTah > 0 ? 400 : 0), 0.15); na(motor.nitro.sg.gain, a.nitroJede ? 0.085 : a.turbo > 0 ? 0.05 : 0, 0.09);
+      na(motor.vitr.sg.gain, omez(r / 80, 0, 1) ** 2 * 0.045 + (a.mimo && r > 5 ? 0.06 : 0) + (a.vak ?? 0) * 0.07 + (a.vakTah > 0 ? 0.06 : 0), 0.15); na(motor.vitr.sf.frequency, 420 + (a.vak ?? 0) * 500 + (a.vakTah > 0 ? 400 : 0), 0.15); na(motor.nitro.sg.gain, a.nitroJede ? 0.045 : a.turbo > 0 ? 0.035 : 0, 0.09);
     },
     ticho() { if (ctx) for (const g of [motor.g, motor.guma.sg, motor.vitr.sg, motor.nitro.sg]) na(g.gain, 0, 0.1); },
     /** Šum deště; 0 = neprší. Volá se každý snímek, mění se jen když je co. */
