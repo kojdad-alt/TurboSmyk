@@ -19,7 +19,8 @@ export function nejblizsi(z, jine, dx, dy) {
   return nej;
 }
 
-const PRVKY = 'button, input, select, a[href], [tabindex="0"]';
+// s tabindex -1 jsou jen zkratky pro myš, šipkami a gamepadem se k témuž dojde přímo
+const PRVKY = 'button:not([tabindex="-1"]), input, select, a[href], [tabindex="0"]';
 
 export function vytvorPohyb(koren) {
   const obrazovka = () => [...koren.querySelectorAll('.obrazovka')].at(-1);

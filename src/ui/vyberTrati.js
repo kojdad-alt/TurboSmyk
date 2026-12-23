@@ -29,18 +29,27 @@ export function karta(def, popis, znacka = '', atributy = '', prvek = 'button') 
 /** @param rekord {(id:string) => number} nejlepší kolo na trati, 0 = ještě žádné @param znacka {(id:string) => string} obrázek do rohu karty */
 export function kartyTrati(vybrana, rekord, znacka = () => '') {
   const km = (d) => (d / 1000).toFixed(1).replace('.', t('desetinna')) + ' km';
-  return `<div class="trate"><span>${t('trat')}</span><div class="pas" role="group" aria-label="${t('trat')}" data-skupina>${TRATE.map((def) => {
+  const sipka = (kam, znak, popis) => `<button data-posun="${kam}" tabindex="-1" aria-label="${t(popis)}">${znak}&#xFE0E;</button>`;
+  return `<div class="trate"><div class="tratHlava">${sipka(-1, '◀', 'predchozi')}<span>${t('trat')} <b class="kolikata"></b></span>${sipka(1, '▶', 'dalsi')}</div><div class="pas" role="group" aria-label="${t('trat')}" data-skupina>${TRATE.map((def) => {
     const r = rekord(def.id);
     return karta(def, (o) => `<i>${km(o.delka)}</i><i>${r ? casText(r) : t('bezRekordu')}</i>`, znacka(def.id), `data-akce="trat" data-hodnota="${def.id}" aria-pressed="${def.id === vybrana}"`);
   }).join('')}</div></div>`;
+}
+
+/** Posune pás na vybranou kartu a napíše, kolikátá je. Na šířku se jich vejde jen pár a hráč by o zbytku nevěděl. */
+export function srovnejKarty(koren, behavior = 'smooth') {
+  const pas = koren.querySelector('.pas'), k = pas?.querySelector('[aria-pressed="true"], [aria-current]'), cislo = koren.querySelector('.kolikata');
+  if (!k) return;
+  pas.scrollTo({ left: k.offsetLeft - (pas.clientWidth - k.offsetWidth) / 2, behavior });
+  if (cislo) cislo.textContent = `${[...pas.children].indexOf(k) + 1}/${pas.children.length}`;
 }
 
 /** Oživí pás: vybraná karta je vždy vidět, najetí šipkou nebo páčkou trať rovnou ukáže, kolečko myši posouvá do strany. */
 export function ozivKarty(koren, zmen) {
   const pas = koren.querySelector('.pas');
   if (!pas) return;
-  const k = pas.querySelector('[aria-pressed="true"], [aria-current]');
-  if (k) pas.scrollTo({ left: k.offsetLeft - (pas.clientWidth - k.offsetWidth) / 2, behavior: 'instant' });
+  srovnejKarty(koren, 'instant');
+  koren.querySelectorAll('[data-posun]').forEach((b) => b.addEventListener('click', () => { const K = [...pas.children], i = K.findIndex((k) => k.getAttribute('aria-pressed') === 'true'); K[(i + +b.dataset.posun + K.length) % K.length].click(); }));
   let ceka = 0;
   pas.addEventListener('focusin', (e) => {
     const k = e.target.closest('.karta');

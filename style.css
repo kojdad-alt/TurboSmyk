@@ -109,7 +109,11 @@ body.klavesami .obrazovka :focus { outline: 3px solid var(--zluta); outline-offs
 
 /* ---------- výběr trati ---------- */
 .trate { position: absolute; left: max(46%, 470px); right: 0; bottom: calc(10px + var(--dole)); }
-.trate > span { display: block; width: max-content; margin: 0 0 2px 14px; padding: .12em .7em; font-size: 14px; color: #fff; background: rgba(12,14,20,.62); }
+/* popisek je vpravo, vlevo by lezl pod tlačítka vedle Závodit */
+.trate > span, .tratHlava { display: flex; width: max-content; margin: 0 calc(24px + var(--vpravo)) 4px auto; font-size: 14px; color: #fff; background: rgba(12,14,20,.62); }
+.trate > span, .tratHlava span { padding: .3em .7em; } .tratHlava span { align-self: center; } .tratHlava b { font-variant-numeric: tabular-nums; }
+.tratHlava button { width: 40px; padding: 7px 0; border: 0; cursor: pointer; background: rgba(255,255,255,.16); } .tratHlava button:hover { background: rgba(255,255,255,.34); }
+@media (pointer: coarse) { .tratHlava button { display: none; } }   /* prstem se pás posouvá přímo */
 .pas { display: flex; gap: 14px; overflow-x: auto; padding: 8px calc(24px + var(--vpravo)) 12px 14px; touch-action: pan-x; overscroll-behavior: contain; scroll-behavior: smooth; scroll-padding: 0 110px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.5) transparent; }
 .karta { flex: none; width: clamp(138px, 22vmin, 176px); padding: 0; border: 0; cursor: pointer; text-align: left; position: relative; transform: skewX(-6deg); overflow: hidden; background: rgba(20,22,29,.82); box-shadow: 0 0 0 0 #fff; transition: transform .14s, box-shadow .14s, background .14s; }
 .karta svg { display: block; width: 100%; background: linear-gradient(180deg, var(--nebe) 0, var(--obzor) 34%, var(--zem) 35%); transform: skewX(6deg) scale(1.08); }
